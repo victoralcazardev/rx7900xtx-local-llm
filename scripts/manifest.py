@@ -48,6 +48,9 @@ _MAYA_KV = {("fp8", "fp8"): "fp8", ("f16", "f16"): "f16"}
 # "nib" engine: a Chromadera/nib checkout with build/nib (Inkling-2-Mini only, Q8_0 + NVFP4 GGUFs; docs/ENGINES.md).
 # One --kv-type for K and V; the DSpark drafter is `mtp.safetensors` next to the GGUF (the Nib-Pack layout).
 _NIB_KV = {"q8_0", "q4_1", "q4_0"}
+# The rest of the ROCm stack (hipblas, rocblas) stays where the engines find it today; only
+# libamdhip64.so.7 comes from `[build] hip_runtime_lib`'s folder, which must contain that soname.
+SYSTEM_ROCM_LIB = "/opt/rocm/lib"
 
 
 class ManifestError(Exception):
@@ -79,6 +82,10 @@ class Manifest:
     # set or both None.
     default_alias: str | None = None
     default_profile: str | None = None
+    # local.toml `[build] hip_runtime_lib`: the Arch `libamdhip64.so.7.*` FILE (scripts/build_engine.py
+    # symlinks it into new engines); `nib` launches take its folder on LD_LIBRARY_PATH
+    # (docs/sop/install.md known errors).
+    hip_runtime_lib: pathlib.Path | None = None
 
 
 def models_manifest_path(override: pathlib.Path | None = None) -> pathlib.Path:
@@ -133,6 +140,8 @@ def load(manifest: pathlib.Path | None = None, local: pathlib.Path | None = None
     try:
         root = pathlib.Path(loc["models_root"])
         engines = {k: pathlib.Path(v) for k, v in loc["engines"].items() if v}
+        build = loc.get("build") or {}
+        hip_runtime_lib = build.get("hip_runtime_lib")
 
         defaults = data.get("defaults", {})
         models = {}
@@ -159,6 +168,7 @@ def load(manifest: pathlib.Path | None = None, local: pathlib.Path | None = None
             allow_low_context=bool(data.get("allow_low_context", False)),
             default_alias=defaults.get("default_alias"),
             default_profile=defaults.get("default_profile"),
+            hip_runtime_lib=pathlib.Path(hip_runtime_lib).expanduser() if hip_runtime_lib else None,
         )
         if manifest.default_alias or manifest.default_profile:
             if not manifest.default_alias or not manifest.default_profile:
@@ -359,7 +369,20 @@ def _nib_command(m: Manifest, model: Model, profile: dict) -> tuple[list[str], p
             cmd += [flag, str(model.sampling[key])]
     if "reasoning_budget" in profile:  # thinking cap; needs the engine-patches/nib-reasoning-budget patch
         cmd += ["--reasoning-budget", str(profile["reasoning_budget"])]
-    return cmd + ["--host", "127.0.0.1", "--port", str(m.default_port)], engine
+    return _with_arch_hip_runtime(m, cmd + ["--host", "127.0.0.1", "--port", str(m.default_port)]), engine
+
+
+def _with_arch_hip_runtime(m: Manifest, cmd: list[str]) -> list[str]:
+    """Prefixes `env LD_LIBRARY_PATH=...` for the runtime from `[build] hip_runtime_lib` (a file: the
+    directory goes on the path, before the system ROCm stack). nib's own library search stops at
+    /opt/rocm/lib, where the CachyOS build segfaults on start; that directory stays on the path for
+    the rest of the stack. A missing file raises instead of silently using the crashing
+    runtime (docs/sop/install.md known errors)."""
+    if not m.hip_runtime_lib:
+        return cmd
+    if not m.hip_runtime_lib.exists():
+        raise ManifestError(f"[build] hip_runtime_lib does not exist: {m.hip_runtime_lib}")
+    return ["env", f"LD_LIBRARY_PATH={m.hip_runtime_lib.parent}:{SYSTEM_ROCM_LIB}"] + cmd
 
 
 def _read_text(path: pathlib.Path) -> str:

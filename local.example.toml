@@ -21,8 +21,10 @@ maya = ""  # optional: GodGMN maya-inkling-mini hip-port checkout with build-ik2
 # [build]
 # src_root = "/path/to/src"          # git checkouts, <src_root>/llama.cpp-<ref>; default: <engines_root>/src
 # engines_root = "/path/to/engines"  # built engines; default: the parent folder of engines.hip-kvmix
-# hip_runtime_lib = ""               # symlinked into each new engine as libamdhip64.so.7
-#                                    # (CachyOS ROCm 10.1 workaround, docs/sop/install.md)
+# hip_runtime_lib = ""               # a libamdhip64.so.7.* FILE (not a folder), symlinked into each
+#                                    # new engine as libamdhip64.so.7; nib launches also start with its
+#                                    # folder first on LD_LIBRARY_PATH, so that folder must contain
+#                                    # libamdhip64.so.7 (CachyOS ROCm 10.1 workaround, docs/sop/install.md)
 
 # Optional: verify this launcher is wired into your own coding-agent harness. Off unless
 # harness.enabled = true. Each target's config file is checked for EXACTLY one provider,

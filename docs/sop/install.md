@@ -72,7 +72,10 @@ full driver checklist.** Windows notes are in [`../hardware/windows.md`](../hard
   ln -sfn "$PWD/pkg/opt/rocm/lib/libamdhip64.so.7.16.0-0000000" <engine-folder>/libamdhip64.so.7
   ldd <engine-folder>/libggml-hip.so | grep amdhip   # must point into the engine folder
   ```
-  Or system-wide: `sudo pacman -S extra/hip-runtime-amd` plus `IgnorePkg = hip-runtime-amd`. Remove the
+  Or system-wide: `sudo pacman -S extra/hip-runtime-amd` plus `IgnorePkg = hip-runtime-amd`. `nib` needs no
+  symlink: with `[build] hip_runtime_lib` set, `launch.py` starts `build/nib` as `env
+  LD_LIBRARY_PATH=<folder of that file>:/opt/rocm/lib` since 2026-11-29 (5/10 starts on the CachyOS
+  runtime vs. 10/10 on Arch's: [start A/B](../../results/20261129-inkling-engines/README.md)). Remove the
   symlink once CachyOS ships a fixed build (upstream fix: ROCm/rocm-systems PR #16099). Sources: Strata
   issue #6513, CachyOS-PKGBUILDS #2143, ROCm/rocm-systems #14003. Seen here 2026-11-22
   ([DECISIONS](../DECISIONS.md)).

@@ -103,6 +103,18 @@ hip = ""
         m = manifest.load(manifest=self.models_path, local=local_path)
         self.assertEqual(set(m.engines), {"vulkan"})
 
+    def test_build_hip_runtime_lib_read(self):
+        # The same local.toml [build] table scripts/build_engine.py reads (a file, not a folder).
+        lib = self.root / "rocm" / "lib" / "libamdhip64.so.7.16.0-0000000"
+        local_path = _write(
+            self.root / "local-build.toml",
+            LOCAL_TOML_MINIMAL.format(root=self.root.as_posix())
+            + f'\n[build]\nhip_runtime_lib = "{lib.as_posix()}"\n',
+        )
+        m = manifest.load(manifest=self.models_path, local=local_path)
+        self.assertEqual(m.hip_runtime_lib, lib)
+        self.assertIsNone(self.load().hip_runtime_lib)  # no [build] table: not set
+
     def test_missing_local_toml_raises(self):
         missing = self.root / "does-not-exist.toml"
         with self.assertRaises(manifest.ManifestError) as ctx:
@@ -627,9 +639,30 @@ class TestServerCommand(unittest.TestCase):
         (engine / ".venv" / "bin" / "python").write_bytes(b"")
         return engine
 
-    def _manifest(self, engines) -> manifest.Manifest:
+    def _manifest(self, engines, hip_runtime_lib=None) -> manifest.Manifest:
         return manifest.Manifest(default_port=8080, default_flags=[], models_root=self.root,
-                                 engines=engines, models={}, allow_low_context=False)
+                                 engines=engines, models={}, allow_low_context=False,
+                                 hip_runtime_lib=hip_runtime_lib)
+
+    def _nib_engine(self) -> pathlib.Path:
+        engine = self.root / "nib"
+        (engine / "build").mkdir(parents=True)
+        (engine / "build" / "nib").write_bytes(b"")
+        return engine
+
+    def _nib_model(self) -> manifest.Model:
+        return manifest.Model(alias="ink", gguf=self.root / "pack" / "ink.gguf", backend="nib", mtp=True,
+                              sampling={"temp": 0.6, "min_p": 0.0},
+                              mmproj=self.root / "pack" / "mm.gguf", profiles={})
+
+    def _arch_hip_lib(self) -> pathlib.Path:
+        lib = self.root / "rocm-arch" / "lib" / "libamdhip64.so.7.16.0-0000000"
+        lib.parent.mkdir(parents=True)
+        lib.write_bytes(b"")
+        return lib
+
+    def _nib_profile(self) -> dict:
+        return {"context": 262144, "kv": ["q8_0", "q8_0"], "sparse_pages": 224}
 
     def test_maya_writes_config_from_preset_and_profile(self):
         engine = self._maya_engine()
@@ -684,6 +717,59 @@ class TestServerCommand(unittest.TestCase):
         self.assertEqual(cmd[-6:], ["--reasoning-budget", "4096", "--host", "127.0.0.1", "--port", "8080"])
         with self.assertRaises(manifest.ManifestError):
             manifest.server_command(self._manifest({}), model, profile, "nib", self.root / "out")
+
+    def test_nib_command_prepends_the_arch_hip_runtime_dir(self):
+        engine = self._nib_engine()
+        model, profile = self._nib_model(), self._nib_profile()
+        lib = self._arch_hip_lib()
+        plain, cwd = manifest.server_command(self._manifest({"nib": engine}), model, profile, "nib",
+                                             self.root / "out")
+        cmd, cwd_with = manifest.server_command(self._manifest({"nib": engine}, hip_runtime_lib=lib), model,
+                                                profile, "nib", self.root / "out")
+        # LD_LIBRARY_PATH takes the directory of the runtime file, then the system ROCm stack.
+        self.assertEqual(cmd, ["env", f"LD_LIBRARY_PATH={lib.parent}:/opt/rocm/lib"] + plain)
+        self.assertEqual(cmd[2:], plain)  # nothing else about the nib command changes
+        self.assertEqual(cwd_with, cwd)
+
+    def test_nib_command_without_hip_runtime_lib_gets_no_env_prefix(self):
+        # The full argv without [build] hip_runtime_lib is pinned in
+        # test_nib_command_from_model_and_profile; this only checks the prefix is absent.
+        engine = self._nib_engine()
+        cmd, _ = manifest.server_command(self._manifest({"nib": engine}), self._nib_model(),
+                                         self._nib_profile(), "nib", self.root / "out")
+        self.assertEqual(cmd[0], str(engine / "build" / "nib"))
+        self.assertNotIn("env", cmd)
+
+    def test_nib_missing_hip_runtime_lib_fails_closed(self):
+        engine = self._nib_engine()
+        missing = self.root / "rocm-arch" / "lib" / "libamdhip64.so.7.16.0-0000000"
+        with self.assertRaises(manifest.ManifestError) as ctx:
+            manifest.server_command(self._manifest({"nib": engine}, hip_runtime_lib=missing),
+                                    self._nib_model(), self._nib_profile(), "nib", self.root / "out")
+        self.assertIn(str(missing), str(ctx.exception))
+
+    def test_llama_and_maya_commands_ignore_hip_runtime_lib(self):
+        # llama.cpp engines get the runtime from build_engine.py's per-engine symlink instead.
+        lib = self._arch_hip_lib()
+        engine = self.root / "engine"
+        engine.mkdir()
+        exe = engine / ("llama-server.exe" if manifest.IS_WINDOWS else "llama-server")
+        exe.write_bytes(b"")
+        llama_profile = {"context": 131072, "kv": ["q8_0", "q8_0"]}
+        for backend in ("hip", "hip-kvmix"):
+            plain, _ = manifest.server_command(self._manifest({backend: engine}), self.model,
+                                               llama_profile, backend, self.root / "out")
+            cmd, _ = manifest.server_command(self._manifest({backend: engine}, hip_runtime_lib=lib),
+                                             self.model, llama_profile, backend, self.root / "out")
+            self.assertEqual(cmd, plain)
+            self.assertEqual(cmd[0], str(exe))
+        maya = self._maya_engine()
+        plain, _ = manifest.server_command(self._manifest({"maya": maya}), self.model, self.profile,
+                                           "maya", self.root / "out")
+        cmd, _ = manifest.server_command(self._manifest({"maya": maya}, hip_runtime_lib=lib), self.model,
+                                         self.profile, "maya", self.root / "out")
+        self.assertEqual(cmd, plain)
+        self.assertNotIn("env", cmd)
 
     def test_llama_backend_is_binary_plus_build_argv(self):
         engine = self.root / "engine"

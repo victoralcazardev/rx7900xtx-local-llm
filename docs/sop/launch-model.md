@@ -77,7 +77,9 @@ shorthand for the `launch.py` invocation below.
    ```
    python3 scripts/launch.py huihui-iq3s-mtp --profile 262k-q8q51-mtp --dry-run
    ```
-   Check the printed command and the "Harness provider: local-262k" line.
+   Check the printed command and the "Harness provider: local-262k" line. A `nib` command starts with
+   `env LD_LIBRARY_PATH=...`: the Arch HIP runtime from `[build] hip_runtime_lib`, not the CachyOS one
+   ([install](install.md#known-errors)).
 
 3. **Launch for real** (foreground, stays attached to the console):
    ```
