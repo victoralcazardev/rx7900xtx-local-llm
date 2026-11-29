@@ -45,9 +45,10 @@
 ## Qwen4 day-one checklist
 
 Prepared 2026-10-23, before release (the Hugging Face API query `models?author=Qwen&search=Qwen4`
-returned no models that day). Run in
+returned no models that day). Re-checked 2026-11-29: still no Qwen4 models ([`qwen4.md`](../models/qwen4.md)). Run in
 order; each step's evidence goes where [`../STYLE.md`](../STYLE.md) §8 says. Gate for adoption:
-[`../ENGINES-EXPERIMENTS.md`](../ENGINES-EXPERIMENTS.md#current-plan-2026-10-18) C1.
+[`../ENGINES-EXPERIMENTS.md`](../ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29) row Q9 (the C1 gate in
+the [2026-10-18 plan](../ENGINES-EXPERIMENTS.md#current-plan-2026-10-18) still applies).
 
 1. **Card** (steps 1-2 above): record architecture, total/active params, native context, attention
    layout (full, linear, sliding window or other), head dim, KV heads, MTP head

@@ -8,9 +8,41 @@ hypothesis review, fork vs. upstream, dated version checks) are in
 [`archive/engines-experiments-2026.md`](archive/engines-experiments-2026.md); headings below that point there
 keep older links working.
 
+## Experiment queue (2026-11-29)
+
+The execution order now. Replaces the [2026-10-18 plan](#current-plan-2026-10-18) as the current order; that plan's
+rules for every step still apply. Scored by expected impact (I), risk to the working setup (R), effort (E) and
+chance of a useful answer (U), each 1-3; priority = I + U - E - R. One GPU job at a time; every arm runs against
+the production arm **in the same session** on an idle host (no `ffmpeg`/VAAPI render: it shares the GPU; load and
+`pgrep ffmpeg` go into `raw/conditions.txt`). Runner: `results/20261129-inkling-engines/raw/run.sh <arm>
+[speed|quality]` and `raw/queue.sh <arm>...` (depth sweep 7.8K/33K/134K/258K, 256 tokens, median of 2, production
+sampling).
+
+| # | Experiment (one variable) | Arm / command | I R E U | Gate to adopt | State |
+|---|---|---|---|---|---|
+| Q1 | nib `main` `9c32475` (PR #16 decode-deadlock fix, PR #13 VGPR spills) + thinking-cap patch vs. production `2e16cf0` | `queue.sh nib-prod nibmain`; then `start-ab.sh ~/IA/Motores/src/nib-9c32475 10` | 3 1 1 3 | Speed within noise or better at all four depths, 0 start failures in 20 starts, GSM8K >= 186/192 | built 2026-11-29 |
+| Q2 | HIP runtime under nib: CachyOS `libamdhip64` vs. Arch generic 10.1 (random `hipStreamCreate`/`hipGraphInstantiate` crashes) | `start-ab.sh <nib-dir> 10` | 3 1 1 3 | Fewer failed starts with no speed loss -> `local.toml` `hip_runtime_lib` for nib launches | ready |
+| Q3 | Project Maya v1.1.85 `maya-ik2` on Maya-L NVFP4 (base model): FP8 cache, `IK2_ATTN_RDNA` on/off, DSpark GGUF drafter | `queue.sh pmaya-on pmaya-rdna pmaya-off pmaya-setup` | 2 1 1 2 | Beats nib-prod at >= 3 depths; cannot be default until it reads an uncensored file (PR #1332/#1361) | ready |
+| Q4 | tintero v0.2.1 gfx1100 MTP presets (Maya-L, Abiray) | `queue.sh tintero-mtp-mayal tintero-mtp-abiray` | 1 1 1 2 | Same as Q3; FP4 KV long preset needs GSM8K + needles first | ready |
+| Q5 | nib v0.4.0 `--ubatch 1024` (an RDNA4 FP8 claim) and dense (`--sparse-pages 0`) as references | `queue.sh nib040 nib040-ub1k nib040-dense` | 1 1 1 2 | ub1k: prefill +5% at 33K+ without decode loss | ready |
+| Q6 | Quality of the 2-3 fastest arms: GSM8K 192 greedy + multi-needle 32K/128K/245K | `run.sh <arm> quality` | 3 1 2 3 | GSM8K >= 186/192, needles >= production's 35/36 | after Q1-Q5 |
+| Q6b | Coding suite (6 tasks) + 68-case 240K retrieval on the default `262k-nib` (STATUS open question 1; the 27B baseline is 6/6) | `bench/coding_suite.py`, [design](#coding-suite-design-b1a-2026-10-18) | 3 1 2 3 | Records quality parity or a gap vs. the 27B; gates every quality-affecting change below | ready, after Q1 |
+| Q6c | archmag3 self-distilled DSpark `mtp.safetensors` (636 MB) drop-in on the production arm | `run.sh` arm with `--mtp <new file>` | 1 1 1 2 | Author: +1.3% median, noise ~2%, losslessness untested: adopt only with tokens/step up and GSM8K equal | needs download |
+| Q7 | Context above 262K at sparse speed: nib [PR #18](https://github.com/Chromadera/nib/pull/18) (open, `ac6a9b98`; sparse cap 1,048,576 tokens, <=262K byte-identical to `main`, 524K register mode, 1M re-read mode; gfx1100 compile-only upstream). Step 1: the 262K production arm on PR #18 (must equal Q1). Step 2: Unbound graft at `-c 393216` q8_0 / `-c 524288` q4_1 (fit estimates: [round](../results/20261129-inkling-engines/README.md)) | arm `nibpr18` + new `-c` arms, needles at ~380K/~500K | 2 1 1 2 | 262K within noise of Q1; > 80 tok/s and needles >= 3/4 at the top depth -> optional `local-393k`/`local-524k` profile (the vendor and nib author both expect the model to lose track before 1M; the 262K default stays) | building |
+| Q8 | Full Unbound v3 for nib (v3 NVFP4 experts L0-19 + v3 Q8_0 L20-23 + attention) | converter to nib's NVFP4 `.scale` layout | 2 2 3 1 | Refusals and GSM8K vs. the v2.1 graft | **user decision** (disk + converter work) |
+| Q9 | Qwen4 27B / Qwen4 Flash day one | [new-model SOP](sop/new-model.md#qwen4-day-one-checklist), [compatibility notes](models/qwen4.md) | 3 1 2 3 | C1 gate below | blocked on release (see notes) |
+| Q10 | llama.cpp engine refresh for the Qwen 27B profile (b12847+ with the `q5_1` V TILE patch rebased) | 240K pair per [update-engine SOP](sop/update-engine.md) | 1 1 2 2 | 240K pair within noise or better, FA tests pass | after Q9 decides the Qwen model |
+| Q11 | Strata: no set installed; next release with gfx1100 Inkling or a Qwen4 Flash set | [strata SOP](sop/strata.md) | 1 1 3 1 | Reads files from the NVMe; beats the production Inkling arm or adds a model that does not fit VRAM | waits on upstream |
+
+Not to re-propose (lost here, [TRIED](TRIED.md)): `-ub 1024/2048` and `-np > 1` on llama.cpp, `--spec-draft-n-max 4`,
+quantized MTP draft KV, Vulkan, `GGML_CUDA_GRAPH_OPT=1`, LTO, KV `q4_0/q4_0`, `IK2_KV=fp4-global`/`fp8-global`, nib
+`bdc9307`, tintero `dc52e6f` + DFlash2, Strata + GSQ-RCO on a file that fits VRAM, DFlash2 on nib (field report:
+equal to DSpark, [nib #17](https://github.com/Chromadera/nib/issues/17)).
+
 ## Current plan (2026-10-18)
 
-Replaces the [2026-10-03 queue](archive/engines-experiments-2026.md#queue-reconciliation-and-priority) as the
+Superseded as the execution order by the [2026-11-29 queue](#experiment-queue-2026-11-29); kept for its rules and
+history. Replaces the [2026-10-03 queue](archive/engines-experiments-2026.md#queue-reconciliation-and-priority) as the
 execution order. Context: b11820 + native `q8_0`/`q5_1` TILE FlashAttention is the `hip-kvmix` engine in use (D1, 2026-10-23), Qwen3.8-27B tuning is
 paused until Qwen4 ([DECISIONS.md](DECISIONS.md)), Strata's coding quality is unmeasured, and the coding suite
 (B1) has one seed-1 baseline on the 27B; every quality-affecting A/B gates on it.
