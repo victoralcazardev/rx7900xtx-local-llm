@@ -246,14 +246,25 @@ cmake --build maya-inkling-mini-hip/build-ik2 -j14 --target maya-ik2 ik2_kernels
 
 ### `nib` (Inkling-2-Mini only, default since 2026-11-25)
 
+**Engine in use since 2026-11-29: `main` `9c32475`** (PR #16 gfx1100 decode-deadlock fix, PR #13 VGPR spills) plus the
+thinking-cap patch ported to it ([`engine-patches/nib-reasoning-budget-9c32475.patch`](../engine-patches/nib-reasoning-budget-9c32475.patch)),
+in `~/IA/Motores/src/nib-9c32475`: `cmake -B build -DCMAKE_BUILD_TYPE=Release -DROCM_PATH=/opt/rocm -DGPU_TARGET=gfx1100 &&
+cmake --build build -j 6` (79 s), `build/nib` sha256 `603af6e4c330…`, `nib 0.4.0 (... git 9c32475)`. Same decode, prefill
++2-7% at 33K-259K, GSM8K 186/192, +0.64 GiB VRAM (21.81 vs. 21.17 GiB per its Config line); it must run on Arch's HIP runtime
+(5/10 starts SIGSEGV on CachyOS's, 10/10 up on Arch's): [round](../results/20261129-inkling-engines/README.md#start-reliability-and-quality-of-nib-main-at-262k-2026-11-29-evening).
+Rollback: `engines.nib` = the `2e16cf0` + patch checkout (`~/IA/Motores/src/nib-thinkcap`). The text below describes
+`2e16cf0`, the engine from 2026-11-25 to 2026-11-29.
+
 Not llama.cpp: [Chromadera/nib](https://github.com/Chromadera/nib), a C++17/HIP engine written only for
 Inkling-2-Mini on gfx1100 (DSpark drafter, Quest sparse attention, vision, multi-slot). Commit
 `2e16cf0b824a3d22eceecc2a4502cb922e285b7f` (2026-11-24), Apache-2.0. Built in `~/IA/Motores/src/nib` with the system
 ROCm (`/opt/rocm`): `cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 12` (38 s, 0 warnings).
 Reads only GGUF Q8_0 + NVFP4 (the Nib-Pack layout). `local.toml` `engines.nib` = the checkout; `launch.py` runs
-`build/nib serve` with `mtp.safetensors` from the GGUF's folder. Known defects at this commit: `nib bench` hangs or
-segfaults, `nib serve` without `--mtp` dies at warm-up ([Chromadera/nib#1](https://github.com/Chromadera/nib/issues/1)). Trial and numbers:
-[`results/20261124-nib-trial/`](../results/20261124-nib-trial/README.md).
+`build/nib serve` with `mtp.safetensors` from the GGUF's folder. With `[build] hip_runtime_lib` set, `launch.py`
+starts it as `env LD_LIBRARY_PATH=<its folder>:/opt/rocm/lib`, i.e. on Arch's runtime instead of CachyOS's
+([install](sop/install.md#known-errors)). Known defects at this commit: `nib bench` hangs or segfaults,
+`nib serve` without `--mtp` dies at warm-up ([Chromadera/nib#1](https://github.com/Chromadera/nib/issues/1)).
+Trial and numbers: [`results/20261124-nib-trial/`](../results/20261124-nib-trial/README.md).
 
 Upstream `bdc9307` (2026-11-25, with `aa394af`) was measured and **not adopted**: with the base vendor's sampling
 (`temp 1.0, top_p 1.0, top_k 0`) its exact GPU sampler decodes at 113-157 tok/s (was ~31) with text-identical greedy

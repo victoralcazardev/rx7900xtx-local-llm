@@ -1,13 +1,16 @@
-# Inkling engine round 2026-11-29: Project Maya v1.1.85, nib v0.4.0, tintero v0.2.1 (paused)
+# Inkling engine round 2026-11-29: Project Maya v1.1.85, nib v0.4.0, tintero v0.2.1 (afternoon paused; evening: nib main and PR #18)
 
 **What**: the next engine round against the production default (`inkling2-mini-unbound-nib` / `262k-nib`, nib
 `2e16cf0` + thinking-cap patch): Project Maya v1.1.85 on its own Maya-L file, nib v0.4.0 (DSpark, DFlash2,
 `--ubatch 1024`, dense), tintero v0.2.1 with its gfx1100 MTP preset. Asked by the user: "creo que maya es el mejor y
 deberia ser el neuvo default, pero probemos tintero y nib y strata despues".
 
-**Status: paused before any comparison.** The user's video render (two VAAPI `ffmpeg` jobs and `tesseract` on the
-same GPU, load average 15-32) ran during the session, and the user stopped the round to resume on an idle host. Only
-the production baseline finished, under that load. Production is unchanged. The research that followed (no GPU) is in
+**Status: the afternoon stopped before any comparison; the evening compared nib builds only.** The user's video render
+(two VAAPI `ffmpeg` jobs and `tesseract` on the same GPU, load average 15-32) ran during the afternoon, and the user
+stopped the round to resume on an idle host. Only the production baseline finished, under that load. On the idle host
+the evening measured nib `main` and nib PR #18 at 262K ([evening](#idle-host-baseline-and-nib-main--pr-18-2026-11-29-evening))
+and PR #18 above 262K, which ended in a GPU reset ([GPU reset](#above-262k-on-nib-pr-18-q7-and-the-gpu-reset)). Project
+Maya, tintero and nib v0.4.0 are still unmeasured. Production is unchanged. The research is in
 [`docs/SOURCES-upstream.md`](../../docs/SOURCES-upstream.md#inkling-engines-and-files-2026-11-29), the ranked test plan in
 [`docs/models/inkling-2-mini.md`](../../docs/models/inkling-2-mini.md#next-round-plan-2026-11-29).
 
@@ -45,6 +48,144 @@ Raw: [`raw/speed.jsonl`](raw/speed.jsonl), [`raw/conditions.txt`](raw/conditions
 the still-running nib server (the harness was edited mid-arm) and was deleted; `run.sh` now refuses to start an arm
 while port 4444 is busy.
 
+## Idle-host baseline and nib main / PR #18 (2026-11-29 evening)
+
+Host idle (`ffmpeg=0`, load 6.7 at the first start and 1.5-1.7 at the last), one server at a time on `:4444`:
+`raw/queue.sh nib-prod nibmain nibpr18` (22:11-22:28). Every arm is `raw/run.sh <arm>`, which starts the server with
+`-c 262144 --kv-type q8_0 --sparse-pages 224` and sweeps `depth_http.py --depths 8192 32768 131072 250000 --gen 256
+--repeats 2` with sampling temperature 0.6 / top_p 0.95 / top_k 256 / min_p 0 sent with every request (the
+`--default-*`, `--host` and `--port` flags of the same line never reached the server: [harness bug](#harness-bug-fixed)).
+Arms: **nib-prod** = production `2e16cf0` + thinking-cap patch, **nibmain** = `main` `9c32475` + the same patch,
+**nibpr18** = PR #18 `ac6a9b98` unpatched. "Drafter tokens/step" is the mean of the two `mtp` values of a row;
+"decode per step" is `tg / mean mtp`.
+
+`nib-prod`, VRAM 98%, `Config` vram 21.17 GiB:
+
+| Depth | Prompt tokens | Prefill tok/s | Prefill vs. prod | Decode tok/s | Drafter tokens/step | Decode per step |
+|---|---:|---:|---:|---:|---:|---:|
+| 8K | 7,824 | 3,648 | — | 144.1 | 2.51 | 57.3 |
+| 33K | 33,415 | 3,304 | — | 118.7 | 1.91 | 62.1 |
+| 131K | 136,521 | 2,890 | — | 116.9 | 1.94 | 60.3 |
+| 250K | 258,790 | 2,993 | — | 127.9 | 2.16 | 59.2 |
+
+`nibmain`, VRAM 95%, `Config` vram 21.81 GiB:
+
+| Depth | Prompt tokens | Prefill tok/s | Prefill vs. prod | Decode tok/s | Drafter tokens/step | Decode per step |
+|---|---:|---:|---:|---:|---:|---:|
+| 8K | 7,823 | 3,583 | -1.8% | 133.5 | 2.14 | 62.3 |
+| 33K | 33,415 | 3,388 | +2.5% | 112.5 | 1.82 | 62.0 |
+| 131K | 136,539 | 3,096 | +7.1% | 111.9 | 1.83 | 61.3 |
+| 250K | 258,911 | 3,047 | +1.8% | 121.8 | 2.06 | 59.0 |
+
+`nibpr18`, VRAM 96%, `Config` vram 21.81 GiB:
+
+| Depth | Prompt tokens | Prefill tok/s | Prefill vs. prod | Decode tok/s | Drafter tokens/step | Decode per step |
+|---|---:|---:|---:|---:|---:|---:|
+| 8K | 7,823 | 3,639 | -0.3% | 132.7 | 2.15 | 61.6 |
+| 33K | 33,415 | 3,285 | -0.6% | 111.9 | 1.80 | 62.0 |
+| 131K | 136,539 | 3,111 | +7.6% | 114.9 | 1.87 | 61.4 |
+| 250K | 258,911 | 3,050 | +1.9% | 110.8 | 1.85 | 60.0 |
+
+Raw: [`raw/speed.jsonl`](raw/speed.jsonl) (last rows of each label), [`raw/conditions.txt`](raw/conditions.txt).
+
+- **Decode per step is equal for the three builds: 57.3-62.3 tok/s** at all four depths. The tok/s spread
+  (110.8-144.1) follows drafter acceptance at temperature 0.6, 1.80-2.51 tokens per step, with two samples per depth:
+  that is sampling noise, not an engine difference.
+- **Prefill**: `main` +2.5% at 33K, +7.1% at 137K, +1.8% at 259K and -1.8% at 7.8K against production; PR #18 +7.6% at
+  137K and between -0.6% and +1.9% at the other depths. Both gain in the long-prompt range and lose nothing worth
+  acting on at 7.8K.
+- **VRAM**: the `Config` line reports 21.17 GiB (prod) against 21.81 GiB (`main`, PR #18) at the same 262,144 context
+  and `q8_0` KV, +0.64 GiB. 3 of 3 arms started on the first attempt.
+- **Host load, not the build, moves the headline number**: production decoded 144.1/118.7/116.9/127.9 tok/s here
+  against 113.5/114.3/112.7/106.9 in the [afternoon run under load](#baseline-under-load-not-comparable-to-an-idle-host).
+  Only idle-host numbers are comparable to each other.
+
+## Above 262K on nib PR #18 (Q7) and the GPU reset
+
+`raw/queue-long.sh` (22:28-22:42) runs two arms of the same interface, one server at a time:
+`CTX=327680 KV=q8_0 TAG=q8-320k DEPTHS="131072 250000 315000" raw/run.sh nibpr18`, then
+`CTX=524288 KV=q4_1 TAG=q41-524k DEPTHS="8192 131072 250000 380000 500000" raw/run.sh nibpr18`; a label in
+[`raw/speed.jsonl`](raw/speed.jsonl) is the arm plus `TAG`. The isolation arm that followed used the same interface
+with `CTX=327680 KV=q4_1 TAG=q41-320k DEPTHS="250000 315000"`.
+
+| Arm | `-c` | KV | Prompt tokens | Prefill tok/s | Decode tok/s |
+|---|---:|---|---:|---:|---:|
+| `nibpr18-q8-320k` | 327,680 | `q8_0` | 136,539 | 2,856 | 108.4 |
+| | | | 258,911 | 2,068 | 67.1 (reps 30.8 / 103.3) |
+| | | | 324,577 | 2,767 | 117.3 |
+| `nibpr18-q41-524k` | 524,288 | `q4_1` | 7,823 | 3,640 | 133.3 |
+| | | | 136,539 | 3,047 | 115.4 |
+| | | | 258,911 | — | **fault** |
+| `nibpr18-q41-320k` | 327,680 | `q4_1` | 258,911 | 3,022 | 123.1 |
+| | | | 324,577 | 2,988 | 114.8 |
+
+The 524K arm started at `max_ctx=524288`, `vram=22.58 GiB`, 32 register slots for 8,192 pages, with `Device VRAM:
+23.06 / 23.98 GiB used (0.93 GiB free; app=22.58 GiB: llm=21.90 + mtp=0.68 + vision=0.00)`. On the 258,911-token
+prompt (third depth of the sweep) the server logged
+`Memory access fault by GPU node-1 (Agent handle: 0x55ae8610e7c0) on address 0x15000000000. Reason: Page not present
+or supervisor privilege.` and died with a core dump (`_tmp/r1129/serve-nibpr18-q41-524k-fault.log`, local). The kernel
+at 22:41:58: `[gfxhub] page fault (src_id:0 ring:88 vmid:8 pasid:4149)`, faulting client `SQC (inst) (0x9)`,
+`PERMISSION_FAULTS: 0xb`, `sq_intr: error ... type 2`; at 22:42:00 `MES failed to respond to msg=REMOVE_QUEUE` ->
+`MES might be in unrecoverable state, issue a GPU reset` -> `GPU reset begin!. Source: 3`, `MODE1 reset`,
+`GPU reset succeeded`, `VRAM is lost due to GPU reset!` (22:42:01). The desktop lost the windows it had open: Brave's
+context and the user's Herdr window were gone while `herdr-app` (pid 3783) kept running. During the isolation arm
+that followed, kwin hit a second reset at 22:46:27 (`ring gfx_0.0.0 timeout, signaled seq=10492117, emitted
+seq=10492119` -> `Ring gfx_0.0.0 reset succeeded`, then `EGL_BAD_CONTEXT`), after 85-110 s prefills on the just-reset
+desktop GPU.
+
+- **The fault needs `-c 524288`, not `q4_1`**: the same `q4_1` KV at `-c 327680` ran the 259K and 325K depths with no
+  fault (3,022 / 2,988 prefill, 123.1 / 114.8 tok/s). It is tied to CTX 524,288 and the 0.93 GiB of free VRAM there.
+- **The 67.1 tok/s at 259K on the `q8_0` arm is one bad repetition** (30.8 / 103.3) with its prefill also low
+  (2,068 against 2,767 at 325K). `conditions.txt` records `ffmpeg=1` for that arm, a render started at 22:28, so GPU
+  contention is the candidate; the dip is not reproducible on demand and stays unexplained.
+- **PR #18 (`ac6a9b98`) is not safe on gfx1100 at 524K.** 320K works (both KV types), 524K faulted and hard-reset the
+  GPU. The arm is parked until upstream fixes it or a gfx1100 report settles the cause; the report to
+  [PR #18](https://github.com/Chromadera/nib/pull/18) is written but pending the user's OK to publish.
+- **Never run above 262K while the desktop is in use**: both resets cost the user windows and a Wayland ring reset.
+
+## Start reliability and quality of nib main at 262K (2026-11-29 evening)
+
+Run only at the production 262K after the GPU reset (user: "Seguir, solo pruebas seguras").
+
+**Start A/B** (`raw/start-ab.sh ~/IA/Motores/src/nib-9c32475 10`, 22:50-22:54): one start = `nib serve` with the
+production flags, one 8-token request, stop; the two HIP runtimes alternate.
+
+| Runtime | Starts up | Failed |
+|---|---:|---:|
+| CachyOS `hip-runtime-amd` 10.1-2.1 (`/opt/rocm/lib`, what the binary links) | 5/10 | 5 (all `exit 139`, SIGSEGV right after `[InklingEngine] Ready!`) |
+| Arch generic 10.1 (`LD_LIBRARY_PATH=<arch hip_runtime_lib dir>:/opt/rocm/lib`) | **10/10** | 0 |
+
+Raw: [`raw/start-ab.txt`](raw/start-ab.txt). This confirms the hypothesis of the afternoon (L5 of the round): the random
+nib start crashes are the CachyOS runtime bug ([install](../../docs/sop/install.md#known-errors), rocm-systems #16099), not
+nib. Production `2e16cf0` showed 0/15 start failures on the CachyOS runtime in earlier runs, so the bug's rate depends on
+the build; every arm of this round ran on the Arch runtime (`run.sh` `HIPLIB`).
+
+**Quality** (`raw/run.sh nibmain quality`, Arch runtime, greedy):
+
+| Check | nib main `9c32475` + patch | Production `2e16cf0` ([trial](../20261124-nib-trial/README.md)) |
+|---|---|---|
+| GSM8K 192 (`--raw`, 4,096 tokens) | **186/192** (6 wrong, all `finish: stop`, 0 truncated) | 187/192 |
+| Needles, 3 cases x 4 at ~41K / ~164K tokens | 12/12, 12/12 | 35/36 to ~184K (different depths) |
+| Needles at ~243K tokens (`needle_http.py --depths 190000`) | 8/12: case 1 answered 0/4, the reply reasons in the content channel ("raven: 179... wait, need exact") and is cut before the codes | — |
+
+The `--depths 245000` step of `run.sh quality` sends ~313K tokens with `--chars-per-token 4.85` on this tokenizer
+(prompts come out ~1.28x the target) and gets HTTP 400 at `-c 262144`; `--depths 190000` gives ~243K. Raw:
+[`raw/gsm-nibmain.jsonl`](raw/gsm-nibmain.jsonl), [`raw/needle-nibmain.jsonl`](raw/needle-nibmain.jsonl),
+[`raw/needle-nibmain-243k.jsonl`](raw/needle-nibmain-243k.jsonl).
+
+**Conclusion.** nib main `9c32475` + the thinking-cap patch passes the Q1 gates (decode within noise, prefill +2-7%,
+GSM8K >= 186) **on the Arch HIP runtime**; on the CachyOS runtime it fails half its starts. Adoption = the new engine
+path plus the Arch runtime in the nib launch; needs the user's OK ([queue Q1/Q2](../../docs/ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29)).
+
+## Harness bug fixed
+
+`raw/run.sh` built `nibargs` with a newline, and the `bash -c "exec ..."` it feeds ran only the first line: in every
+nib arm started before 22:30, the afternoon rows and the three 262K arms included, `--default-temp/top-p/top-k/min-p`,
+`--host` and `--port` never reached the server (the `nibmain` `Config` line shows it: `top_p=1.00 top_k=0`). The
+measurements stand: `depth_http.py`, `gsm8k_http.py` and `needle_http.py` send the sampling with every request, and
+the host/port are nib's own defaults (`127.0.0.1:4444`). Fixed in one line at 22:30 (atomic replace), so the arms
+above 262K that follow do apply them; `launch.py`'s production command was never affected (argv list, dry-run checked).
+
 ## Conditions
 
 | Item | Value |
@@ -52,10 +193,15 @@ while port 4444 is busy.
 | Builds | nib `v0.4.0` (`930d82ba`, `/opt/rocm`, gfx1100); tintero `v0.2.1`; Project Maya `v1.1.85` (`-DMAYA_ENABLE_HIP=ON -DMAYA_PREFILL_MMQ=ON`, ggml from llama.cpp `3cf03257`, ROCm 10 TheRock venv) |
 | Files | Maya-L NVFP4 `peasantsmith/Inkling-2-Mini-Maya-GGUF` rev `f5bef914` (sha256 `1945d7b2…` checked), DSpark Q8_0 GGUF (`2ec78510…`), refusal direction; `incoai/Inkling-2-Mini-DFlash2` rev `4f9088ea` |
 | Configs | `raw/make_configs.py` writes `raw/pmaya-*.json` (`pmaya-setup` = what `maya.py --setup` writes for one 24 GB AMD card: `--draft <dspark> --drafting auto`, `IK2_KV=fp8`) and `raw/tintero-mtp-*.json` (the v0.2.1 gfx1100 MTP preset with our files) |
-| Harness | `raw/run.sh <arm> [speed\|quality]`, `raw/queue.sh <arms...>`; `quality` = GSM8K 192 (nib through `--raw`) + needles at ~32K/128K/245K (`--chars-per-token 4.85`) |
+| Harness | `raw/run.sh <arm> [speed\|quality]`, `raw/queue.sh <arms...>`, `raw/queue-long.sh` (above 262K); `quality` = GSM8K 192 (nib through `--raw`) + needles at ~32K/128K/245K (`--chars-per-token 4.85`) |
 
 ## Resume
 
-On an idle host: `raw/queue.sh nib-prod pmaya-on pmaya-rdna nib040 pmaya-off pmaya-setup tintero-mtp-mayal
-tintero-mtp-abiray nib040-ub1k nib040-dense`, then `raw/start-ab.sh <nib-dir> 10`, then `raw/run.sh <arm> quality` for
-the two or three best. Order and additions: [plan](../../docs/models/inkling-2-mini.md#next-round-plan-2026-11-29).
+Done: nib at 262K for `nib-prod`, `nibmain` and `nibpr18` (above), and nib PR #18 above 262K, now parked (above).
+
+Still to run on an idle host: `raw/queue.sh pmaya-on pmaya-rdna pmaya-off pmaya-setup` (Q3), `raw/queue.sh
+tintero-mtp-mayal tintero-mtp-abiray` (Q4) and `raw/queue.sh nib040 nib040-ub1k nib040-dense` (Q5), then
+`raw/start-ab.sh <nib-dir> 10` for the HIP-runtime question (started for `nibmain` at 22:50), then `raw/run.sh <arm>
+quality` for the two or three best (Q6). Open: the Unbound v3 decision (Q8, disk plus a converter to nib's layout) is
+the user's, and the PR #18 report above waits for the OK to publish. Order and additions:
+[plan](../../docs/models/inkling-2-mini.md#next-round-plan-2026-11-29).

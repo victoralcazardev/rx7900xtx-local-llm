@@ -1,0 +1,20 @@
+2026-11-29T22:50:50+00:00 sys 1 up | [serve] chat sync [s0] | prompt=16 (cached=0, 38 ms) | gen=8 in 71 ms (112.0 tok/s, MTP)
+2026-11-29T22:51:01+00:00 fix 1 up | [serve] chat sync [s0] | prompt=16 (cached=0, 38 ms) | gen=8 in 71 ms (112.0 tok/s, MTP)
+2026-11-29T22:51:14+00:00 sys 2 exit 139 | [InklingEngine] Ready! max_ctx=262144 slots=1 slot_ctx=262144 ubatch=512 swa_cap=1536 kv=q8_0 sparse_pages=224 total_vra
+2026-11-29T22:51:28+00:00 fix 2 up | [serve] chat sync [s0] | prompt=16 (cached=0, 37 ms) | gen=8 in 86 ms (93.2 tok/s, MTP)
+2026-11-29T22:51:43+00:00 sys 3 exit 139 | [InklingEngine] Ready! max_ctx=262144 slots=1 slot_ctx=262144 ubatch=512 swa_cap=1536 kv=q8_0 sparse_pages=224 total_vra
+2026-11-29T22:51:54+00:00 fix 3 up | [serve] chat sync [s0] | prompt=16 (cached=0, 38 ms) | gen=8 in 86 ms (93.2 tok/s, MTP)
+2026-11-29T22:52:05+00:00 sys 4 up | [serve] chat sync [s0] | prompt=16 (cached=0, 37 ms) | gen=8 in 86 ms (92.8 tok/s, MTP)
+2026-11-29T22:52:16+00:00 fix 4 up | [serve] chat sync [s0] | prompt=16 (cached=0, 38 ms) | gen=8 in 86 ms (92.8 tok/s, MTP)
+2026-11-29T22:52:27+00:00 sys 5 up | [serve] chat sync [s0] | prompt=16 (cached=0, 37 ms) | gen=8 in 86 ms (92.9 tok/s, MTP)
+2026-11-29T22:52:38+00:00 fix 5 up | [serve] chat sync [s0] | prompt=16 (cached=0, 37 ms) | gen=8 in 86 ms (92.8 tok/s, MTP)
+2026-11-29T22:52:50+00:00 sys 6 up | [serve] chat sync [s0] | prompt=16 (cached=0, 36 ms) | gen=8 in 86 ms (92.8 tok/s, MTP)
+2026-11-29T22:53:01+00:00 fix 6 up | [serve] chat sync [s0] | prompt=16 (cached=0, 38 ms) | gen=8 in 86 ms (92.9 tok/s, MTP)
+2026-11-29T22:53:14+00:00 sys 7 exit 139 | [InklingEngine] Ready! max_ctx=262144 slots=1 slot_ctx=262144 ubatch=512 swa_cap=1536 kv=q8_0 sparse_pages=224 total_vra
+2026-11-29T22:53:25+00:00 fix 7 up | [serve] chat sync [s0] | prompt=16 (cached=0, 37 ms) | gen=8 in 87 ms (92.5 tok/s, MTP)
+2026-11-29T22:53:36+00:00 sys 8 up | [serve] chat sync [s0] | prompt=16 (cached=0, 37 ms) | gen=8 in 86 ms (92.5 tok/s, MTP)
+2026-11-29T22:53:47+00:00 fix 8 up | [serve] chat sync [s0] | prompt=16 (cached=0, 37 ms) | gen=8 in 86 ms (92.8 tok/s, MTP)
+2026-11-29T22:54:00+00:00 sys 9 exit 139 | [InklingEngine] Ready! max_ctx=262144 slots=1 slot_ctx=262144 ubatch=512 swa_cap=1536 kv=q8_0 sparse_pages=224 total_vra
+2026-11-29T22:54:11+00:00 fix 9 up | [serve] chat sync [s0] | prompt=16 (cached=0, 37 ms) | gen=8 in 72 ms (111.5 tok/s, MTP)
+2026-11-29T22:54:24+00:00 sys 10 exit 139 | [InklingEngine] Ready! max_ctx=262144 slots=1 slot_ctx=262144 ubatch=512 swa_cap=1536 kv=q8_0 sparse_pages=224 total_vra
+2026-11-29T22:54:35+00:00 fix 10 up | [serve] chat sync [s0] | prompt=16 (cached=0, 37 ms) | gen=8 in 86 ms (92.6 tok/s, MTP)

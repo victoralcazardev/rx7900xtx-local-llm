@@ -19,10 +19,11 @@ adopted: [`TRIED.md`](TRIED.md); planned engine trials:
 - Model: degenmeowster Nib-Pack `Inkling-2-Mini-NVFP4-Mixed.gguf` (experts of layers 0-19 in the native
   NVFP4, the rest Q8_0) with the 120 attention tensors of nokeepai Unbound v2.1 Q8_0 grafted in (experts
   byte-identical), built by `results/20261124-nib-trial/raw/graft_unbound_q8.py`; vision via the pack's mmproj.
-- Engine: `nib` = [Chromadera/nib](https://github.com/Chromadera/nib) `2e16cf0` plus the local thinking-cap patch
-  ([`engine-patches/nib-reasoning-budget-2e16cf0.patch`](../engine-patches/nib-reasoning-budget-2e16cf0.patch)), Inkling-only HIP, DSpark
-  drafter (`mtp.safetensors`, required) and Quest sparse attention `--sparse-pages 224`; Q8_0 KV; 21.5 GiB
-  ([`ENGINES.md`](ENGINES.md#nib-inkling-2-mini-only-default-since-2026-11-25)).
+- Engine: `nib` = [Chromadera/nib](https://github.com/Chromadera/nib) `main` `9c32475` (since 2026-11-29; was `2e16cf0`) plus the local
+  thinking-cap patch ([`engine-patches/nib-reasoning-budget-9c32475.patch`](../engine-patches/nib-reasoning-budget-9c32475.patch)), started on Arch's
+  HIP runtime (CachyOS's fails ~half the starts), Inkling-only HIP, DSpark drafter (`mtp.safetensors`, required) and Quest sparse
+  attention `--sparse-pages 224`; Q8_0 KV; 21.5 GiB ([`ENGINES.md`](ENGINES.md#nib-inkling-2-mini-only-default-since-2026-11-25),
+  [round](../results/20261129-inkling-engines/README.md)).
 - Numbers: decode 122.6 / 102.2 / 97.3 / ~104 tok/s and prefill 3,620 / 3,399 / 3,041 / 2,982 tok/s at
   7.8K / 33K / 134K / 258K; GSM8K 187/192; needles 35/36 to ~184K (dense 36/36)
   ([trial](../results/20261124-nib-trial/README.md)).
@@ -32,9 +33,9 @@ adopted: [`TRIED.md`](TRIED.md); planned engine trials:
   `top_k` override it ([`DECISIONS.md`](DECISIONS.md), 2026-11-25). Thinking cap `--reasoning-budget 4096` (the
   card's value; profile key `reasoning_budget`): both observed loops hit 32,768 tokens, one at 0.6 / 0.95. Nib ignores
   `presence_penalty`/`repeat_penalty` ([cap](../results/20261125-nib-reasoning-budget/README.md)).
-- Known engine defects at `2e16cf0`: `nib bench` crashes or hangs, `serve` without `--mtp` dies
-  ([Chromadera/nib#1](https://github.com/Chromadera/nib/issues/1)); a fresh build segfaults on ~1 of 10 starts in
-  `hipGraphInstantiate` (relaunch; [bisect](../results/20261125-nib-reasoning-budget/README.md#3-start-up-crash-bisect)).
+- Known engine defects: `nib bench` crashes or hangs and `serve` without `--mtp` dies (seen at `2e16cf0`,
+  [nib#1](https://github.com/Chromadera/nib/issues/1)); random start crashes come from CachyOS's `libamdhip64`, avoided by the launcher
+  ([install](sop/install.md#known-errors)). Never run nib above 262K on this desktop: PR #18 at 524K reset the GPU (2026-11-29).
 
 ```bash
 python3 scripts/launch.py            # the default above; add --dry-run to print the nib command
@@ -141,8 +142,8 @@ Execution order, dependencies and gates: [current plan](ENGINES-EXPERIMENTS.md#c
    [agent-traffic.md](measurements/agent-traffic.md#root-cause-speculative-compaction-on-the-local-slot-2026-10-03).
 3. Inkling loops: confirm `think-cap` in the next real agent session on `262k-nib`; the bisect report to
    nib#1 waits for the user's OK — [cap](../results/20261125-nib-reasoning-budget/README.md).
-4. Inkling engine round on an idle host (paused 2026-11-29: nib `main` deadlock fix, Project Maya v1.1.85, tintero
-   MTP, 524K dense GSQ-RCO, full Unbound v3) — [plan](models/inkling-2-mini.md#next-round-plan-2026-11-29).
+4. Rest of the Inkling engine round on an idle host (nib `main` adopted 2026-11-29; left: Project Maya v1.1.85, tintero
+   MTP, full Unbound v3) — [queue](ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29).
 5. C1: Qwen4 on day one, gated by the coding suite (27B baseline 6/6:
    [results](../results/20261023-d1-pr30792q51-240k/README.md)); checklist in
    [sop/new-model.md](sop/new-model.md#qwen4-day-one-checklist).

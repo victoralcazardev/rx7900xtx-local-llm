@@ -8,6 +8,7 @@ All notable changes to this project are documented here. Format follows
 
 ### Changed
 
+- `262k-nib` now runs nib `main` `9c32475` + the thinking-cap patch on Arch's HIP runtime; `launch.py` sets `LD_LIBRARY_PATH` from `[build] hip_runtime_lib` for nib — docs/DECISIONS.md
 - Removed `inkling2-mini-unc` / `262k-q8q8` (Abiray IQ4_NL on the `hip-inkling` llama.cpp fork, the slowest Inkling setup) together with its file; `inkling2-mini-unc-q8d` is unaffected. The 2026-11-27 engine round (nib v0.2.2, Tintero + DFlash2, Strata 0.2.23 + ISTA IQ3_S, Project Maya) kept the `262k-nib` default ([`docs/models/inkling-2-mini.md`](docs/models/inkling-2-mini.md#engine-round-2026-11-27)).
 - `262k-nib` caps thinking at 4,096 tokens (`reasoning_budget`, the Unbound card's value) through the local Nib patch `engine-patches/nib-reasoning-budget-2e16cf0.patch`; `launch.py` passes `--reasoning-budget` ([`results/20261125-nib-reasoning-budget/`](results/20261125-nib-reasoning-budget/README.md)).
 - Default setup is now `inkling2-mini-unbound-nib` / `262k-nib`: the Nib engine (`Chromadera/nib`, new `nib` backend in `launch.py`) with the NVFP4-Mixed Nib-Pack and Unbound v2.1 attention grafted, `top_k 256`; `inkling2-mini-unc-q8d` stays as the fallback ([`results/20261124-nib-trial/`](results/20261124-nib-trial/README.md)).
@@ -24,6 +25,7 @@ All notable changes to this project are documented here. Format follows
 
 ### Added
 
+- Nib `main` `9c32475` and PR #18 `ac6a9b98` measured against production at 262K on an idle host: decode per MTP step equal (57-62 tok/s) at every depth, prefill +2.5..+7.6% at 33K-259K and -1.8% at 7.8K; PR #18 above 262K: 320K works, `-c 524288` `q4_1` faulted and hard-reset the GPU (parked; do not run above 262K on a desktop in use) ([`results/20261129-inkling-engines/`](results/20261129-inkling-engines/README.md)).
 - `smoke.py` and `launch.py` refuse to start when the port already answers (catches Strata and maya's Python server, which the process check cannot name).
 - `scripts/launch.py --stop` stops whichever model server runs (llama-server or maya) and waits until the VRAM is free; `--background --wait` returns once the server answers `/health`.
 - Both engines in use published as GitHub releases: `engine-v0.9.0-rocm10-gfx1100-kvmix` (with the local `server-sigterm-watchdog.patch`) and `maya-ik2-f472e94-rocm10-gfx1100`, with tag, asset and SHA256 recorded ([`docs/ENGINES.md`](docs/ENGINES.md), [`docs/sop/update-engine.md`](docs/sop/update-engine.md#publish-a-release)).

@@ -417,11 +417,11 @@ host, in this order:
 
 | # | Test | Why | Expected |
 |---|---|---|---|
-| 1 | nib `main` (`9c32475b`, after v0.4.0) + the thinking-cap patch ported, start A/B on CachyOS vs. Arch HIP runtime (`raw/start-ab.sh`), speed by depth | Upstream fix for a gfx1100 decode deadlock (nib PR #16) and our runtime bug: the two candidate causes of the start crashes and hangs | Reliable starts; speed equal |
+| 1 | nib `main` (`9c32475b`, after v0.4.0) + the thinking-cap patch ported, start A/B on CachyOS vs. Arch HIP runtime (`raw/start-ab.sh`), speed by depth | Upstream fix for a gfx1100 decode deadlock (nib PR #16) and our runtime bug: the two candidate causes of the start crashes and hangs | **Speed done 2026-11-29, equal decode at 262K** (prefill +2.5..+7.6% at 33K-259K, 3/3 starts): [measured](../../results/20261129-inkling-engines/README.md#idle-host-baseline-and-nib-main--pr-18-2026-11-29-evening); start A/B running |
 | 2 | Project Maya v1.1.85, Maya-L + DSpark GGUF (`pmaya-on`, `pmaya-rdna` = `IK2_ATTN_RDNA=1`, `pmaya-setup`) vs. nib, same harness | The user's candidate; field report 90.8 tok/s without a drafter on a 7900 XTX | Below nib unless its drafter closes the gap |
 | 3 | tintero v0.2.1 long MTP preset | Publisher: 98 -> 197 tok/s at 17K, 58.5 at 300K; drafted answers differ from greedy, FP4 KV unvalidated | Speed maybe; quality gate decides |
 | 4 | Quality (`run.sh <arm> quality`: GSM8K 192 + needles at ~32K/128K/245K) for the two or three best | Speed alone does not adopt | — |
-| 5 | nib v0.4.0 dense + ISTA GSQ-RCO IQ3_S (11.43 GB) at `-c 524288` | More context: nib's sparse path is capped at 263,680 tokens, so only dense goes past it | Estimate: q8_0 KV for ~700K fits; decode well below 262K sparse |
+| 5 | **Changed 2026-11-29: nib [PR #18](https://github.com/Chromadera/nib/pull/18) replaces the dense-524K idea** (raises the sparse cap to 1M, so a dense file is no longer needed to go past 262K) | More context without giving up sparse decode | `-c 327680` works; `-c 524288` faulted and hard-reset the GPU -> parked, [GPU reset](../../results/20261129-inkling-engines/README.md#above-262k-on-nib-pr-18-q7-and-the-gpu-reset) |
 | 6 | Full Unbound v3 on nib: v3 safetensors NVFP4 experts (L0-19, native) + v3 Q8_0 for L20-23 and attention, through a converter to nib's `.scale` layout | v3 changes experts too, so attention-only grafts (ours, Abiray's GSQ-RCO "v3") are partial; v3 claims half the thinking | Needs a converter (nib's repacker source is unpublished) |
 | 7 | archmag3 self-distilled DSpark `mtp.safetensors` (drop-in) | +10.6% tokens per step on NVIDIA | ~+1% speed |
 

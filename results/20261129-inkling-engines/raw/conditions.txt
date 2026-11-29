@@ -1,3 +1,29 @@
 2026-11-29T19:23:18+00:00 nib-prod start load 31.89 24.84 14.48
 2026-11-29T19:29:07+00:00 pmaya-on start load 15.31 21.61 16.60
 2026-11-29T19:29:50+00:00 pmaya-on start load 18.03 21.48 16.77
+2026-11-29T22:11:19+00:00 queue A: nib-prod nibmain nibpr18 ffmpeg=0
+2026-11-29T22:11:19+00:00 nib-prod start load 6.71 11.23 13.34
+nib-prod speed GPU[0]		: GPU Memory Allocated (VRAM%): 98
+2026-11-29T22:17:19+00:00 nib-prod end load 1.52 5.55 10.21
+2026-11-29T22:17:19+00:00 nibmain start load 1.52 5.55 10.21
+nibmain speed GPU[0]		: GPU Memory Allocated (VRAM%): 95
+2026-11-29T22:22:46+00:00 nibmain end load 1.51 3.30 7.85
+2026-11-29T22:22:46+00:00 nibpr18 start load 1.51 3.30 7.85
+nibpr18 speed GPU[0]		: GPU Memory Allocated (VRAM%): 96
+2026-11-29T22:28:14+00:00 nibpr18 end load 1.66 2.68 6.26
+2026-11-29T22:28:39+00:00 queue-long start ffmpeg=1
+2026-11-29T22:28:39+00:00 nibpr18 start load 4.51 3.19 6.33
+nibpr18-q8-320k speed GPU[0]		: GPU Memory Allocated (VRAM%): 99
+2026-11-29T22:39:14+00:00 nibpr18 end load 4.27 7.71 8.17
+2026-11-29T22:39:14+00:00 nibpr18 start load 4.27 7.71 8.17
+nibpr18-q41-524k speed GPU[0]		: GPU Memory Allocated (VRAM%): 98
+2026-11-29T22:42:16+00:00 nibpr18 end load 10.32 8.39 8.30
+2026-11-29T22:42:42+00:00 isolate q4_1 at 320K ffmpeg=0
+2026-11-29T22:42:42+00:00 nibpr18 start load 10.85 8.71 8.41
+nibpr18-q41-320k speed GPU[0]		: GPU Memory Allocated (VRAM%): 92
+2026-11-29T22:49:47+00:00 nibpr18 end load 1.40 3.90 6.28
+2026-11-29T22:50:28+00:00 start-ab nibmain 10 + nibmain quality (user: safe-gpu, 262K only) ffmpeg=0
+2026-11-29T22:54:43+00:00 nibmain start load 1.17 2.11 4.84
+nibmain quality GPU[0]		: GPU Memory Allocated (VRAM%): 97
+2026-11-29T23:04:41+00:00 nibmain end load 16.15 11.06 7.92
+2026-11-29T23:05:11+00:00 nibmain needles 190000 (~243K tokens) ffmpeg=0
