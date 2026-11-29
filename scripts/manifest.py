@@ -380,8 +380,8 @@ def _with_arch_hip_runtime(m: Manifest, cmd: list[str]) -> list[str]:
     runtime (docs/sop/install.md known errors)."""
     if not m.hip_runtime_lib:
         return cmd
-    if not m.hip_runtime_lib.exists():
-        raise ManifestError(f"[build] hip_runtime_lib does not exist: {m.hip_runtime_lib}")
+    if not m.hip_runtime_lib.is_file():  # a folder would put its parent on the path
+        raise ManifestError(f"[build] hip_runtime_lib is not an existing file: {m.hip_runtime_lib}")
     return ["env", f"LD_LIBRARY_PATH={m.hip_runtime_lib.parent}:{SYSTEM_ROCM_LIB}"] + cmd
 
 

@@ -748,6 +748,16 @@ class TestServerCommand(unittest.TestCase):
                                     self._nib_model(), self._nib_profile(), "nib", self.root / "out")
         self.assertIn(str(missing), str(ctx.exception))
 
+    def test_nib_hip_runtime_lib_directory_is_rejected(self):
+        # a folder would put its parent on LD_LIBRARY_PATH and silently fall back to the crashing runtime
+        engine = self._nib_engine()
+        directory = self.root / "rocm-arch" / "lib"
+        directory.mkdir(parents=True)
+        with self.assertRaises(manifest.ManifestError) as ctx:
+            manifest.server_command(self._manifest({"nib": engine}, hip_runtime_lib=directory),
+                                    self._nib_model(), self._nib_profile(), "nib", self.root / "out")
+        self.assertIn(str(directory), str(ctx.exception))
+
     def test_llama_and_maya_commands_ignore_hip_runtime_lib(self):
         # llama.cpp engines get the runtime from build_engine.py's per-engine symlink instead.
         lib = self._arch_hip_lib()
