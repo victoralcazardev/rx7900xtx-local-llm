@@ -51,6 +51,7 @@ _NIB_KV = {"q8_0", "q4_1", "q4_0"}
 # The rest of the ROCm stack (hipblas, rocblas) stays where the engines find it today; only
 # libamdhip64.so.7 comes from `[build] hip_runtime_lib`'s folder, which must contain that soname.
 SYSTEM_ROCM_LIB = "/opt/rocm/lib"
+HIP_SONAME = "libamdhip64.so.7"
 
 
 class ManifestError(Exception):
@@ -382,6 +383,10 @@ def _with_arch_hip_runtime(m: Manifest, cmd: list[str]) -> list[str]:
         return cmd
     if not m.hip_runtime_lib.is_file():  # a folder would put its parent on the path
         raise ManifestError(f"[build] hip_runtime_lib is not an existing file: {m.hip_runtime_lib}")
+    soname = m.hip_runtime_lib.parent / HIP_SONAME  # what the loader looks up in that folder
+    if not soname.exists() or soname.resolve() != m.hip_runtime_lib.resolve():
+        raise ManifestError(f"[build] hip_runtime_lib: {soname} must exist and resolve to {m.hip_runtime_lib}, "
+                            "or nib silently loads the system runtime")
     return ["env", f"LD_LIBRARY_PATH={m.hip_runtime_lib.parent}:{SYSTEM_ROCM_LIB}"] + cmd
 
 

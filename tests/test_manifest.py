@@ -659,6 +659,7 @@ class TestServerCommand(unittest.TestCase):
         lib = self.root / "rocm-arch" / "lib" / "libamdhip64.so.7.16.0-0000000"
         lib.parent.mkdir(parents=True)
         lib.write_bytes(b"")
+        (lib.parent / "libamdhip64.so.7").symlink_to(lib.name)  # the soname nib's loader asks for
         return lib
 
     def _nib_profile(self) -> dict:
@@ -747,6 +748,17 @@ class TestServerCommand(unittest.TestCase):
             manifest.server_command(self._manifest({"nib": engine}, hip_runtime_lib=missing),
                                     self._nib_model(), self._nib_profile(), "nib", self.root / "out")
         self.assertIn(str(missing), str(ctx.exception))
+
+    def test_nib_hip_runtime_lib_without_soname_link_is_rejected(self):
+        # without libamdhip64.so.7 next to the file the loader silently falls back to /opt/rocm/lib
+        engine = self._nib_engine()
+        lib = self.root / "rocm-arch" / "lib" / "libamdhip64.so.7.16.0-0000000"
+        lib.parent.mkdir(parents=True)
+        lib.write_bytes(b"")
+        with self.assertRaises(manifest.ManifestError) as ctx:
+            manifest.server_command(self._manifest({"nib": engine}, hip_runtime_lib=lib),
+                                    self._nib_model(), self._nib_profile(), "nib", self.root / "out")
+        self.assertIn("libamdhip64.so.7", str(ctx.exception))
 
     def test_nib_hip_runtime_lib_directory_is_rejected(self):
         # a folder would put its parent on LD_LIBRARY_PATH and silently fall back to the crashing runtime
