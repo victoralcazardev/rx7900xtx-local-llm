@@ -408,6 +408,28 @@ added nothing after 2026-11-26, and `joyfox/Inkling-2-Mini-GSQ-RCO-Uncensor` is 
 Buildable fallback if nothing better appears: graft the 120 Unbound v2.1 Q8_0 attention tensors onto ISTA IQ3_S, as
 done for the Nib-Pack; it would run on llama.cpp only, which decoded Inkling at 57.6 / 44.5 / 37.8 tok/s here.
 
+### Next round plan (2026-11-29)
+
+The 2026-11-29 round stopped before any comparison (busy host; [record](../../results/20261129-inkling-engines/README.md)).
+Project Maya v1.1.85 loads Maya-L here on Arch's generic HIP runtime; nothing is measured yet. The research behind
+this order is in [`SOURCES-upstream.md`](../SOURCES-upstream.md#inkling-engines-and-files-2026-11-29). Run on an idle
+host, in this order:
+
+| # | Test | Why | Expected |
+|---|---|---|---|
+| 1 | nib `main` (`9c32475b`, after v0.4.0) + the thinking-cap patch ported, start A/B on CachyOS vs. Arch HIP runtime (`raw/start-ab.sh`), speed by depth | Upstream fix for a gfx1100 decode deadlock (nib PR #16) and our runtime bug: the two candidate causes of the start crashes and hangs | Reliable starts; speed equal |
+| 2 | Project Maya v1.1.85, Maya-L + DSpark GGUF (`pmaya-on`, `pmaya-rdna` = `IK2_ATTN_RDNA=1`, `pmaya-setup`) vs. nib, same harness | The user's candidate; field report 90.8 tok/s without a drafter on a 7900 XTX | Below nib unless its drafter closes the gap |
+| 3 | tintero v0.2.1 long MTP preset | Publisher: 98 -> 197 tok/s at 17K, 58.5 at 300K; drafted answers differ from greedy, FP4 KV unvalidated | Speed maybe; quality gate decides |
+| 4 | Quality (`run.sh <arm> quality`: GSM8K 192 + needles at ~32K/128K/245K) for the two or three best | Speed alone does not adopt | — |
+| 5 | nib v0.4.0 dense + ISTA GSQ-RCO IQ3_S (11.43 GB) at `-c 524288` | More context: nib's sparse path is capped at 263,680 tokens, so only dense goes past it | Estimate: q8_0 KV for ~700K fits; decode well below 262K sparse |
+| 6 | Full Unbound v3 on nib: v3 safetensors NVFP4 experts (L0-19, native) + v3 Q8_0 for L20-23 and attention, through a converter to nib's `.scale` layout | v3 changes experts too, so attention-only grafts (ours, Abiray's GSQ-RCO "v3") are partial; v3 claims half the thinking | Needs a converter (nib's repacker source is unpublished) |
+| 7 | archmag3 self-distilled DSpark `mtp.safetensors` (drop-in) | +10.6% tokens per step on NVIDIA | ~+1% speed |
+
+Dropped from the plan: DFlash2 on nib (field report on a 7900 XTX: no decode gain, prefill -3-4%), Strata (no AMD
+change since 0.2.23), Edge0 (NVIDIA / Apple builds only). KV fit at 23.0 GiB usable, from nib's 21.50 GiB at 262,848
+with DSpark and vision (overhead ~0.82 GiB, q8_0 = 17,408 B/token): NVFP4-Mixed ~355K tokens (q8_0) / ~600K (q4_1);
+GSQ-RCO IQ3_S ~700K / 1M; IQ2_S ~850K / 1M. These are arithmetic, not measurements.
+
 ### Reference repos and engine updates (2026-11-23)
 
 Read by scouts from the primary repos; author numbers, not re-measured here unless stated.

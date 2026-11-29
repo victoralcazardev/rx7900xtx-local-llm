@@ -141,7 +141,9 @@ Execution order, dependencies and gates: [current plan](ENGINES-EXPERIMENTS.md#c
    [agent-traffic.md](measurements/agent-traffic.md#root-cause-speculative-compaction-on-the-local-slot-2026-10-03).
 3. Inkling loops: confirm `think-cap` in the next real agent session on `262k-nib`; the bisect report to
    nib#1 waits for the user's OK — [cap](../results/20261125-nib-reasoning-budget/README.md).
-4. C1: Qwen4 on day one, gated by the coding suite (27B baseline 6/6:
+4. Inkling engine round on an idle host (paused 2026-11-29: nib `main` deadlock fix, Project Maya v1.1.85, tintero
+   MTP, 524K dense GSQ-RCO, full Unbound v3) — [plan](models/inkling-2-mini.md#next-round-plan-2026-11-29).
+5. C1: Qwen4 on day one, gated by the coding suite (27B baseline 6/6:
    [results](../results/20261023-d1-pr30792q51-240k/README.md)); checklist in
    [sop/new-model.md](sop/new-model.md#qwen4-day-one-checklist).
 

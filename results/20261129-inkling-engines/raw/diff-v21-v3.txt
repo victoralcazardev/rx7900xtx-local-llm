@@ -1,0 +1,45 @@
+  24  differs          blk.N.attn_gate.weight
+  24  differs          blk.N.attn_k.weight
+  24  same (sampled)   blk.N.attn_k_conv.weight
+   4  same (sampled)   blk.N.attn_k_conv_proj.weight
+   4  same (sampled)   blk.N.attn_k_inp_norm.weight
+  20  same (sampled)   blk.N.attn_norm.weight
+  24  differs          blk.N.attn_output.weight
+  24  same (sampled)   blk.N.attn_post_conv.weight
+  24  differs          blk.N.attn_q.weight
+  24  same (sampled)   blk.N.attn_q_clip.weight
+   4  same (sampled)   blk.N.attn_q_inp_norm.weight
+  24  differs          blk.N.attn_rel.weight
+  24  same (sampled)   blk.N.attn_rel_bias.weight
+  24  same (sampled)   blk.N.attn_rel_clip.weight
+  23  same (sampled)   blk.N.attn_res_query.weight
+  24  same (sampled)   blk.N.attn_sink_proj.weight
+  24  differs          blk.N.attn_v.weight
+  24  same (sampled)   blk.N.attn_v_conv.weight
+   4  same (sampled)   blk.N.attn_v_conv_proj.weight
+   4  same (sampled)   blk.N.attn_v_inp_norm.weight
+  24  same (sampled)   blk.N.exp_probs_b.bias
+  24  differs          blk.N.ffn_down_exps.weight
+  24  same (sampled)   blk.N.ffn_gate_inp.weight
+  24  differs          blk.N.ffn_gate_up_exps.weight
+  24  same (sampled)   blk.N.ffn_norm.weight
+  24  same (sampled)   blk.N.ffn_post_conv.weight
+  24  same (sampled)   blk.N.ffn_res_query.weight
+  12  same (sampled)   blk.N.loop_ffn_ctrl_down.weight
+  12  same (sampled)   blk.N.loop_ffn_ctrl_forget.weight
+  12  same (sampled)   blk.N.loop_ffn_ctrl_gain.weight
+  12  same (sampled)   blk.N.loop_k_ctrl_down.weight
+  12  same (sampled)   blk.N.loop_k_ctrl_forget.weight
+  12  same (sampled)   blk.N.loop_k_ctrl_gain.weight
+  12  same (sampled)   blk.N.loop_msg_query.weight
+  12  same (sampled)   blk.N.loop_q_ctrl_down.weight
+  12  same (sampled)   blk.N.loop_q_ctrl_forget.weight
+  12  same (sampled)   blk.N.loop_q_ctrl_gain.weight
+  12  same (sampled)   blk.N.loop_v_ctrl_down.weight
+  12  same (sampled)   blk.N.loop_v_ctrl_forget.weight
+  12  same (sampled)   blk.N.loop_v_ctrl_gain.weight
+   1  same (sampled)   output.weight
+   1  same (sampled)   output_norm.weight
+   1  same (sampled)   output_res_query.weight
+   1  same (sampled)   token_embd.weight
+   1  same (sampled)   token_embd_norm.weight
