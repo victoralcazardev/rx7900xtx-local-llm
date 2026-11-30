@@ -37,3 +37,15 @@
 {"label": "nib80-base-s1130r2", "depth": 32768, "prompt_tokens": 33420, "pp": 3412.7, "tg": 111.77, "gen": [211, 256], "tg_all": [105.51, 118.03], "mtp": [1.636, 1.821], "accept": [0.636, 0.821]}
 {"label": "pmaya86-on-s1130r2", "depth": 32768, "prompt_tokens": 33420, "pp": 112.2, "tg": 37.8, "gen": [256, 256], "tg_all": [72.2, 3.4], "mtp": [null, null], "accept": [null, null]}
 {"label": "pmaya86-best-s1130r2", "depth": 32768, "prompt_tokens": 33420, "pp": 2970.8, "tg": 75.9, "gen": [256, 256], "tg_all": [76.1, 75.7], "mtp": [null, null], "accept": [null, null]}
+{"label": "nib80-v31", "depth": 8192, "prompt_tokens": 7823, "pp": 3713.5, "tg": 124.89, "gen": [256, 256], "tg_all": [120.47, 129.3], "mtp": [2.133, 2.429], "accept": [1.133, 1.429]}
+{"label": "nib80-v31", "depth": 32768, "prompt_tokens": 33420, "pp": 3483.7, "tg": 101.78, "gen": [256, 256], "tg_all": [102.43, 101.12], "mtp": [1.869, 1.79], "accept": [0.869, 0.79]}
+{"label": "nib80-v31", "depth": 131072, "prompt_tokens": 137725, "pp": 3167.0, "tg": 104.05, "gen": [256, 256], "tg_all": [102.66, 105.43], "mtp": [1.91, 2.0], "accept": [0.91, 1.0]}
+{"label": "nib80-v31", "depth": 250000, "prompt_tokens": 259328, "pp": 2445.4, "tg": 66.83, "gen": [256, 256], "tg_all": [34.21, 99.45], "mtp": [1.783, 1.882], "accept": [0.783, 0.882]}
+{"label": "nib80-v31g", "depth": 8192, "prompt_tokens": 7823, "pp": 3821.1, "tg": 134.88, "gen": [256, 159], "tg_all": [123.35, 146.42], "mtp": [1.969, 2.891], "accept": [0.969, 1.891]}
+{"label": "nib80-v31g", "depth": 32768, "prompt_tokens": 33420, "pp": 3533.0, "tg": 114.42, "gen": [256, 256], "tg_all": [117.04, 111.79], "mtp": [1.848, 1.861], "accept": [0.848, 0.861]}
+{"label": "nib80-v31g", "depth": 131072, "prompt_tokens": 137725, "pp": 3177.4, "tg": 116.68, "gen": [256, 256], "tg_all": [121.41, 111.95], "mtp": [2.098, 1.855], "accept": [1.098, 0.855]}
+{"label": "nib80-v31g", "depth": 250000, "prompt_tokens": 259328, "pp": 3114.8, "tg": 112.44, "gen": [256, 256], "tg_all": [108.48, 116.4], "mtp": [1.803, 1.932], "accept": [0.803, 0.932]}
+{"label": "nib80-prod", "depth": 8192, "prompt_tokens": 7823, "pp": 3675.4, "tg": 134.99, "gen": [256, 256], "tg_all": [145.25, 124.72], "mtp": [2.56, 1.992], "accept": [1.56, 0.992]}
+{"label": "nib80-prod", "depth": 32768, "prompt_tokens": 33420, "pp": 3410.1, "tg": 111.78, "gen": [104, 256], "tg_all": [106.99, 116.56], "mtp": [1.733, 1.977], "accept": [0.733, 0.977]}
+{"label": "nib80-prod", "depth": 131072, "prompt_tokens": 137725, "pp": 3236.0, "tg": 110.1, "gen": [256, 256], "tg_all": [107.08, 113.13], "mtp": [1.796, 1.869], "accept": [0.796, 0.869]}
+{"label": "nib80-prod", "depth": 250000, "prompt_tokens": 259328, "pp": 3153.6, "tg": 111.77, "gen": [256, 256], "tg_all": [107.91, 115.63], "mtp": [1.875, 1.962], "accept": [0.875, 0.962]}

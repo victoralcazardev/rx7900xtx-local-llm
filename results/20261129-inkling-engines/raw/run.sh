@@ -17,6 +17,8 @@ source "$R/serve-lib.sh"
 samp='{"temperature":0.6,"top_p":0.95,"top_k":256,"min_p":0.0}'
 UNB=$M/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-Unbound-v2.1-NVFP4-Mixed.gguf
 DSPARK=$M/Inkling-2-Mini-Nib-Pack/mtp.safetensors
+V31=$M/Inkling-2-Mini-Unbound-v3.1-GSQ-RCO-Abiray/Inkling-2-Mini-Unbound-Uncensored-v3.1-GSQ-RCO-IQ3_S.gguf
+V31G=$M/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-Unbound-v3.1-attn-NVFP4-Mixed.gguf
 # one line: a newline here ended the exec line inside bash -c and dropped the rest (fixed 2026-11-29 22:30)
 nibargs="--no-vision --slots 1 -c ${CTX:-262144} --kv-type ${KV:-q8_0} --sparse-pages 224 --default-temp 0.6 --default-top-p 0.95 --default-top-k 256 --default-min-p 0.0 --host 127.0.0.1 --port 4444"
 maya() {  # <checkout> <config.json>: serve/server.py of a maya-family checkout
@@ -29,6 +31,10 @@ case $arm in
   nibmain-base) cmd="cd $S/nib-9c32475 && exec ./build/nib serve -m $M/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-NVFP4-Mixed.gguf --mtp $DSPARK $nibargs" ;;  # base Nib-Pack (no Unbound graft), same sampling as every arm
   nib80-base)   cmd="cd $S/nib-80d96d0 && exec ./build/nib serve -m $M/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-NVFP4-Mixed.gguf --mtp $DSPARK $nibargs" ;;  # main 80d96d0 (RDNA3 prefill phases 1-3c) + thinking-cap patch, base Nib-Pack
   nib80-base-ub1k) cmd="cd $S/nib-80d96d0 && exec ./build/nib serve -m $M/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-NVFP4-Mixed.gguf --mtp $DSPARK --ubatch 1024 $nibargs" ;;  # 80d96d0 opt-in ubatch 1024 (Phase 2/3c prefill)
+  nib80-v31)    cmd="cd $S/nib-80d96d0 && exec ./build/nib serve -m $V31 --mtp $DSPARK --ubatch 1024 $nibargs" ;;  # Abiray Unbound v3.1 GSQ-RCO IQ3_S as published (2026-11-30)
+  nib80-v31g)   cmd="cd $S/nib-80d96d0 && exec ./build/nib serve -m $V31G --mtp $DSPARK --ubatch 1024 $nibargs" ;;  # Nib-Pack + v3.1 attention grafted from the Abiray file
+  nib80-prod)   cmd="cd $S/nib-80d96d0 && exec ./build/nib serve -m $UNB --mtp $DSPARK --ubatch 1024 $nibargs" ;;  # production file (v2.1 graft) on the same build
+  nibpr18-v31)  cmd="cd $S/nib-pr18 && exec ./build/nib serve -m $V31 --mtp $DSPARK $nibargs" ;;  # PR #18 (sparse cap 1M) with the Abiray v3.1 file; user ceiling 327,680
   nibpr18)      cmd="cd $S/nib-pr18 && exec ./build/nib serve -m $UNB --mtp $DSPARK $nibargs" ;;  # nib PR #18 ac6a9b98 (sparse cap 1M), unpatched
   nib040)       cmd="cd $S/nib-v040 && exec ./build/nib serve -m $UNB --mtp $DSPARK $nibargs" ;;
   nib040-df2)   cmd="cd $S/nib-v040 && exec ./build/nib serve -m $UNB --mtp $M/Inkling-2-Mini-DFlash2 $nibargs" ;;

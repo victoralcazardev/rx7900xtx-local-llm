@@ -391,9 +391,14 @@ New uncensored derivatives since 2026-11-24, read from the HF API and cards only
 downloaded); every number is the publisher's. Engine fit uses the documented readers: `nib` = Q8_0 + NVFP4 experts
 (Nib-Pack layout), `tintero` = IQ4_NL, Q8_0 or NVFP4 experts ([`SOURCES-community.md`](../SOURCES-community.md#tintero-strata-0221-0222-ista-gsq-rco-and-inkling-cyber-2026-11-27));
 the types each engine reads are in [Engine x quant compatibility](#engine-x-quant-compatibility-2026-11-30).
-**No uncensored GSQ-RCO file exists**: [ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF)
+**No uncensored GSQ-RCO file existed on 2026-11-27**: [ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF)
 added nothing after 2026-11-26, and `joyfox/Inkling-2-Mini-GSQ-RCO-Uncensor` is ISTA's IQ3_S plus an unmerged
-43.8 MB AtomicChat LoRA (49 residual writers), with no refusal numbers for the pair.
+43.8 MB AtomicChat LoRA (49 residual writers), with no refusal numbers for the pair. **Abiray published one on
+2026-11-30**: [Inkling-2-Mini-Unbound-Uncensored-v3.1-GSQ-RCO-GGUF](https://huggingface.co/Abiray/Inkling-2-Mini-Unbound-Uncensored-v3.1-GSQ-RCO-GGUF)
+(`…-IQ3_S.gguf`, 11,635,624,096 B, rev `f53e7a10`), the source of the attention tensors in the default profile.
+Its v3.1 is partial: Abiray's card says v3/v3.1 changes only those 120 attention tensors, while nokeepai's v3 card and
+`raw/diff-v21-v3.txt` of the [round](../../results/20261129-inkling-engines/README.md#unbound-v31-gsq-rco-abiray-on-nib-80d96d0-2026-11-30)
+show the experts and `attn_rel` changing too.
 
 | Candidate (2026-11-26/27) | Card facts | Fit here |
 |---|---|---|
@@ -443,9 +448,12 @@ IQ4_NL instantiation, so that part is corrected here and stays unverified for th
 
 ### Round note (2026-11-30)
 
-- **The user chose the base model** on 2026-11-30: optimize the engine and the quant of the stock (not uncensored)
-  Inkling-2-Mini, so the Unbound v3.1 build stops here; the K-quant limits behind that choice are in
-  [Engine x quant compatibility](#engine-x-quant-compatibility-2026-11-30).
+- **The user switched to Unbound v3.1 on 2026-11-30**: `262k-nib` now runs the Nib-Pack with the 120 v3.1 attention
+  tensors grafted from Abiray's GSQ-RCO IQ3_S, on nib `80d96d0` (`v0.4.1` code) with `--ubatch 1024` and `top_p 1.0`.
+  Faster at 33K and beyond than both the published Abiray file and the v2.1 graft, level with the v2.1 graft at
+  7.8K; numbers, caveats and rollback in the
+  [round](../../results/20261129-inkling-engines/README.md#unbound-v31-gsq-rco-abiray-on-nib-80d96d0-2026-11-30),
+  which supersedes the earlier 2026-11-30 call to keep optimizing the base model.
 
 ### Next round plan (2026-11-29)
 

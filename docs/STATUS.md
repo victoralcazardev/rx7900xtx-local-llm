@@ -14,28 +14,33 @@ adopted: [`TRIED.md`](TRIED.md); planned engine trials:
 `scripts/launch.py` falls back to `inkling2-mini-unbound-nib` / `262k-nib` (262,144 context), adopted on
 2026-11-25 over the `maya-ik2` setup below, which stays wired as the fallback ([`DECISIONS.md`](DECISIONS.md)).
 
-### Inkling-2-Mini Unbound v2.1 on Nib (`inkling2-mini-unbound-nib` / `262k-nib`, default)
+### Inkling-2-Mini Unbound v3.1 on Nib (`inkling2-mini-unbound-nib` / `262k-nib`, default)
 
-- Model: degenmeowster Nib-Pack `Inkling-2-Mini-NVFP4-Mixed.gguf` (experts of layers 0-19 in the native
-  NVFP4, the rest Q8_0) with the 120 attention tensors of nokeepai Unbound v2.1 Q8_0 grafted in (experts
-  byte-identical), built by `results/20261124-nib-trial/raw/graft_unbound_q8.py`; vision via the pack's mmproj.
-- Engine: `nib` = [Chromadera/nib](https://github.com/Chromadera/nib) `main` `9c32475` (since 2026-11-29; was `2e16cf0`) plus the local
-  thinking-cap patch ([`engine-patches/nib-reasoning-budget-9c32475.patch`](../engine-patches/nib-reasoning-budget-9c32475.patch)), started on Arch's
-  HIP runtime (CachyOS's fails ~half the starts), Inkling-only HIP, DSpark drafter (`mtp.safetensors`, required) and Quest sparse
-  attention `--sparse-pages 224`; Q8_0 KV; 21.5 GiB ([`ENGINES.md`](ENGINES.md#nib-inkling-2-mini-only-default-since-2026-11-25),
+- Model: degenmeowster Nib-Pack `Inkling-2-Mini-NVFP4-Mixed.gguf` (experts of layers 0-19 native NVFP4, the rest
+  Q8_0) with the 120 attention tensors of Abiray Unbound v3.1 GSQ-RCO IQ3_S (rev `f53e7a10`) grafted in, built by
+  `results/20261124-nib-trial/raw/graft_unbound_q8.py --url <that file>`; file
+  `Inkling-2-Mini-Unbound-v3.1-attn-NVFP4-Mixed.gguf`, vision via the pack's mmproj. v3.1 attention only: Abiray's
+  card calls the edit attention-only, but v3, its base, changes the experts too
+  ([round](../results/20261129-inkling-engines/README.md#unbound-v31-gsq-rco-abiray-on-nib-80d96d0-2026-11-30)).
+- Engine: `nib` = [Chromadera/nib](https://github.com/Chromadera/nib) `main` `80d96d0` (v0.4.1 code; since
+  2026-11-30; was `9c32475`) plus the local thinking-cap patch ([`engine-patches/nib-reasoning-budget-80d96d0.patch`](../engine-patches/nib-reasoning-budget-80d96d0.patch)) and the profile key `ubatch = 1024` (`--ubatch`), on
+  Arch's HIP runtime (CachyOS's fails ~half the starts), Inkling-only HIP, DSpark (`mtp.safetensors`, required) and
+  Quest sparse `--sparse-pages 224`; Q8_0 KV; 21.5 GiB ([`ENGINES.md`](ENGINES.md#nib-inkling-2-mini-only-default-since-2026-11-25),
   [round](../results/20261129-inkling-engines/README.md)).
-- Numbers: decode 122.6 / 102.2 / 97.3 / ~104 tok/s and prefill 3,620 / 3,399 / 3,041 / 2,982 tok/s at
-  7.8K / 33K / 134K / 258K; GSM8K 187/192; needles 35/36 to ~184K (dense 36/36)
-  ([trial](../results/20261124-nib-trial/README.md)).
-- Sampling: Unbound v2.1 card `temperature 0.6`, `top_p 0.95` (since 2026-11-25; was the base vendor's 1.0,
-  which looped in a real session), `min_p 0.0`, plus **`top_k 256`**, a deliberate deviation: Nib's drafter
-  verifier works on the top 256 candidates; without top-k it decodes ~31 tok/s. Clients that send their own
-  `top_k` override it ([`DECISIONS.md`](DECISIONS.md), 2026-11-25). Thinking cap `--reasoning-budget 4096` (the
-  card's value; profile key `reasoning_budget`): both observed loops hit 32,768 tokens, one at 0.6 / 0.95. Nib ignores
-  `presence_penalty`/`repeat_penalty` ([cap](../results/20261125-nib-reasoning-budget/README.md)).
+- Numbers: decode 134.9 / 114.4 / 116.7 / 112.4 tok/s and prefill 3,821 / 3,533 / 3,177 / 3,115 tok/s at
+  7.8K / 33K / 138K / 259K, level with the v2.1 graft at 7.8K (134.9 against 135.0) and faster from 33K on (111.8 /
+  110.1 / 111.8). Quick quality on the new file: GSM8K 48/48, needles 16/16 at ~32K/~128K
+  ([round](../results/20261129-inkling-engines/README.md#unbound-v31-gsq-rco-abiray-on-nib-80d96d0-2026-11-30)).
+- Sampling: Unbound v3.1 card `temperature 0.6`, `top_p 1.0` (was the v2.1 card's 0.95 from 2026-11-25 to
+  2026-11-30), `min_p 0.0`, plus **`top_k 256`**, a deliberate deviation: Nib's drafter verifier works on the top 256
+  candidates; without top-k it decodes ~31 tok/s ([`DECISIONS.md`](DECISIONS.md), 2026-11-25).
+  Thinking cap `--reasoning-budget 4096` (profile key `reasoning_budget`; both observed loops hit 32,768, one at
+  0.6 / 0.95). Nib ignores `presence_penalty`/`repeat_penalty`
+  ([cap](../results/20261125-nib-reasoning-budget/README.md)).
 - Known engine defects: `nib bench` crashes or hangs and `serve` without `--mtp` dies (seen at `2e16cf0`,
-  [nib#1](https://github.com/Chromadera/nib/issues/1)); random start crashes come from CachyOS's `libamdhip64`, avoided by the launcher
-  ([install](sop/install.md#known-errors)). Never run nib above 262K on this desktop: PR #18 at 524K reset the GPU (2026-11-29).
+  [nib#1](https://github.com/Chromadera/nib/issues/1)); random start crashes come from CachyOS's `libamdhip64`,
+  avoided by the launcher ([install](sop/install.md#known-errors)). Never run nib above 262K here: PR #18 at 524K
+  reset the GPU (2026-11-29); the sparse cap is 263,680 tokens.
 
 ```bash
 python3 scripts/launch.py            # the default above; add --dry-run to print the nib command

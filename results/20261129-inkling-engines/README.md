@@ -10,7 +10,9 @@ deberia ser el neuvo default, pero probemos tintero y nib y strata despues".
 stopped the round to resume on an idle host. Only the production baseline finished, under that load. On the idle host
 the evening measured nib `main` and nib PR #18 at 262K ([evening](#idle-host-baseline-and-nib-main--pr-18-2026-11-29-evening))
 and PR #18 above 262K, which ended in a GPU reset ([GPU reset](#above-262k-on-nib-pr-18-q7-and-the-gpu-reset)). Project
-Maya, tintero and nib v0.4.0 are still unmeasured. Production is unchanged. The research is in
+Maya, tintero and nib v0.4.0 are still unmeasured. Production was unchanged until the 2026-11-30 session, which
+switched it to the Abiray v3.1 attention graft
+([below](#unbound-v31-gsq-rco-abiray-on-nib-80d96d0-2026-11-30)). The research is in
 [`docs/SOURCES-upstream.md`](../../docs/SOURCES-upstream.md#inkling-engines-and-files-2026-11-29), the ranked test plan in
 [`docs/models/inkling-2-mini.md`](../../docs/models/inkling-2-mini.md#next-round-plan-2026-11-29).
 
@@ -258,3 +260,77 @@ tintero-mtp-mayal tintero-mtp-abiray` (Q4) and `raw/queue.sh nib040 nib040-ub1k 
 quality` for the two or three best (Q6). Open: the Unbound v3 decision (Q8, disk plus a converter to nib's layout) is
 the user's, and the PR #18 report above waits for the OK to publish. Order and additions:
 [plan](../../docs/models/inkling-2-mini.md#next-round-plan-2026-11-29).
+
+## Unbound v3.1 GSQ-RCO (Abiray) on nib 80d96d0 (2026-11-30)
+
+Measured 2026-11-30 14:48-15:06, same harness and flags as the rows above: nib `80d96d0` (= v0.4.1 code
++ the local thinking-cap patch), `--ubatch 1024`, `-c 262144 --kv-type q8_0 --sparse-pages 224`, DSpark, `run.sh`'s
+sampling (temperature 0.6 / top_p 0.95 / top_k 256 / min_p 0), `depth_http.py --gen 256 --repeats 2`, one server at a
+time on `:4444` (host load at the three starts 2.1 / 8.2 / 3.4, [`raw/conditions.txt`](raw/conditions.txt)). Arms:
+`raw/run.sh nib80-v31 | nib80-v31g | nib80-prod`, plus `nibpr18-v31` (the same file on PR #18), which stays parked
+with the rest of PR #18.
+
+- **Arm A `nib80-v31`**: Abiray `Inkling-2-Mini-Unbound-Uncensored-v3.1-GSQ-RCO-IQ3_S.gguf` as published (repo rev
+  `f53e7a10`, sha256 `777066c2…`, 11,635,624,096 B). Loads on nib with its IQ3_S experts native and its BF16 dense
+  tensors repacked to Q8_0: weights 10.49 GiB, 16.28 GiB total with DSpark at 262K, 7.23 GiB free (VRAM 77%).
+- **Arm B `nib80-v31g`**: the Nib-Pack NVFP4-Mixed with the 120 Unbound v3.1 Q8_0 attention tensors read from arm A's
+  file (`graft_unbound_q8.py --url <that local file>`; 120 of 120 differed from the pack's): VRAM 97%.
+- **Reference `nib80-prod`**: the v2.1 graft file on the same build and flags: VRAM 98%.
+
+| Prompt tokens | 7,823 | 33,420 | 137,725 | 259,328 |
+|---|---:|---:|---:|---:|
+| Decode tok/s, A (Abiray file as published) | 124.9 | 101.8 | 104.1 | 66.8 (34.2 / 99.5) |
+| Decode tok/s, B (v3.1 attention graft) | 134.9 | 114.4 | 116.7 | 112.4 |
+| Decode tok/s, reference (v2.1 graft) | 135.0 | 111.8 | 110.1 | 111.8 |
+| Drafter tokens/step, A / B / reference | 2.28 / 2.43 / 2.28 | 1.83 / 1.85 / 1.86 | 1.96 / 1.98 / 1.83 | 1.83 / 1.87 / 1.92 |
+| Prefill tok/s, A / B / reference | 3,714 / 3,821 / 3,675 | 3,484 / 3,533 / 3,410 | 3,167 / 3,177 / 3,236 | 2,445 / 3,115 / 3,154 |
+
+Raw: [`raw/speed.jsonl`](raw/speed.jsonl) (`nib80-*` rows), [`raw/conditions.txt`](raw/conditions.txt). Two of the 24
+samples stopped short of 256 generated tokens (B at 7.8K 159, the reference at 33K 104).
+
+- **B is the fastest of the three from 33K on** and matches the v2.1 graft within the two-sample noise at 7.8K. A's
+  tok/s deficit is per step, not drafter acceptance: dividing tg by the mean `mtp` gives 55.5 / 61.7 / 59.0 / 60.2
+  for B and 54.8 / 55.6 / 53.2 / 36.5 for A, i.e. A 1% behind at 7.8K, 10% at 33K-138K and 39% at 259K; the IQ3_S
+  expert path is what slows down with depth.
+- **A's 34.2 tok/s sample at 259K is a decode stall**, the same shape as the `nibpr18-q8-320k` dip above: its
+  drafter read 1.78 tokens/step against 1.88 in the 99.5 tok/s sample, and its prefill was the only low one
+  (2,445 against 3,115 for B). Host load was 8.2 when the arm ended (2.1 at its start) and another app was using
+  the GPU that day, so contention is the candidate; not reproducible on demand.
+- **Prefill**: B is within ±4% of the reference at every depth (3,821 / 3,533 / 3,177 / 3,115 against 3,675 /
+  3,410 / 3,236 / 3,154); A tracks it to 137K and loses 22% at 259K.
+- **A's only gain is VRAM**: 7.23 GiB free at 262K against B's 97% and the reference's 98%. That headroom buys
+  context only through PR #18, which is unmerged and unsafe above 262K here (see the GPU reset above).
+
+### What the file is, and what it is not
+
+Abiray's card says Unbound v3/v3.1 changes only the 120 attention tensors. The nokeepai Unbound card describes the
+Prime add-on as a LoRA on attention **and** expert layers, and [`raw/diff-v21-v3.txt`](raw/diff-v21-v3.txt) finds v2.1
+and v3 differing in the experts and `attn_rel` too (2026-11-29 section above). Both arms therefore carry the v3.1
+attention only: a partial v3.1.
+
+### Decision (user, 2026-11-30)
+
+Arm B becomes the default of `inkling2-mini-unbound-nib` / `262k-nib`: file
+`Inkling-2-Mini-Unbound-v3.1-attn-NVFP4-Mixed.gguf`, engine nib `80d96d0` with the new profile key `ubatch = 1024`
+(the launcher passes `--ubatch`), and sampling `top_p 1.0` per the nokeepai Unbound v3.1 card (temperature 0.6,
+top_p 1.0, no `top_k` and no `min_p` stated, thinking cap 4,096 tokens; `top_k 256` stays as the documented nib
+deviation). Rollback: the v2.1 graft file plus nib `9c32475`. [`DECISIONS.md`](../../docs/DECISIONS.md) has the row.
+
+### Context: stays 262,144
+
+The nib release sparse cap is 263,680 tokens; above it needs PR #18, which is unmerged and reset the GPU at
+`-c 524288` on 2026-11-29. The user set 327,680 as the ceiling for any future test. The 320K arm on A was stopped
+before it ran (user call: the GPU was shared with another app). A gains nothing but VRAM headroom over B, so it is
+the arm to revisit if PR #18 merges.
+
+### Engine audit (upstream, 2026-11-30)
+
+- nib v0.4.1 head `67290a3` = `80d96d0` + the version bump; PR #18 open; issue #19 open (a `--sparse-meta q4` abort;
+  our profiles pass no `--sparse-meta`).
+- tintero v0.2.1 (latest release): its expert kernels take no IQ3_S
+  ([compatibility](../../docs/models/inkling-2-mini.md#engine-x-quant-compatibility-2026-11-30)), so it cannot load
+  this file.
+- Project Maya v1.1.86 latest; Strata v0.2.23 latest (58 / 44 / 25 / 18 tok/s on the ISTA GSQ-RCO IQ3_S).
+- llama.cpp b12864 has `inkling2_loop` and DSpark (PR #32218 merged 2026-11-24); not measured here.
+
+Quick quality on the launched default (`ia`, 2026-11-30 15:09, GSM8K 48 `--raw`, needles 2 cases x 4 at ~32K/~128K): GSM8K 48/48 (0 truncated), needles 16/16; device VRAM 22.92 / 23.98 GiB with vision (raw `gsm-default-v31g.jsonl`, `needle-default-v31g.jsonl`).

@@ -68,3 +68,13 @@ pmaya86-on-s1130r2 speed GPU[0]		: GPU Memory Allocated (VRAM%): 99
 2026-11-30T02:26:33+00:00 pmaya86-best start load 1.93 5.08 5.63
 pmaya86-best-s1130r2 speed GPU[0]		: GPU Memory Allocated (VRAM%): 99
 2026-11-30T02:28:08+00:00 pmaya86-best end load 1.86 4.26 5.28
+2026-11-30T14:48:42+00:00 nib80-v31 start load 2.14 2.79 5.15
+nib80-v31 speed GPU[0]		: GPU Memory Allocated (VRAM%): 77
+2026-11-30T14:55:05+00:00 nib80-v31 end load 8.17 4.78 5.10
+2026-11-30T14:55:05+00:00 nib80-v31g start load 8.17 4.78 5.10
+nib80-v31g speed GPU[0]		: GPU Memory Allocated (VRAM%): 97
+2026-11-30T15:00:30+00:00 nib80-v31g end load 3.44 4.59 5.01
+2026-11-30T15:00:30+00:00 nib80-prod start load 3.44 4.59 5.01
+nib80-prod speed GPU[0]		: GPU Memory Allocated (VRAM%): 98
+2026-11-30T15:06:27+00:00 nib80-prod end load 5.22 5.81 5.53
+2026-11-30T15:06:27+00:00 nib80-v31 start load 5.22 5.81 5.53
