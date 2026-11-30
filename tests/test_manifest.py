@@ -717,6 +717,9 @@ class TestServerCommand(unittest.TestCase):
         cmd, _ = manifest.server_command(self._manifest({"nib": engine}), model,
                                          {**profile, "reasoning_budget": 4096}, "nib", self.root / "out")
         self.assertEqual(cmd[-6:], ["--reasoning-budget", "4096", "--host", "127.0.0.1", "--port", "8080"])
+        cmd, _ = manifest.server_command(self._manifest({"nib": engine}), model, {**profile, "ubatch": 1024}, "nib", self.root / "out")
+        self.assertEqual(cmd[cmd.index("--ubatch") + 1], "1024")
+        self.assertNotIn("--ubatch", manifest.server_command(self._manifest({"nib": engine}), model, profile, "nib", self.root / "out")[0])
         with self.assertRaises(manifest.ManifestError):
             manifest.server_command(self._manifest({}), model, profile, "nib", self.root / "out")
 

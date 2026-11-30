@@ -125,14 +125,17 @@ flags = ["-ub", "256", "--reasoning-effort", "medium", "--cache-ram", "12288"]
 # unbounded tail takes an exact slow path (~31 tok/s). min_p 0.0 as everywhere (llama.cpp-style 0.05 default).
 # The drafter is mtp.safetensors next to the GGUF; nib serve without it dies at warm-up (2e16cf0).
 [models.inkling2-mini-unbound-nib]
-gguf = "Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-Unbound-v2.1-NVFP4-Mixed.gguf"
+# Since 2026-11-30: Unbound v3.1 attention (120 Q8_0 tensors, read from the Abiray v3.1 GSQ-RCO IQ3_S file, sha256
+# 777066c2...) grafted onto the Nib-Pack by results/20261124-nib-trial/raw/graft_unbound_q8.py --url <that file>.
+# Was the v2.1 graft (Inkling-2-Mini-Unbound-v2.1-NVFP4-Mixed.gguf, kept as rollback).
+gguf = "Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-Unbound-v3.1-attn-NVFP4-Mixed.gguf"
 mmproj = "Inkling-2-Mini-Nib-Pack/mmproj-Inkling-2-Mini-Q8_0.gguf"
 backend = "nib"
 mtp = true
 
 [models.inkling2-mini-unbound-nib.sampling]
 temp = 0.6
-top_p = 0.95
+top_p = 1.0  # Unbound v3.1 card (was 0.95 from the v2.1 card)
 top_k = 256
 min_p = 0.0
 
@@ -142,6 +145,7 @@ backend = "nib"
 context = 262144
 kv = ["q8_0", "q8_0"]
 sparse_pages = 224
+ubatch = 1024  # nib 80d96d0: prefill +3-5% at 33K-258K (results/20261129-inkling-engines)
 reasoning_budget = 4096
 vram_gib = 21.5
 

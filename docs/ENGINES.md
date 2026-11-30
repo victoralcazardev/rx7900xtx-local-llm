@@ -246,7 +246,12 @@ cmake --build maya-inkling-mini-hip/build-ik2 -j14 --target maya-ik2 ik2_kernels
 
 ### `nib` (Inkling-2-Mini only, default since 2026-11-25)
 
-**Engine in use since 2026-11-29: `main` `9c32475`** (PR #16 gfx1100 decode-deadlock fix, PR #13 VGPR spills) plus the
+**Engine in use since 2026-11-30: `80d96d0`** (= v0.4.1 code, the five RDNA3 prefill commits) plus the thinking-cap
+patch ([`engine-patches/nib-reasoning-budget-80d96d0.patch`](../engine-patches/nib-reasoning-budget-80d96d0.patch)),
+in `~/IA/Motores/src/nib-80d96d0`, same build command as below; the profile passes `--ubatch 1024`
+([round](../results/20261129-inkling-engines/README.md#unbound-v31-gsq-rco-abiray-on-nib-80d96d0-2026-11-30)).
+
+**Engine in use 2026-11-29 to 2026-11-30 (rollback): `main` `9c32475`** (PR #16 gfx1100 decode-deadlock fix, PR #13 VGPR spills) plus the
 thinking-cap patch ported to it ([`engine-patches/nib-reasoning-budget-9c32475.patch`](../engine-patches/nib-reasoning-budget-9c32475.patch)),
 in `~/IA/Motores/src/nib-9c32475`: `cmake -B build -DCMAKE_BUILD_TYPE=Release -DROCM_PATH=/opt/rocm -DGPU_TARGET=gfx1100 &&
 cmake --build build -j 6` (79 s), `build/nib` sha256 `603af6e4c330…`, `nib 0.4.0 (... git 9c32475)`. Same decode, prefill

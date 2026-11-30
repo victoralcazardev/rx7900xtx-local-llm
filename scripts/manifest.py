@@ -364,6 +364,8 @@ def _nib_command(m: Manifest, model: Model, profile: dict) -> tuple[list[str], p
     cmd += ["--mmproj", str(model.mmproj)] if uses_vision(model, profile) else ["--no-vision"]
     cmd += ["--slots", "1", "-c", str(profile["context"]), "--kv-type", profile["kv"][0],
             "--sparse-pages", str(profile.get("sparse_pages", 0))]
+    if "ubatch" in profile:  # prefill micro-batch; 1024 engages the RDNA3 prefill path of nib >= 80d96d0
+        cmd += ["--ubatch", str(profile["ubatch"])]
     for key, flag in (("temp", "--default-temp"), ("top_p", "--default-top-p"),
                       ("top_k", "--default-top-k"), ("min_p", "--default-min-p")):
         if key in model.sampling:
