@@ -25,13 +25,19 @@ maya() {  # <checkout> <config.json>: serve/server.py of a maya-family checkout
 case $arm in
   nib-prod)     cmd="cd $S/nib-thinkcap && exec ./build/nib serve -m $UNB --mtp $DSPARK $nibargs" ;;
   nibmain)      cmd="cd $S/nib-9c32475 && exec ./build/nib serve -m $UNB --mtp $DSPARK $nibargs" ;;  # main 9c32475 (PR #16 deadlock fix) + thinking-cap patch
+  nibmain-sd)   cmd="cd $S/nib-9c32475 && exec ./build/nib serve -m $UNB --mtp $M/Inkling-2-Mini-DSpark-selfdistill-archmag3/mtp.safetensors $nibargs" ;;  # queue Q6c: archmag3 self-distilled DSpark (rev 016bfa29, sha256 426bfcfa…)
+  nibmain-base) cmd="cd $S/nib-9c32475 && exec ./build/nib serve -m $M/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-NVFP4-Mixed.gguf --mtp $DSPARK $nibargs" ;;  # base Nib-Pack (no Unbound graft), same sampling as every arm
+  nib80-base)   cmd="cd $S/nib-80d96d0 && exec ./build/nib serve -m $M/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-NVFP4-Mixed.gguf --mtp $DSPARK $nibargs" ;;  # main 80d96d0 (RDNA3 prefill phases 1-3c) + thinking-cap patch, base Nib-Pack
+  nib80-base-ub1k) cmd="cd $S/nib-80d96d0 && exec ./build/nib serve -m $M/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-NVFP4-Mixed.gguf --mtp $DSPARK --ubatch 1024 $nibargs" ;;  # 80d96d0 opt-in ubatch 1024 (Phase 2/3c prefill)
   nibpr18)      cmd="cd $S/nib-pr18 && exec ./build/nib serve -m $UNB --mtp $DSPARK $nibargs" ;;  # nib PR #18 ac6a9b98 (sparse cap 1M), unpatched
   nib040)       cmd="cd $S/nib-v040 && exec ./build/nib serve -m $UNB --mtp $DSPARK $nibargs" ;;
   nib040-df2)   cmd="cd $S/nib-v040 && exec ./build/nib serve -m $UNB --mtp $M/Inkling-2-Mini-DFlash2 $nibargs" ;;
   nib040-ub1k)  cmd="cd $S/nib-v040 && exec ./build/nib serve -m $UNB --mtp $DSPARK --ubatch 1024 $nibargs" ;;
   nib040-dense) cmd="cd $S/nib-v040 && exec ./build/nib serve -m $UNB --mtp $DSPARK ${nibargs/--sparse-pages 224/--sparse-pages 0}" ;;
-  pmaya-*)      cmd=$(maya $S/project-maya-v1.1.85 "$R/$arm.json") ;;
-  tintero-*)    cmd=$(maya $S/tintero-v021 "$R/$arm.json") ;;
+  # the committed configs carry redacted `~/` paths; serve/server.py does not expand them, so run an expanded copy
+  pmaya86-*)    sed "s#~/#$HOME/#g" "$R/$arm.json" > "$L/$arm.json"; cmd=$(maya $S/project-maya-v1.1.86 "$L/$arm.json") ;;  # v1.1.86 reads llama.cpp-master inkling2_loop GGUFs (#1332)
+  pmaya-*)      sed "s#~/#$HOME/#g" "$R/$arm.json" > "$L/$arm.json"; cmd=$(maya $S/project-maya-v1.1.85 "$L/$arm.json") ;;
+  tintero-*)    sed "s#~/#$HOME/#g" "$R/$arm.json" > "$L/$arm.json"; cmd=$(maya $S/tintero-v021 "$L/$arm.json") ;;
   *) echo "unknown arm $arm"; exit 2 ;;
 esac
 # a server left on the port would answer for this arm (happened once: a Maya arm measured the previous nib)
