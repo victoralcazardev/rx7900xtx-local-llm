@@ -7,6 +7,7 @@ never touches actual GGUF weights or the GPU).
 """
 from __future__ import annotations
 
+import os
 import pathlib
 import sys
 import tempfile
@@ -731,6 +732,19 @@ class TestServerCommand(unittest.TestCase):
         self.assertEqual(cmd, ["env", f"LD_LIBRARY_PATH={lib.parent}:/opt/rocm/lib"] + plain)
         self.assertEqual(cmd[2:], plain)  # nothing else about the nib command changes
         self.assertEqual(cwd_with, cwd)
+
+    def test_nib_relative_hip_runtime_lib_goes_on_the_path_as_absolute(self):
+        # nib runs with cwd = the engine checkout, so a relative directory would miss the validated runtime
+        lib = self._arch_hip_lib()
+        old = os.getcwd()
+        os.chdir(lib.parent.parent)
+        try:
+            rel = pathlib.Path(lib.parent.name) / lib.name
+            cmd, _ = manifest.server_command(self._manifest({"nib": self._nib_engine()}, hip_runtime_lib=rel),
+                                             self._nib_model(), self._nib_profile(), "nib", self.root / "out")
+        finally:
+            os.chdir(old)
+        self.assertEqual(cmd[1], f"LD_LIBRARY_PATH={lib.parent.resolve()}:/opt/rocm/lib")
 
     def test_nib_command_without_hip_runtime_lib_gets_no_env_prefix(self):
         # The full argv without [build] hip_runtime_lib is pinned in

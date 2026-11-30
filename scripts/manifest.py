@@ -387,7 +387,8 @@ def _with_arch_hip_runtime(m: Manifest, cmd: list[str]) -> list[str]:
     if not soname.exists() or soname.resolve() != m.hip_runtime_lib.resolve():
         raise ManifestError(f"[build] hip_runtime_lib: {soname} must exist and resolve to {m.hip_runtime_lib}, "
                             "or nib silently loads the system runtime")
-    return ["env", f"LD_LIBRARY_PATH={m.hip_runtime_lib.parent}:{SYSTEM_ROCM_LIB}"] + cmd
+    # absolute: nib runs with cwd = its checkout, where a relative directory would miss this runtime
+    return ["env", f"LD_LIBRARY_PATH={m.hip_runtime_lib.parent.resolve()}:{SYSTEM_ROCM_LIB}"] + cmd
 
 
 def _read_text(path: pathlib.Path) -> str:
