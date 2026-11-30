@@ -1,0 +1,26 @@
+{
+ "backend": "hip",
+ "tokenizer": "ik2/tokenizer",
+ "reasoning_effort": "medium",
+ "thinking_budget": 4096,
+ "model_name": "inkling-2-mini",
+ "exe": "build-hip/maya-ik2",
+ "args": [
+  "--model",
+  "~/IA/Modelos/Inkling-2-Mini-Maya-L/Inkling-2-Mini-Maya-L-NVFP4.gguf",
+  "--max-context",
+  "262144",
+  "--draft",
+  "~/IA/Modelos/Inkling-2-Mini-Maya-L/dspark-Inkling-2-Mini-Q8_0.gguf",
+  "--drafting",
+  "auto"
+ ],
+ "env": {
+  "IK2_KV": "fp8",
+  "IK2_ATTN_RDNA": "1",
+  "IK2_DRAFT_KV": "fp8",
+  "ROCBLAS_TENSILE_LIBPATH": "/opt/rocm/lib/rocblas/library",
+  "LD_LIBRARY_PATH": "~/IA/Motores/rocm-10.1-arch-hip/pkg/opt/rocm/lib:/opt/rocm/lib"
+ },
+ "log": "~/IA/rx7900xtx-local-llm/_tmp/r1129/engine-pmaya86-best.log"
+}

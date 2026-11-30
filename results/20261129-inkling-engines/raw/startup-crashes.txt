@@ -1,0 +1,12 @@
+2026-11-30T00:26:32+00:00 pmaya-on attempt 1 exit 1 last_line: FileNotFoundError: [Errno 2] No such file or directory: '~/IA/rx7900xtx-local-llm/_tmp/r1129/engine-pmaya-on.log'
+2026-11-30T00:26:37+00:00 pmaya-on attempt 2 exit 1 last_line: FileNotFoundError: [Errno 2] No such file or directory: '~/IA/rx7900xtx-local-llm/_tmp/r1129/engine-pmaya-on.log'
+2026-11-30T00:26:42+00:00 pmaya-on attempt 3 exit 1 last_line: FileNotFoundError: [Errno 2] No such file or directory: '~/IA/rx7900xtx-local-llm/_tmp/r1129/engine-pmaya-on.log'
+2026-11-30T00:26:47+00:00 pmaya-on attempt 4 exit 1 last_line: FileNotFoundError: [Errno 2] No such file or directory: '~/IA/rx7900xtx-local-llm/_tmp/r1129/engine-pmaya-on.log'
+2026-11-30T00:28:07+00:00 pmaya-rdna attempt 1 exit 1 last_line: FileNotFoundError: [Errno 2] No such file or directory: '~/IA/rx7900xtx-local-llm/_tmp/r1129/engine-pmaya-rdna.log'
+2026-11-30T00:28:12+00:00 pmaya-rdna attempt 2 exit 1 last_line: FileNotFoundError: [Errno 2] No such file or directory: '~/IA/rx7900xtx-local-llm/_tmp/r1129/engine-pmaya-rdna.log'
+2026-11-30T00:28:17+00:00 pmaya-rdna attempt 3 exit 1 last_line: FileNotFoundError: [Errno 2] No such file or directory: '~/IA/rx7900xtx-local-llm/_tmp/r1129/engine-pmaya-rdna.log'
+2026-11-30T00:28:22+00:00 pmaya-rdna attempt 4 exit 1 last_line: FileNotFoundError: [Errno 2] No such file or directory: '~/IA/rx7900xtx-local-llm/_tmp/r1129/engine-pmaya-rdna.log'
+2026-11-30T01:47:50+00:00 pmaya86-on attempt 1 exit 2 last_line: server.py: error: the model's tokenizer is missing (ik2/tokenizer/vocab.json); run setup again
+2026-11-30T01:47:55+00:00 pmaya86-on attempt 2 exit 2 last_line: server.py: error: the model's tokenizer is missing (ik2/tokenizer/vocab.json); run setup again
+2026-11-30T01:48:00+00:00 pmaya86-on attempt 3 exit 2 last_line: server.py: error: the model's tokenizer is missing (ik2/tokenizer/vocab.json); run setup again
+2026-11-30T01:48:05+00:00 pmaya86-on attempt 4 exit 2 last_line: server.py: error: the model's tokenizer is missing (ik2/tokenizer/vocab.json); run setup again

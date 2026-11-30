@@ -1,0 +1,815 @@
+A = ~/IA/Modelos/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-NVFP4-Mixed.gguf
+  GGUF v3, 744 tensors, 59 metadata keys, data at 11,979,744, size 17,627,963,360 B
+  types: F32 x518, NVFP4 x40, Q8_0 x186
+B = ~/IA/Modelos/Inkling-2-Mini-Prime-km6slf/Inkling-2-Mini-Prime-NVFP4-Q8_0.gguf
+  GGUF v3, 744 tensors, 59 metadata keys, data at 11,979,776, size 17,629,760,512 B
+  types: BF16 x32, F32 x518, NVFP4 x40, Q8_0 x154
+
+hashing tensor bytes (reads both files in full)
+
+summary
+  same      480
+  differ    232
+  mismatch   32
+  only-A      0
+  only-B      0
+
+tensor classification (every name in A ∪ B)
+  class    name                                        type   shape                         bytes          offset
+  differ   blk.0.attn_gate.weight                      Q8_0   (2304, 3072)              7,520,256     996,220,896
+  differ   blk.0.attn_k.weight                         Q8_0   (2304, 1024)              2,506,752   1,003,741,152
+  same     blk.0.attn_k_conv.weight                    F32    (4, 1024)                    16,384   1,006,247,904
+  same     blk.0.attn_norm.weight                      F32    (2304)                        9,216   1,006,264,288
+  differ   blk.0.attn_output.weight                    Q8_0   (3072, 2304)              7,520,256   1,006,273,504
+  same     blk.0.attn_post_conv.weight                 F32    (4, 2304)                    36,864   1,013,793,760
+  differ   blk.0.attn_q.weight                         Q8_0   (2304, 3072)              7,520,256   1,013,830,624
+  same     blk.0.attn_q_clip.weight                    F32    (128, 24)                    12,288   1,021,350,880
+  differ   blk.0.attn_rel.weight                       Q8_0   (2304, 384)                 940,032   1,021,363,168
+  same     blk.0.attn_rel_bias.weight                  F32    (16, 1024)                   65,536   1,022,303,200
+  same     blk.0.attn_rel_clip.weight                  F32    (16, 24)                      1,536   1,022,368,736
+  mismatch blk.0.attn_sink_proj.weight                 Q8_0/BF16(2304, 24)                   58,752   1,022,370,272
+  differ   blk.0.attn_v.weight                         Q8_0   (2304, 1024)              2,506,752   1,022,429,024
+  same     blk.0.attn_v_conv.weight                    F32    (4, 1024)                    16,384   1,024,935,776
+  same     blk.0.exp_probs_b.bias                      F32    (128)                           512   1,024,952,160
+  differ   blk.0.ffn_down_exps.scale                   F32    (128)                           512   1,216,055,648
+  differ   blk.0.ffn_down_exps.weight                  NVFP4  (1152, 2304, 128)       191,102,976   1,024,952,672
+  same     blk.0.ffn_gate_inp.weight                   F32    (2304, 128)               1,179,648   1,216,056,160
+  differ   blk.0.ffn_gate_up_exps.scale                F32    (128)                           512   1,599,441,760
+  differ   blk.0.ffn_gate_up_exps.weight               NVFP4  (2304, 2304, 128)       382,205,952   1,217,235,808
+  same     blk.0.ffn_norm.weight                       F32    (2304)                        9,216   1,599,442,272
+  same     blk.0.ffn_post_conv.weight                  F32    (4, 2304)                    36,864   1,599,451,488
+  same     blk.0.ffn_res_query.weight                  F32    (2304)                        9,216   1,599,488,352
+  differ   blk.1.attn_gate.weight                      Q8_0   (2304, 3072)              7,520,256   1,599,497,568
+  differ   blk.1.attn_k.weight                         Q8_0   (2304, 1024)              2,506,752   1,607,017,824
+  same     blk.1.attn_k_conv.weight                    F32    (4, 1024)                    16,384   1,609,524,576
+  same     blk.1.attn_norm.weight                      F32    (2304)                        9,216   1,609,540,960
+  differ   blk.1.attn_output.weight                    Q8_0   (3072, 2304)              7,520,256   1,609,550,176
+  same     blk.1.attn_post_conv.weight                 F32    (4, 2304)                    36,864   1,617,070,432
+  differ   blk.1.attn_q.weight                         Q8_0   (2304, 3072)              7,520,256   1,617,107,296
+  same     blk.1.attn_q_clip.weight                    F32    (128, 24)                    12,288   1,624,627,552
+  differ   blk.1.attn_rel.weight                       Q8_0   (2304, 384)                 940,032   1,624,639,840
+  same     blk.1.attn_rel_bias.weight                  F32    (16, 1024)                   65,536   1,625,579,872
+  same     blk.1.attn_rel_clip.weight                  F32    (16, 24)                      1,536   1,625,645,408
+  same     blk.1.attn_res_query.weight                 F32    (2304)                        9,216   1,625,646,944
+  mismatch blk.1.attn_sink_proj.weight                 Q8_0/BF16(2304, 24)                   58,752   1,625,656,160
+  differ   blk.1.attn_v.weight                         Q8_0   (2304, 1024)              2,506,752   1,625,714,912
+  same     blk.1.attn_v_conv.weight                    F32    (4, 1024)                    16,384   1,628,221,664
+  same     blk.1.exp_probs_b.bias                      F32    (128)                           512   1,628,238,048
+  differ   blk.1.ffn_down_exps.scale                   F32    (128)                           512   1,819,341,536
+  differ   blk.1.ffn_down_exps.weight                  NVFP4  (1152, 2304, 128)       191,102,976   1,628,238,560
+  same     blk.1.ffn_gate_inp.weight                   F32    (2304, 128)               1,179,648   1,819,342,048
+  differ   blk.1.ffn_gate_up_exps.scale                F32    (128)                           512   2,202,727,648
+  differ   blk.1.ffn_gate_up_exps.weight               NVFP4  (2304, 2304, 128)       382,205,952   1,820,521,696
+  same     blk.1.ffn_norm.weight                       F32    (2304)                        9,216   2,202,728,160
+  same     blk.1.ffn_post_conv.weight                  F32    (4, 2304)                    36,864   2,202,737,376
+  same     blk.1.ffn_res_query.weight                  F32    (2304)                        9,216   2,202,774,240
+  differ   blk.10.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256   7,067,160,288
+  differ   blk.10.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752   7,074,680,544
+  same     blk.10.attn_k_conv.weight                   F32    (4, 1024)                    16,384   7,077,187,296
+  same     blk.10.attn_norm.weight                     F32    (2304)                        9,216   7,077,203,680
+  differ   blk.10.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256   7,077,212,896
+  same     blk.10.attn_post_conv.weight                F32    (4, 2304)                    36,864   7,084,733,152
+  differ   blk.10.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256   7,084,770,016
+  same     blk.10.attn_q_clip.weight                   F32    (128, 24)                    12,288   7,092,290,272
+  differ   blk.10.attn_rel.weight                      Q8_0   (2304, 384)                 940,032   7,092,302,560
+  same     blk.10.attn_rel_bias.weight                 F32    (16, 1024)                   65,536   7,093,242,592
+  same     blk.10.attn_rel_clip.weight                 F32    (16, 24)                      1,536   7,093,308,128
+  same     blk.10.attn_res_query.weight                F32    (2304)                        9,216   7,093,309,664
+  mismatch blk.10.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752   7,093,318,880
+  differ   blk.10.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752   7,093,377,632
+  same     blk.10.attn_v_conv.weight                   F32    (4, 1024)                    16,384   7,095,884,384
+  same     blk.10.exp_probs_b.bias                     F32    (128)                           512   7,095,900,768
+  differ   blk.10.ffn_down_exps.scale                  F32    (128)                           512   7,287,004,256
+  differ   blk.10.ffn_down_exps.weight                 NVFP4  (1152, 2304, 128)       191,102,976   7,095,901,280
+  same     blk.10.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648   7,287,004,768
+  differ   blk.10.ffn_gate_up_exps.scale               F32    (128)                           512   7,670,390,368
+  differ   blk.10.ffn_gate_up_exps.weight              NVFP4  (2304, 2304, 128)       382,205,952   7,288,184,416
+  same     blk.10.ffn_norm.weight                      F32    (2304)                        9,216   7,670,390,880
+  same     blk.10.ffn_post_conv.weight                 F32    (4, 2304)                    36,864   7,670,400,096
+  same     blk.10.ffn_res_query.weight                 F32    (2304)                        9,216   7,670,436,960
+  same     blk.10.loop_ffn_ctrl_down.weight            F32    (4608, 64)                1,179,648   7,670,446,176
+  same     blk.10.loop_ffn_ctrl_forget.weight          F32    (64, 2304)                  589,824   7,671,625,824
+  same     blk.10.loop_ffn_ctrl_gain.weight            F32    (64, 2304)                  589,824   7,672,215,648
+  same     blk.10.loop_k_ctrl_down.weight              F32    (4608, 64)                1,179,648   7,672,805,472
+  same     blk.10.loop_k_ctrl_forget.weight            F32    (64, 2304)                  589,824   7,673,985,120
+  same     blk.10.loop_k_ctrl_gain.weight              F32    (64, 2304)                  589,824   7,674,574,944
+  same     blk.10.loop_msg_query.weight                F32    (2304, 4)                    36,864   7,675,164,768
+  same     blk.10.loop_q_ctrl_down.weight              F32    (4608, 64)                1,179,648   7,675,201,632
+  same     blk.10.loop_q_ctrl_forget.weight            F32    (64, 2304)                  589,824   7,676,381,280
+  same     blk.10.loop_q_ctrl_gain.weight              F32    (64, 2304)                  589,824   7,676,971,104
+  same     blk.10.loop_v_ctrl_down.weight              F32    (4608, 64)                1,179,648   7,677,560,928
+  same     blk.10.loop_v_ctrl_forget.weight            F32    (64, 2304)                  589,824   7,678,740,576
+  same     blk.10.loop_v_ctrl_gain.weight              F32    (64, 2304)                  589,824   7,679,330,400
+  differ   blk.11.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256   7,679,920,224
+  differ   blk.11.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752   7,687,440,480
+  same     blk.11.attn_k_conv.weight                   F32    (4, 1024)                    16,384   7,689,947,232
+  mismatch blk.11.attn_k_conv_proj.weight              Q8_0/BF16(2304, 32)                   78,336   7,689,963,616
+  same     blk.11.attn_k_inp_norm.weight               F32    (2304)                        9,216   7,690,041,952
+  differ   blk.11.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256   7,690,051,168
+  same     blk.11.attn_post_conv.weight                F32    (4, 2304)                    36,864   7,697,571,424
+  differ   blk.11.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256   7,697,608,288
+  same     blk.11.attn_q_clip.weight                   F32    (128, 24)                    12,288   7,705,128,544
+  same     blk.11.attn_q_inp_norm.weight               F32    (2304)                        9,216   7,705,140,832
+  differ   blk.11.attn_rel.weight                      Q8_0   (2304, 384)                 940,032   7,705,150,048
+  same     blk.11.attn_rel_bias.weight                 F32    (16, 1024)                   65,536   7,706,090,080
+  same     blk.11.attn_rel_clip.weight                 F32    (16, 24)                      1,536   7,706,155,616
+  same     blk.11.attn_res_query.weight                F32    (2304, 3)                    27,648   7,706,157,152
+  mismatch blk.11.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752   7,706,184,800
+  differ   blk.11.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752   7,706,243,552
+  same     blk.11.attn_v_conv.weight                   F32    (4, 1024)                    16,384   7,708,750,304
+  mismatch blk.11.attn_v_conv_proj.weight              Q8_0/BF16(2304, 32)                   78,336   7,708,766,688
+  same     blk.11.attn_v_inp_norm.weight               F32    (2304)                        9,216   7,708,845,024
+  same     blk.11.exp_probs_b.bias                     F32    (128)                           512   7,708,854,240
+  differ   blk.11.ffn_down_exps.scale                  F32    (128)                           512   7,899,957,728
+  differ   blk.11.ffn_down_exps.weight                 NVFP4  (1152, 2304, 128)       191,102,976   7,708,854,752
+  same     blk.11.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648   7,899,958,240
+  differ   blk.11.ffn_gate_up_exps.scale               F32    (128)                           512   8,283,343,840
+  differ   blk.11.ffn_gate_up_exps.weight              NVFP4  (2304, 2304, 128)       382,205,952   7,901,137,888
+  same     blk.11.ffn_norm.weight                      F32    (2304)                        9,216   8,283,344,352
+  same     blk.11.ffn_post_conv.weight                 F32    (4, 2304)                    36,864   8,283,353,568
+  same     blk.11.ffn_res_query.weight                 F32    (2304)                        9,216   8,283,390,432
+  same     blk.11.loop_ffn_ctrl_down.weight            F32    (4608, 64)                1,179,648   8,283,399,648
+  same     blk.11.loop_ffn_ctrl_forget.weight          F32    (64, 2304)                  589,824   8,284,579,296
+  same     blk.11.loop_ffn_ctrl_gain.weight            F32    (64, 2304)                  589,824   8,285,169,120
+  same     blk.11.loop_k_ctrl_down.weight              F32    (4608, 64)                1,179,648   8,285,758,944
+  same     blk.11.loop_k_ctrl_forget.weight            F32    (64, 2304)                  589,824   8,286,938,592
+  same     blk.11.loop_k_ctrl_gain.weight              F32    (64, 2304)                  589,824   8,287,528,416
+  same     blk.11.loop_msg_query.weight                F32    (2304, 4)                    36,864   8,288,118,240
+  same     blk.11.loop_q_ctrl_down.weight              F32    (4608, 64)                1,179,648   8,288,155,104
+  same     blk.11.loop_q_ctrl_forget.weight            F32    (64, 2304)                  589,824   8,289,334,752
+  same     blk.11.loop_q_ctrl_gain.weight              F32    (64, 2304)                  589,824   8,289,924,576
+  same     blk.11.loop_v_ctrl_down.weight              F32    (4608, 64)                1,179,648   8,290,514,400
+  same     blk.11.loop_v_ctrl_forget.weight            F32    (64, 2304)                  589,824   8,291,694,048
+  same     blk.11.loop_v_ctrl_gain.weight              F32    (64, 2304)                  589,824   8,292,283,872
+  differ   blk.12.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256   8,292,873,696
+  differ   blk.12.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752   8,300,393,952
+  same     blk.12.attn_k_conv.weight                   F32    (4, 1024)                    16,384   8,302,900,704
+  same     blk.12.attn_norm.weight                     F32    (2304)                        9,216   8,302,917,088
+  differ   blk.12.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256   8,302,926,304
+  same     blk.12.attn_post_conv.weight                F32    (4, 2304)                    36,864   8,310,446,560
+  differ   blk.12.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256   8,310,483,424
+  same     blk.12.attn_q_clip.weight                   F32    (128, 24)                    12,288   8,318,003,680
+  differ   blk.12.attn_rel.weight                      Q8_0   (2304, 384)                 940,032   8,318,015,968
+  same     blk.12.attn_rel_bias.weight                 F32    (16, 1024)                   65,536   8,318,956,000
+  same     blk.12.attn_rel_clip.weight                 F32    (16, 24)                      1,536   8,319,021,536
+  same     blk.12.attn_res_query.weight                F32    (2304)                        9,216   8,319,023,072
+  mismatch blk.12.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752   8,319,032,288
+  differ   blk.12.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752   8,319,091,040
+  same     blk.12.attn_v_conv.weight                   F32    (4, 1024)                    16,384   8,321,597,792
+  same     blk.12.exp_probs_b.bias                     F32    (128)                           512   8,321,614,176
+  differ   blk.12.ffn_down_exps.scale                  F32    (128)                           512   8,512,717,664
+  differ   blk.12.ffn_down_exps.weight                 NVFP4  (1152, 2304, 128)       191,102,976   8,321,614,688
+  same     blk.12.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648   8,512,718,176
+  differ   blk.12.ffn_gate_up_exps.scale               F32    (128)                           512   8,896,103,776
+  differ   blk.12.ffn_gate_up_exps.weight              NVFP4  (2304, 2304, 128)       382,205,952   8,513,897,824
+  same     blk.12.ffn_norm.weight                      F32    (2304)                        9,216   8,896,104,288
+  same     blk.12.ffn_post_conv.weight                 F32    (4, 2304)                    36,864   8,896,113,504
+  same     blk.12.ffn_res_query.weight                 F32    (2304)                        9,216   8,896,150,368
+  same     blk.12.loop_ffn_ctrl_down.weight            F32    (4608, 64)                1,179,648   8,896,159,584
+  same     blk.12.loop_ffn_ctrl_forget.weight          F32    (64, 2304)                  589,824   8,897,339,232
+  same     blk.12.loop_ffn_ctrl_gain.weight            F32    (64, 2304)                  589,824   8,897,929,056
+  same     blk.12.loop_k_ctrl_down.weight              F32    (4608, 64)                1,179,648   8,898,518,880
+  same     blk.12.loop_k_ctrl_forget.weight            F32    (64, 2304)                  589,824   8,899,698,528
+  same     blk.12.loop_k_ctrl_gain.weight              F32    (64, 2304)                  589,824   8,900,288,352
+  same     blk.12.loop_msg_query.weight                F32    (2304, 4)                    36,864   8,900,878,176
+  same     blk.12.loop_q_ctrl_down.weight              F32    (4608, 64)                1,179,648   8,900,915,040
+  same     blk.12.loop_q_ctrl_forget.weight            F32    (64, 2304)                  589,824   8,902,094,688
+  same     blk.12.loop_q_ctrl_gain.weight              F32    (64, 2304)                  589,824   8,902,684,512
+  same     blk.12.loop_v_ctrl_down.weight              F32    (4608, 64)                1,179,648   8,903,274,336
+  same     blk.12.loop_v_ctrl_forget.weight            F32    (64, 2304)                  589,824   8,904,453,984
+  same     blk.12.loop_v_ctrl_gain.weight              F32    (64, 2304)                  589,824   8,905,043,808
+  differ   blk.13.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256   8,905,633,632
+  differ   blk.13.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752   8,913,153,888
+  same     blk.13.attn_k_conv.weight                   F32    (4, 1024)                    16,384   8,915,660,640
+  same     blk.13.attn_norm.weight                     F32    (2304)                        9,216   8,915,677,024
+  differ   blk.13.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256   8,915,686,240
+  same     blk.13.attn_post_conv.weight                F32    (4, 2304)                    36,864   8,923,206,496
+  differ   blk.13.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256   8,923,243,360
+  same     blk.13.attn_q_clip.weight                   F32    (128, 24)                    12,288   8,930,763,616
+  differ   blk.13.attn_rel.weight                      Q8_0   (2304, 384)                 940,032   8,930,775,904
+  same     blk.13.attn_rel_bias.weight                 F32    (16, 1024)                   65,536   8,931,715,936
+  same     blk.13.attn_rel_clip.weight                 F32    (16, 24)                      1,536   8,931,781,472
+  same     blk.13.attn_res_query.weight                F32    (2304)                        9,216   8,931,783,008
+  mismatch blk.13.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752   8,931,792,224
+  differ   blk.13.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752   8,931,850,976
+  same     blk.13.attn_v_conv.weight                   F32    (4, 1024)                    16,384   8,934,357,728
+  same     blk.13.exp_probs_b.bias                     F32    (128)                           512   8,934,374,112
+  differ   blk.13.ffn_down_exps.scale                  F32    (128)                           512   9,125,477,600
+  differ   blk.13.ffn_down_exps.weight                 NVFP4  (1152, 2304, 128)       191,102,976   8,934,374,624
+  same     blk.13.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648   9,125,478,112
+  differ   blk.13.ffn_gate_up_exps.scale               F32    (128)                           512   9,508,863,712
+  differ   blk.13.ffn_gate_up_exps.weight              NVFP4  (2304, 2304, 128)       382,205,952   9,126,657,760
+  same     blk.13.ffn_norm.weight                      F32    (2304)                        9,216   9,508,864,224
+  same     blk.13.ffn_post_conv.weight                 F32    (4, 2304)                    36,864   9,508,873,440
+  same     blk.13.ffn_res_query.weight                 F32    (2304)                        9,216   9,508,910,304
+  same     blk.13.loop_ffn_ctrl_down.weight            F32    (4608, 64)                1,179,648   9,508,919,520
+  same     blk.13.loop_ffn_ctrl_forget.weight          F32    (64, 2304)                  589,824   9,510,099,168
+  same     blk.13.loop_ffn_ctrl_gain.weight            F32    (64, 2304)                  589,824   9,510,688,992
+  same     blk.13.loop_k_ctrl_down.weight              F32    (4608, 64)                1,179,648   9,511,278,816
+  same     blk.13.loop_k_ctrl_forget.weight            F32    (64, 2304)                  589,824   9,512,458,464
+  same     blk.13.loop_k_ctrl_gain.weight              F32    (64, 2304)                  589,824   9,513,048,288
+  same     blk.13.loop_msg_query.weight                F32    (2304, 4)                    36,864   9,513,638,112
+  same     blk.13.loop_q_ctrl_down.weight              F32    (4608, 64)                1,179,648   9,513,674,976
+  same     blk.13.loop_q_ctrl_forget.weight            F32    (64, 2304)                  589,824   9,514,854,624
+  same     blk.13.loop_q_ctrl_gain.weight              F32    (64, 2304)                  589,824   9,515,444,448
+  same     blk.13.loop_v_ctrl_down.weight              F32    (4608, 64)                1,179,648   9,516,034,272
+  same     blk.13.loop_v_ctrl_forget.weight            F32    (64, 2304)                  589,824   9,517,213,920
+  same     blk.13.loop_v_ctrl_gain.weight              F32    (64, 2304)                  589,824   9,517,803,744
+  differ   blk.14.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256   9,518,393,568
+  differ   blk.14.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752   9,525,913,824
+  same     blk.14.attn_k_conv.weight                   F32    (4, 1024)                    16,384   9,528,420,576
+  same     blk.14.attn_norm.weight                     F32    (2304)                        9,216   9,528,436,960
+  differ   blk.14.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256   9,528,446,176
+  same     blk.14.attn_post_conv.weight                F32    (4, 2304)                    36,864   9,535,966,432
+  differ   blk.14.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256   9,536,003,296
+  same     blk.14.attn_q_clip.weight                   F32    (128, 24)                    12,288   9,543,523,552
+  differ   blk.14.attn_rel.weight                      Q8_0   (2304, 384)                 940,032   9,543,535,840
+  same     blk.14.attn_rel_bias.weight                 F32    (16, 1024)                   65,536   9,544,475,872
+  same     blk.14.attn_rel_clip.weight                 F32    (16, 24)                      1,536   9,544,541,408
+  same     blk.14.attn_res_query.weight                F32    (2304)                        9,216   9,544,542,944
+  mismatch blk.14.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752   9,544,552,160
+  differ   blk.14.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752   9,544,610,912
+  same     blk.14.attn_v_conv.weight                   F32    (4, 1024)                    16,384   9,547,117,664
+  same     blk.14.exp_probs_b.bias                     F32    (128)                           512   9,547,134,048
+  differ   blk.14.ffn_down_exps.scale                  F32    (128)                           512   9,738,237,536
+  differ   blk.14.ffn_down_exps.weight                 NVFP4  (1152, 2304, 128)       191,102,976   9,547,134,560
+  same     blk.14.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648   9,738,238,048
+  differ   blk.14.ffn_gate_up_exps.scale               F32    (128)                           512  10,121,623,648
+  differ   blk.14.ffn_gate_up_exps.weight              NVFP4  (2304, 2304, 128)       382,205,952   9,739,417,696
+  same     blk.14.ffn_norm.weight                      F32    (2304)                        9,216  10,121,624,160
+  same     blk.14.ffn_post_conv.weight                 F32    (4, 2304)                    36,864  10,121,633,376
+  same     blk.14.ffn_res_query.weight                 F32    (2304)                        9,216  10,121,670,240
+  same     blk.14.loop_ffn_ctrl_down.weight            F32    (4608, 64)                1,179,648  10,121,679,456
+  same     blk.14.loop_ffn_ctrl_forget.weight          F32    (64, 2304)                  589,824  10,122,859,104
+  same     blk.14.loop_ffn_ctrl_gain.weight            F32    (64, 2304)                  589,824  10,123,448,928
+  same     blk.14.loop_k_ctrl_down.weight              F32    (4608, 64)                1,179,648  10,124,038,752
+  same     blk.14.loop_k_ctrl_forget.weight            F32    (64, 2304)                  589,824  10,125,218,400
+  same     blk.14.loop_k_ctrl_gain.weight              F32    (64, 2304)                  589,824  10,125,808,224
+  same     blk.14.loop_msg_query.weight                F32    (2304, 4)                    36,864  10,126,398,048
+  same     blk.14.loop_q_ctrl_down.weight              F32    (4608, 64)                1,179,648  10,126,434,912
+  same     blk.14.loop_q_ctrl_forget.weight            F32    (64, 2304)                  589,824  10,127,614,560
+  same     blk.14.loop_q_ctrl_gain.weight              F32    (64, 2304)                  589,824  10,128,204,384
+  same     blk.14.loop_v_ctrl_down.weight              F32    (4608, 64)                1,179,648  10,128,794,208
+  same     blk.14.loop_v_ctrl_forget.weight            F32    (64, 2304)                  589,824  10,129,973,856
+  same     blk.14.loop_v_ctrl_gain.weight              F32    (64, 2304)                  589,824  10,130,563,680
+  differ   blk.15.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256  10,131,153,504
+  differ   blk.15.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752  10,138,673,760
+  same     blk.15.attn_k_conv.weight                   F32    (4, 1024)                    16,384  10,141,180,512
+  same     blk.15.attn_norm.weight                     F32    (2304)                        9,216  10,141,196,896
+  differ   blk.15.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256  10,141,206,112
+  same     blk.15.attn_post_conv.weight                F32    (4, 2304)                    36,864  10,148,726,368
+  differ   blk.15.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256  10,148,763,232
+  same     blk.15.attn_q_clip.weight                   F32    (128, 24)                    12,288  10,156,283,488
+  differ   blk.15.attn_rel.weight                      Q8_0   (2304, 384)                 940,032  10,156,295,776
+  same     blk.15.attn_rel_bias.weight                 F32    (16, 1024)                   65,536  10,157,235,808
+  same     blk.15.attn_rel_clip.weight                 F32    (16, 24)                      1,536  10,157,301,344
+  same     blk.15.attn_res_query.weight                F32    (2304)                        9,216  10,157,302,880
+  mismatch blk.15.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752  10,157,312,096
+  differ   blk.15.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752  10,157,370,848
+  same     blk.15.attn_v_conv.weight                   F32    (4, 1024)                    16,384  10,159,877,600
+  same     blk.15.exp_probs_b.bias                     F32    (128)                           512  10,159,893,984
+  differ   blk.15.ffn_down_exps.scale                  F32    (128)                           512  10,350,997,472
+  differ   blk.15.ffn_down_exps.weight                 NVFP4  (1152, 2304, 128)       191,102,976  10,159,894,496
+  same     blk.15.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648  10,350,997,984
+  differ   blk.15.ffn_gate_up_exps.scale               F32    (128)                           512  10,734,383,584
+  differ   blk.15.ffn_gate_up_exps.weight              NVFP4  (2304, 2304, 128)       382,205,952  10,352,177,632
+  same     blk.15.ffn_norm.weight                      F32    (2304)                        9,216  10,734,384,096
+  same     blk.15.ffn_post_conv.weight                 F32    (4, 2304)                    36,864  10,734,393,312
+  same     blk.15.ffn_res_query.weight                 F32    (2304)                        9,216  10,734,430,176
+  same     blk.15.loop_ffn_ctrl_down.weight            F32    (4608, 64)                1,179,648  10,734,439,392
+  same     blk.15.loop_ffn_ctrl_forget.weight          F32    (64, 2304)                  589,824  10,735,619,040
+  same     blk.15.loop_ffn_ctrl_gain.weight            F32    (64, 2304)                  589,824  10,736,208,864
+  same     blk.15.loop_k_ctrl_down.weight              F32    (4608, 64)                1,179,648  10,736,798,688
+  same     blk.15.loop_k_ctrl_forget.weight            F32    (64, 2304)                  589,824  10,737,978,336
+  same     blk.15.loop_k_ctrl_gain.weight              F32    (64, 2304)                  589,824  10,738,568,160
+  same     blk.15.loop_msg_query.weight                F32    (2304, 4)                    36,864  10,739,157,984
+  same     blk.15.loop_q_ctrl_down.weight              F32    (4608, 64)                1,179,648  10,739,194,848
+  same     blk.15.loop_q_ctrl_forget.weight            F32    (64, 2304)                  589,824  10,740,374,496
+  same     blk.15.loop_q_ctrl_gain.weight              F32    (64, 2304)                  589,824  10,740,964,320
+  same     blk.15.loop_v_ctrl_down.weight              F32    (4608, 64)                1,179,648  10,741,554,144
+  same     blk.15.loop_v_ctrl_forget.weight            F32    (64, 2304)                  589,824  10,742,733,792
+  same     blk.15.loop_v_ctrl_gain.weight              F32    (64, 2304)                  589,824  10,743,323,616
+  differ   blk.16.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256  10,743,913,440
+  differ   blk.16.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752  10,751,433,696
+  same     blk.16.attn_k_conv.weight                   F32    (4, 1024)                    16,384  10,753,940,448
+  same     blk.16.attn_norm.weight                     F32    (2304)                        9,216  10,753,956,832
+  differ   blk.16.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256  10,753,966,048
+  same     blk.16.attn_post_conv.weight                F32    (4, 2304)                    36,864  10,761,486,304
+  differ   blk.16.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256  10,761,523,168
+  same     blk.16.attn_q_clip.weight                   F32    (128, 24)                    12,288  10,769,043,424
+  differ   blk.16.attn_rel.weight                      Q8_0   (2304, 384)                 940,032  10,769,055,712
+  same     blk.16.attn_rel_bias.weight                 F32    (16, 1024)                   65,536  10,769,995,744
+  same     blk.16.attn_rel_clip.weight                 F32    (16, 24)                      1,536  10,770,061,280
+  same     blk.16.attn_res_query.weight                F32    (2304)                        9,216  10,770,062,816
+  mismatch blk.16.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752  10,770,072,032
+  differ   blk.16.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752  10,770,130,784
+  same     blk.16.attn_v_conv.weight                   F32    (4, 1024)                    16,384  10,772,637,536
+  same     blk.16.exp_probs_b.bias                     F32    (128)                           512  10,772,653,920
+  differ   blk.16.ffn_down_exps.scale                  F32    (128)                           512  10,963,757,408
+  differ   blk.16.ffn_down_exps.weight                 NVFP4  (1152, 2304, 128)       191,102,976  10,772,654,432
+  same     blk.16.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648  10,963,757,920
+  differ   blk.16.ffn_gate_up_exps.scale               F32    (128)                           512  11,347,143,520
+  differ   blk.16.ffn_gate_up_exps.weight              NVFP4  (2304, 2304, 128)       382,205,952  10,964,937,568
+  same     blk.16.ffn_norm.weight                      F32    (2304)                        9,216  11,347,144,032
+  same     blk.16.ffn_post_conv.weight                 F32    (4, 2304)                    36,864  11,347,153,248
+  same     blk.16.ffn_res_query.weight                 F32    (2304)                        9,216  11,347,190,112
+  same     blk.16.loop_ffn_ctrl_down.weight            F32    (4608, 64)                1,179,648  11,347,199,328
+  same     blk.16.loop_ffn_ctrl_forget.weight          F32    (64, 2304)                  589,824  11,348,378,976
+  same     blk.16.loop_ffn_ctrl_gain.weight            F32    (64, 2304)                  589,824  11,348,968,800
+  same     blk.16.loop_k_ctrl_down.weight              F32    (4608, 64)                1,179,648  11,349,558,624
+  same     blk.16.loop_k_ctrl_forget.weight            F32    (64, 2304)                  589,824  11,350,738,272
+  same     blk.16.loop_k_ctrl_gain.weight              F32    (64, 2304)                  589,824  11,351,328,096
+  same     blk.16.loop_msg_query.weight                F32    (2304, 4)                    36,864  11,351,917,920
+  same     blk.16.loop_q_ctrl_down.weight              F32    (4608, 64)                1,179,648  11,351,954,784
+  same     blk.16.loop_q_ctrl_forget.weight            F32    (64, 2304)                  589,824  11,353,134,432
+  same     blk.16.loop_q_ctrl_gain.weight              F32    (64, 2304)                  589,824  11,353,724,256
+  same     blk.16.loop_v_ctrl_down.weight              F32    (4608, 64)                1,179,648  11,354,314,080
+  same     blk.16.loop_v_ctrl_forget.weight            F32    (64, 2304)                  589,824  11,355,493,728
+  same     blk.16.loop_v_ctrl_gain.weight              F32    (64, 2304)                  589,824  11,356,083,552
+  differ   blk.17.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256  11,356,673,376
+  differ   blk.17.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752  11,364,193,632
+  same     blk.17.attn_k_conv.weight                   F32    (4, 1024)                    16,384  11,366,700,384
+  mismatch blk.17.attn_k_conv_proj.weight              Q8_0/BF16(2304, 32)                   78,336  11,366,716,768
+  same     blk.17.attn_k_inp_norm.weight               F32    (2304)                        9,216  11,366,795,104
+  differ   blk.17.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256  11,366,804,320
+  same     blk.17.attn_post_conv.weight                F32    (4, 2304)                    36,864  11,374,324,576
+  differ   blk.17.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256  11,374,361,440
+  same     blk.17.attn_q_clip.weight                   F32    (128, 24)                    12,288  11,381,881,696
+  same     blk.17.attn_q_inp_norm.weight               F32    (2304)                        9,216  11,381,893,984
+  differ   blk.17.attn_rel.weight                      Q8_0   (2304, 384)                 940,032  11,381,903,200
+  same     blk.17.attn_rel_bias.weight                 F32    (16, 1024)                   65,536  11,382,843,232
+  same     blk.17.attn_rel_clip.weight                 F32    (16, 24)                      1,536  11,382,908,768
+  same     blk.17.attn_res_query.weight                F32    (2304, 3)                    27,648  11,382,910,304
+  mismatch blk.17.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752  11,382,937,952
+  differ   blk.17.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752  11,382,996,704
+  same     blk.17.attn_v_conv.weight                   F32    (4, 1024)                    16,384  11,385,503,456
+  mismatch blk.17.attn_v_conv_proj.weight              Q8_0/BF16(2304, 32)                   78,336  11,385,519,840
+  same     blk.17.attn_v_inp_norm.weight               F32    (2304)                        9,216  11,385,598,176
+  same     blk.17.exp_probs_b.bias                     F32    (128)                           512  11,385,607,392
+  differ   blk.17.ffn_down_exps.scale                  F32    (128)                           512  11,576,710,880
+  differ   blk.17.ffn_down_exps.weight                 NVFP4  (1152, 2304, 128)       191,102,976  11,385,607,904
+  same     blk.17.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648  11,576,711,392
+  differ   blk.17.ffn_gate_up_exps.scale               F32    (128)                           512  11,960,096,992
+  differ   blk.17.ffn_gate_up_exps.weight              NVFP4  (2304, 2304, 128)       382,205,952  11,577,891,040
+  same     blk.17.ffn_norm.weight                      F32    (2304)                        9,216  11,960,097,504
+  same     blk.17.ffn_post_conv.weight                 F32    (4, 2304)                    36,864  11,960,106,720
+  same     blk.17.ffn_res_query.weight                 F32    (2304)                        9,216  11,960,143,584
+  same     blk.17.loop_ffn_ctrl_down.weight            F32    (4608, 64)                1,179,648  11,960,152,800
+  same     blk.17.loop_ffn_ctrl_forget.weight          F32    (64, 2304)                  589,824  11,961,332,448
+  same     blk.17.loop_ffn_ctrl_gain.weight            F32    (64, 2304)                  589,824  11,961,922,272
+  same     blk.17.loop_k_ctrl_down.weight              F32    (4608, 64)                1,179,648  11,962,512,096
+  same     blk.17.loop_k_ctrl_forget.weight            F32    (64, 2304)                  589,824  11,963,691,744
+  same     blk.17.loop_k_ctrl_gain.weight              F32    (64, 2304)                  589,824  11,964,281,568
+  same     blk.17.loop_msg_query.weight                F32    (2304, 4)                    36,864  11,964,871,392
+  same     blk.17.loop_q_ctrl_down.weight              F32    (4608, 64)                1,179,648  11,964,908,256
+  same     blk.17.loop_q_ctrl_forget.weight            F32    (64, 2304)                  589,824  11,966,087,904
+  same     blk.17.loop_q_ctrl_gain.weight              F32    (64, 2304)                  589,824  11,966,677,728
+  same     blk.17.loop_v_ctrl_down.weight              F32    (4608, 64)                1,179,648  11,967,267,552
+  same     blk.17.loop_v_ctrl_forget.weight            F32    (64, 2304)                  589,824  11,968,447,200
+  same     blk.17.loop_v_ctrl_gain.weight              F32    (64, 2304)                  589,824  11,969,037,024
+  differ   blk.18.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256  11,969,626,848
+  differ   blk.18.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752  11,977,147,104
+  same     blk.18.attn_k_conv.weight                   F32    (4, 1024)                    16,384  11,979,653,856
+  same     blk.18.attn_norm.weight                     F32    (2304)                        9,216  11,979,670,240
+  differ   blk.18.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256  11,979,679,456
+  same     blk.18.attn_post_conv.weight                F32    (4, 2304)                    36,864  11,987,199,712
+  differ   blk.18.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256  11,987,236,576
+  same     blk.18.attn_q_clip.weight                   F32    (128, 24)                    12,288  11,994,756,832
+  differ   blk.18.attn_rel.weight                      Q8_0   (2304, 384)                 940,032  11,994,769,120
+  same     blk.18.attn_rel_bias.weight                 F32    (16, 1024)                   65,536  11,995,709,152
+  same     blk.18.attn_rel_clip.weight                 F32    (16, 24)                      1,536  11,995,774,688
+  same     blk.18.attn_res_query.weight                F32    (2304)                        9,216  11,995,776,224
+  mismatch blk.18.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752  11,995,785,440
+  differ   blk.18.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752  11,995,844,192
+  same     blk.18.attn_v_conv.weight                   F32    (4, 1024)                    16,384  11,998,350,944
+  same     blk.18.exp_probs_b.bias                     F32    (128)                           512  11,998,367,328
+  differ   blk.18.ffn_down_exps.scale                  F32    (128)                           512  12,189,470,816
+  differ   blk.18.ffn_down_exps.weight                 NVFP4  (1152, 2304, 128)       191,102,976  11,998,367,840
+  same     blk.18.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648  12,189,471,328
+  differ   blk.18.ffn_gate_up_exps.scale               F32    (128)                           512  12,572,856,928
+  differ   blk.18.ffn_gate_up_exps.weight              NVFP4  (2304, 2304, 128)       382,205,952  12,190,650,976
+  same     blk.18.ffn_norm.weight                      F32    (2304)                        9,216  12,572,857,440
+  same     blk.18.ffn_post_conv.weight                 F32    (4, 2304)                    36,864  12,572,866,656
+  same     blk.18.ffn_res_query.weight                 F32    (2304)                        9,216  12,572,903,520
+  differ   blk.19.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256  12,572,912,736
+  differ   blk.19.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752  12,580,432,992
+  same     blk.19.attn_k_conv.weight                   F32    (4, 1024)                    16,384  12,582,939,744
+  same     blk.19.attn_norm.weight                     F32    (2304)                        9,216  12,582,956,128
+  differ   blk.19.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256  12,582,965,344
+  same     blk.19.attn_post_conv.weight                F32    (4, 2304)                    36,864  12,590,485,600
+  differ   blk.19.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256  12,590,522,464
+  same     blk.19.attn_q_clip.weight                   F32    (128, 24)                    12,288  12,598,042,720
+  differ   blk.19.attn_rel.weight                      Q8_0   (2304, 384)                 940,032  12,598,055,008
+  same     blk.19.attn_rel_bias.weight                 F32    (16, 1024)                   65,536  12,598,995,040
+  same     blk.19.attn_rel_clip.weight                 F32    (16, 24)                      1,536  12,599,060,576
+  same     blk.19.attn_res_query.weight                F32    (2304)                        9,216  12,599,062,112
+  mismatch blk.19.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752  12,599,071,328
+  differ   blk.19.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752  12,599,130,080
+  same     blk.19.attn_v_conv.weight                   F32    (4, 1024)                    16,384  12,601,636,832
+  same     blk.19.exp_probs_b.bias                     F32    (128)                           512  12,601,653,216
+  differ   blk.19.ffn_down_exps.scale                  F32    (128)                           512  12,792,756,704
+  differ   blk.19.ffn_down_exps.weight                 NVFP4  (1152, 2304, 128)       191,102,976  12,601,653,728
+  same     blk.19.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648  12,792,757,216
+  differ   blk.19.ffn_gate_up_exps.scale               F32    (128)                           512  13,176,142,816
+  differ   blk.19.ffn_gate_up_exps.weight              NVFP4  (2304, 2304, 128)       382,205,952  12,793,936,864
+  same     blk.19.ffn_norm.weight                      F32    (2304)                        9,216  13,176,143,328
+  same     blk.19.ffn_post_conv.weight                 F32    (4, 2304)                    36,864  13,176,152,544
+  same     blk.19.ffn_res_query.weight                 F32    (2304)                        9,216  13,176,189,408
+  differ   blk.2.attn_gate.weight                      Q8_0   (2304, 3072)              7,520,256   2,202,783,456
+  differ   blk.2.attn_k.weight                         Q8_0   (2304, 1024)              2,506,752   2,210,303,712
+  same     blk.2.attn_k_conv.weight                    F32    (4, 1024)                    16,384   2,212,810,464
+  same     blk.2.attn_norm.weight                      F32    (2304)                        9,216   2,212,826,848
+  differ   blk.2.attn_output.weight                    Q8_0   (3072, 2304)              7,520,256   2,212,836,064
+  same     blk.2.attn_post_conv.weight                 F32    (4, 2304)                    36,864   2,220,356,320
+  differ   blk.2.attn_q.weight                         Q8_0   (2304, 3072)              7,520,256   2,220,393,184
+  same     blk.2.attn_q_clip.weight                    F32    (128, 24)                    12,288   2,227,913,440
+  differ   blk.2.attn_rel.weight                       Q8_0   (2304, 384)                 940,032   2,227,925,728
+  same     blk.2.attn_rel_bias.weight                  F32    (16, 1024)                   65,536   2,228,865,760
+  same     blk.2.attn_rel_clip.weight                  F32    (16, 24)                      1,536   2,228,931,296
+  same     blk.2.attn_res_query.weight                 F32    (2304)                        9,216   2,228,932,832
+  mismatch blk.2.attn_sink_proj.weight                 Q8_0/BF16(2304, 24)                   58,752   2,228,942,048
+  differ   blk.2.attn_v.weight                         Q8_0   (2304, 1024)              2,506,752   2,229,000,800
+  same     blk.2.attn_v_conv.weight                    F32    (4, 1024)                    16,384   2,231,507,552
+  same     blk.2.exp_probs_b.bias                      F32    (128)                           512   2,231,523,936
+  differ   blk.2.ffn_down_exps.scale                   F32    (128)                           512   2,422,627,424
+  differ   blk.2.ffn_down_exps.weight                  NVFP4  (1152, 2304, 128)       191,102,976   2,231,524,448
+  same     blk.2.ffn_gate_inp.weight                   F32    (2304, 128)               1,179,648   2,422,627,936
+  differ   blk.2.ffn_gate_up_exps.scale                F32    (128)                           512   2,806,013,536
+  differ   blk.2.ffn_gate_up_exps.weight               NVFP4  (2304, 2304, 128)       382,205,952   2,423,807,584
+  same     blk.2.ffn_norm.weight                       F32    (2304)                        9,216   2,806,014,048
+  same     blk.2.ffn_post_conv.weight                  F32    (4, 2304)                    36,864   2,806,023,264
+  same     blk.2.ffn_res_query.weight                  F32    (2304)                        9,216   2,806,060,128
+  differ   blk.20.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256  13,176,198,624
+  differ   blk.20.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752  13,183,718,880
+  same     blk.20.attn_k_conv.weight                   F32    (4, 1024)                    16,384  13,186,225,632
+  same     blk.20.attn_norm.weight                     F32    (2304)                        9,216  13,186,242,016
+  differ   blk.20.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256  13,186,251,232
+  same     blk.20.attn_post_conv.weight                F32    (4, 2304)                    36,864  13,193,771,488
+  differ   blk.20.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256  13,193,808,352
+  same     blk.20.attn_q_clip.weight                   F32    (128, 24)                    12,288  13,201,328,608
+  differ   blk.20.attn_rel.weight                      Q8_0   (2304, 384)                 940,032  13,201,340,896
+  same     blk.20.attn_rel_bias.weight                 F32    (16, 1024)                   65,536  13,202,280,928
+  same     blk.20.attn_rel_clip.weight                 F32    (16, 24)                      1,536  13,202,346,464
+  same     blk.20.attn_res_query.weight                F32    (2304)                        9,216  13,202,348,000
+  mismatch blk.20.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752  13,202,357,216
+  differ   blk.20.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752  13,202,415,968
+  same     blk.20.attn_v_conv.weight                   F32    (4, 1024)                    16,384  13,204,922,720
+  same     blk.20.exp_probs_b.bias                     F32    (128)                           512  13,204,939,104
+  differ   blk.20.ffn_down_exps.weight                 Q8_0   (1152, 2304, 128)       360,972,288  13,204,939,616
+  same     blk.20.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648  13,565,911,904
+  differ   blk.20.ffn_gate_up_exps.weight              Q8_0   (2304, 2304, 128)       721,944,576  13,567,091,552
+  same     blk.20.ffn_norm.weight                      F32    (2304)                        9,216  14,289,036,128
+  same     blk.20.ffn_post_conv.weight                 F32    (4, 2304)                    36,864  14,289,045,344
+  same     blk.20.ffn_res_query.weight                 F32    (2304)                        9,216  14,289,082,208
+  differ   blk.21.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256  14,289,091,424
+  differ   blk.21.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752  14,296,611,680
+  same     blk.21.attn_k_conv.weight                   F32    (4, 1024)                    16,384  14,299,118,432
+  same     blk.21.attn_norm.weight                     F32    (2304)                        9,216  14,299,134,816
+  differ   blk.21.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256  14,299,144,032
+  same     blk.21.attn_post_conv.weight                F32    (4, 2304)                    36,864  14,306,664,288
+  differ   blk.21.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256  14,306,701,152
+  same     blk.21.attn_q_clip.weight                   F32    (128, 24)                    12,288  14,314,221,408
+  differ   blk.21.attn_rel.weight                      Q8_0   (2304, 384)                 940,032  14,314,233,696
+  same     blk.21.attn_rel_bias.weight                 F32    (16, 1024)                   65,536  14,315,173,728
+  same     blk.21.attn_rel_clip.weight                 F32    (16, 24)                      1,536  14,315,239,264
+  same     blk.21.attn_res_query.weight                F32    (2304)                        9,216  14,315,240,800
+  mismatch blk.21.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752  14,315,250,016
+  differ   blk.21.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752  14,315,308,768
+  same     blk.21.attn_v_conv.weight                   F32    (4, 1024)                    16,384  14,317,815,520
+  same     blk.21.exp_probs_b.bias                     F32    (128)                           512  14,317,831,904
+  differ   blk.21.ffn_down_exps.weight                 Q8_0   (1152, 2304, 128)       360,972,288  14,317,832,416
+  same     blk.21.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648  14,678,804,704
+  differ   blk.21.ffn_gate_up_exps.weight              Q8_0   (2304, 2304, 128)       721,944,576  14,679,984,352
+  same     blk.21.ffn_norm.weight                      F32    (2304)                        9,216  15,401,928,928
+  same     blk.21.ffn_post_conv.weight                 F32    (4, 2304)                    36,864  15,401,938,144
+  same     blk.21.ffn_res_query.weight                 F32    (2304)                        9,216  15,401,975,008
+  differ   blk.22.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256  15,401,984,224
+  differ   blk.22.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752  15,409,504,480
+  same     blk.22.attn_k_conv.weight                   F32    (4, 1024)                    16,384  15,412,011,232
+  same     blk.22.attn_norm.weight                     F32    (2304)                        9,216  15,412,027,616
+  differ   blk.22.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256  15,412,036,832
+  same     blk.22.attn_post_conv.weight                F32    (4, 2304)                    36,864  15,419,557,088
+  differ   blk.22.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256  15,419,593,952
+  same     blk.22.attn_q_clip.weight                   F32    (128, 24)                    12,288  15,427,114,208
+  differ   blk.22.attn_rel.weight                      Q8_0   (2304, 384)                 940,032  15,427,126,496
+  same     blk.22.attn_rel_bias.weight                 F32    (16, 1024)                   65,536  15,428,066,528
+  same     blk.22.attn_rel_clip.weight                 F32    (16, 24)                      1,536  15,428,132,064
+  same     blk.22.attn_res_query.weight                F32    (2304)                        9,216  15,428,133,600
+  mismatch blk.22.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752  15,428,142,816
+  differ   blk.22.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752  15,428,201,568
+  same     blk.22.attn_v_conv.weight                   F32    (4, 1024)                    16,384  15,430,708,320
+  same     blk.22.exp_probs_b.bias                     F32    (128)                           512  15,430,724,704
+  differ   blk.22.ffn_down_exps.weight                 Q8_0   (1152, 2304, 128)       360,972,288  15,430,725,216
+  same     blk.22.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648  15,791,697,504
+  differ   blk.22.ffn_gate_up_exps.weight              Q8_0   (2304, 2304, 128)       721,944,576  15,792,877,152
+  same     blk.22.ffn_norm.weight                      F32    (2304)                        9,216  16,514,821,728
+  same     blk.22.ffn_post_conv.weight                 F32    (4, 2304)                    36,864  16,514,830,944
+  same     blk.22.ffn_res_query.weight                 F32    (2304)                        9,216  16,514,867,808
+  differ   blk.23.attn_gate.weight                     Q8_0   (2304, 3072)              7,520,256  16,514,877,024
+  differ   blk.23.attn_k.weight                        Q8_0   (2304, 1024)              2,506,752  16,522,397,280
+  same     blk.23.attn_k_conv.weight                   F32    (4, 1024)                    16,384  16,524,904,032
+  mismatch blk.23.attn_k_conv_proj.weight              Q8_0/BF16(2304, 32)                   78,336  16,524,920,416
+  same     blk.23.attn_k_inp_norm.weight               F32    (2304)                        9,216  16,524,998,752
+  differ   blk.23.attn_output.weight                   Q8_0   (3072, 2304)              7,520,256  16,525,007,968
+  same     blk.23.attn_post_conv.weight                F32    (4, 2304)                    36,864  16,532,528,224
+  differ   blk.23.attn_q.weight                        Q8_0   (2304, 3072)              7,520,256  16,532,565,088
+  same     blk.23.attn_q_clip.weight                   F32    (128, 24)                    12,288  16,540,085,344
+  same     blk.23.attn_q_inp_norm.weight               F32    (2304)                        9,216  16,540,097,632
+  differ   blk.23.attn_rel.weight                      Q8_0   (2304, 384)                 940,032  16,540,106,848
+  same     blk.23.attn_rel_bias.weight                 F32    (16, 1024)                   65,536  16,541,046,880
+  same     blk.23.attn_rel_clip.weight                 F32    (16, 24)                      1,536  16,541,112,416
+  same     blk.23.attn_res_query.weight                F32    (2304, 3)                    27,648  16,541,113,952
+  mismatch blk.23.attn_sink_proj.weight                Q8_0/BF16(2304, 24)                   58,752  16,541,141,600
+  differ   blk.23.attn_v.weight                        Q8_0   (2304, 1024)              2,506,752  16,541,200,352
+  same     blk.23.attn_v_conv.weight                   F32    (4, 1024)                    16,384  16,543,707,104
+  mismatch blk.23.attn_v_conv_proj.weight              Q8_0/BF16(2304, 32)                   78,336  16,543,723,488
+  same     blk.23.attn_v_inp_norm.weight               F32    (2304)                        9,216  16,543,801,824
+  same     blk.23.exp_probs_b.bias                     F32    (128)                           512  16,543,811,040
+  differ   blk.23.ffn_down_exps.weight                 Q8_0   (1152, 2304, 128)       360,972,288  16,543,811,552
+  same     blk.23.ffn_gate_inp.weight                  F32    (2304, 128)               1,179,648  16,904,783,840
+  differ   blk.23.ffn_gate_up_exps.weight              Q8_0   (2304, 2304, 128)       721,944,576  16,905,963,488
+  same     blk.23.ffn_norm.weight                      F32    (2304)                        9,216  17,627,908,064
+  same     blk.23.ffn_post_conv.weight                 F32    (4, 2304)                    36,864  17,627,917,280
+  same     blk.23.ffn_res_query.weight                 F32    (2304)                        9,216  17,627,954,144
+  differ   blk.3.attn_gate.weight                      Q8_0   (2304, 3072)              7,520,256   2,806,069,344
+  differ   blk.3.attn_k.weight                         Q8_0   (2304, 1024)              2,506,752   2,813,589,600
+  same     blk.3.attn_k_conv.weight                    F32    (4, 1024)                    16,384   2,816,096,352
+  same     blk.3.attn_norm.weight                      F32    (2304)                        9,216   2,816,112,736
+  differ   blk.3.attn_output.weight                    Q8_0   (3072, 2304)              7,520,256   2,816,121,952
+  same     blk.3.attn_post_conv.weight                 F32    (4, 2304)                    36,864   2,823,642,208
+  differ   blk.3.attn_q.weight                         Q8_0   (2304, 3072)              7,520,256   2,823,679,072
+  same     blk.3.attn_q_clip.weight                    F32    (128, 24)                    12,288   2,831,199,328
+  differ   blk.3.attn_rel.weight                       Q8_0   (2304, 384)                 940,032   2,831,211,616
+  same     blk.3.attn_rel_bias.weight                  F32    (16, 1024)                   65,536   2,832,151,648
+  same     blk.3.attn_rel_clip.weight                  F32    (16, 24)                      1,536   2,832,217,184
+  same     blk.3.attn_res_query.weight                 F32    (2304)                        9,216   2,832,218,720
+  mismatch blk.3.attn_sink_proj.weight                 Q8_0/BF16(2304, 24)                   58,752   2,832,227,936
+  differ   blk.3.attn_v.weight                         Q8_0   (2304, 1024)              2,506,752   2,832,286,688
+  same     blk.3.attn_v_conv.weight                    F32    (4, 1024)                    16,384   2,834,793,440
+  same     blk.3.exp_probs_b.bias                      F32    (128)                           512   2,834,809,824
+  differ   blk.3.ffn_down_exps.scale                   F32    (128)                           512   3,025,913,312
+  differ   blk.3.ffn_down_exps.weight                  NVFP4  (1152, 2304, 128)       191,102,976   2,834,810,336
+  same     blk.3.ffn_gate_inp.weight                   F32    (2304, 128)               1,179,648   3,025,913,824
+  differ   blk.3.ffn_gate_up_exps.scale                F32    (128)                           512   3,409,299,424
+  differ   blk.3.ffn_gate_up_exps.weight               NVFP4  (2304, 2304, 128)       382,205,952   3,027,093,472
+  same     blk.3.ffn_norm.weight                       F32    (2304)                        9,216   3,409,299,936
+  same     blk.3.ffn_post_conv.weight                  F32    (4, 2304)                    36,864   3,409,309,152
+  same     blk.3.ffn_res_query.weight                  F32    (2304)                        9,216   3,409,346,016
+  differ   blk.4.attn_gate.weight                      Q8_0   (2304, 3072)              7,520,256   3,409,355,232
+  differ   blk.4.attn_k.weight                         Q8_0   (2304, 1024)              2,506,752   3,416,875,488
+  same     blk.4.attn_k_conv.weight                    F32    (4, 1024)                    16,384   3,419,382,240
+  same     blk.4.attn_norm.weight                      F32    (2304)                        9,216   3,419,398,624
+  differ   blk.4.attn_output.weight                    Q8_0   (3072, 2304)              7,520,256   3,419,407,840
+  same     blk.4.attn_post_conv.weight                 F32    (4, 2304)                    36,864   3,426,928,096
+  differ   blk.4.attn_q.weight                         Q8_0   (2304, 3072)              7,520,256   3,426,964,960
+  same     blk.4.attn_q_clip.weight                    F32    (128, 24)                    12,288   3,434,485,216
+  differ   blk.4.attn_rel.weight                       Q8_0   (2304, 384)                 940,032   3,434,497,504
+  same     blk.4.attn_rel_bias.weight                  F32    (16, 1024)                   65,536   3,435,437,536
+  same     blk.4.attn_rel_clip.weight                  F32    (16, 24)                      1,536   3,435,503,072
+  same     blk.4.attn_res_query.weight                 F32    (2304)                        9,216   3,435,504,608
+  mismatch blk.4.attn_sink_proj.weight                 Q8_0/BF16(2304, 24)                   58,752   3,435,513,824
+  differ   blk.4.attn_v.weight                         Q8_0   (2304, 1024)              2,506,752   3,435,572,576
+  same     blk.4.attn_v_conv.weight                    F32    (4, 1024)                    16,384   3,438,079,328
+  same     blk.4.exp_probs_b.bias                      F32    (128)                           512   3,438,095,712
+  differ   blk.4.ffn_down_exps.scale                   F32    (128)                           512   3,629,199,200
+  differ   blk.4.ffn_down_exps.weight                  NVFP4  (1152, 2304, 128)       191,102,976   3,438,096,224
+  same     blk.4.ffn_gate_inp.weight                   F32    (2304, 128)               1,179,648   3,629,199,712
+  differ   blk.4.ffn_gate_up_exps.scale                F32    (128)                           512   4,012,585,312
+  differ   blk.4.ffn_gate_up_exps.weight               NVFP4  (2304, 2304, 128)       382,205,952   3,630,379,360
+  same     blk.4.ffn_norm.weight                       F32    (2304)                        9,216   4,012,585,824
+  same     blk.4.ffn_post_conv.weight                  F32    (4, 2304)                    36,864   4,012,595,040
+  same     blk.4.ffn_res_query.weight                  F32    (2304)                        9,216   4,012,631,904
+  differ   blk.5.attn_gate.weight                      Q8_0   (2304, 3072)              7,520,256   4,012,641,120
+  differ   blk.5.attn_k.weight                         Q8_0   (2304, 1024)              2,506,752   4,020,161,376
+  same     blk.5.attn_k_conv.weight                    F32    (4, 1024)                    16,384   4,022,668,128
+  mismatch blk.5.attn_k_conv_proj.weight               Q8_0/BF16(2304, 32)                   78,336   4,022,684,512
+  same     blk.5.attn_k_inp_norm.weight                F32    (2304)                        9,216   4,022,762,848
+  differ   blk.5.attn_output.weight                    Q8_0   (3072, 2304)              7,520,256   4,022,772,064
+  same     blk.5.attn_post_conv.weight                 F32    (4, 2304)                    36,864   4,030,292,320
+  differ   blk.5.attn_q.weight                         Q8_0   (2304, 3072)              7,520,256   4,030,329,184
+  same     blk.5.attn_q_clip.weight                    F32    (128, 24)                    12,288   4,037,849,440
+  same     blk.5.attn_q_inp_norm.weight                F32    (2304)                        9,216   4,037,861,728
+  differ   blk.5.attn_rel.weight                       Q8_0   (2304, 384)                 940,032   4,037,870,944
+  same     blk.5.attn_rel_bias.weight                  F32    (16, 1024)                   65,536   4,038,810,976
+  same     blk.5.attn_rel_clip.weight                  F32    (16, 24)                      1,536   4,038,876,512
+  same     blk.5.attn_res_query.weight                 F32    (2304, 3)                    27,648   4,038,878,048
+  mismatch blk.5.attn_sink_proj.weight                 Q8_0/BF16(2304, 24)                   58,752   4,038,905,696
+  differ   blk.5.attn_v.weight                         Q8_0   (2304, 1024)              2,506,752   4,038,964,448
+  same     blk.5.attn_v_conv.weight                    F32    (4, 1024)                    16,384   4,041,471,200
+  mismatch blk.5.attn_v_conv_proj.weight               Q8_0/BF16(2304, 32)                   78,336   4,041,487,584
+  same     blk.5.attn_v_inp_norm.weight                F32    (2304)                        9,216   4,041,565,920
+  same     blk.5.exp_probs_b.bias                      F32    (128)                           512   4,041,575,136
+  differ   blk.5.ffn_down_exps.scale                   F32    (128)                           512   4,232,678,624
+  differ   blk.5.ffn_down_exps.weight                  NVFP4  (1152, 2304, 128)       191,102,976   4,041,575,648
+  same     blk.5.ffn_gate_inp.weight                   F32    (2304, 128)               1,179,648   4,232,679,136
+  differ   blk.5.ffn_gate_up_exps.scale                F32    (128)                           512   4,616,064,736
+  differ   blk.5.ffn_gate_up_exps.weight               NVFP4  (2304, 2304, 128)       382,205,952   4,233,858,784
+  same     blk.5.ffn_norm.weight                       F32    (2304)                        9,216   4,616,065,248
+  same     blk.5.ffn_post_conv.weight                  F32    (4, 2304)                    36,864   4,616,074,464
+  same     blk.5.ffn_res_query.weight                  F32    (2304)                        9,216   4,616,111,328
+  differ   blk.6.attn_gate.weight                      Q8_0   (2304, 3072)              7,520,256   4,616,120,544
+  differ   blk.6.attn_k.weight                         Q8_0   (2304, 1024)              2,506,752   4,623,640,800
+  same     blk.6.attn_k_conv.weight                    F32    (4, 1024)                    16,384   4,626,147,552
+  same     blk.6.attn_norm.weight                      F32    (2304)                        9,216   4,626,163,936
+  differ   blk.6.attn_output.weight                    Q8_0   (3072, 2304)              7,520,256   4,626,173,152
+  same     blk.6.attn_post_conv.weight                 F32    (4, 2304)                    36,864   4,633,693,408
+  differ   blk.6.attn_q.weight                         Q8_0   (2304, 3072)              7,520,256   4,633,730,272
+  same     blk.6.attn_q_clip.weight                    F32    (128, 24)                    12,288   4,641,250,528
+  differ   blk.6.attn_rel.weight                       Q8_0   (2304, 384)                 940,032   4,641,262,816
+  same     blk.6.attn_rel_bias.weight                  F32    (16, 1024)                   65,536   4,642,202,848
+  same     blk.6.attn_rel_clip.weight                  F32    (16, 24)                      1,536   4,642,268,384
+  same     blk.6.attn_res_query.weight                 F32    (2304)                        9,216   4,642,269,920
+  mismatch blk.6.attn_sink_proj.weight                 Q8_0/BF16(2304, 24)                   58,752   4,642,279,136
+  differ   blk.6.attn_v.weight                         Q8_0   (2304, 1024)              2,506,752   4,642,337,888
+  same     blk.6.attn_v_conv.weight                    F32    (4, 1024)                    16,384   4,644,844,640
+  same     blk.6.exp_probs_b.bias                      F32    (128)                           512   4,644,861,024
+  differ   blk.6.ffn_down_exps.scale                   F32    (128)                           512   4,835,964,512
+  differ   blk.6.ffn_down_exps.weight                  NVFP4  (1152, 2304, 128)       191,102,976   4,644,861,536
+  same     blk.6.ffn_gate_inp.weight                   F32    (2304, 128)               1,179,648   4,835,965,024
+  differ   blk.6.ffn_gate_up_exps.scale                F32    (128)                           512   5,219,350,624
+  differ   blk.6.ffn_gate_up_exps.weight               NVFP4  (2304, 2304, 128)       382,205,952   4,837,144,672
+  same     blk.6.ffn_norm.weight                       F32    (2304)                        9,216   5,219,351,136
+  same     blk.6.ffn_post_conv.weight                  F32    (4, 2304)                    36,864   5,219,360,352
+  same     blk.6.ffn_res_query.weight                  F32    (2304)                        9,216   5,219,397,216
+  same     blk.6.loop_ffn_ctrl_down.weight             F32    (4608, 64)                1,179,648   5,219,406,432
+  same     blk.6.loop_ffn_ctrl_forget.weight           F32    (64, 2304)                  589,824   5,220,586,080
+  same     blk.6.loop_ffn_ctrl_gain.weight             F32    (64, 2304)                  589,824   5,221,175,904
+  same     blk.6.loop_k_ctrl_down.weight               F32    (4608, 64)                1,179,648   5,221,765,728
+  same     blk.6.loop_k_ctrl_forget.weight             F32    (64, 2304)                  589,824   5,222,945,376
+  same     blk.6.loop_k_ctrl_gain.weight               F32    (64, 2304)                  589,824   5,223,535,200
+  same     blk.6.loop_msg_query.weight                 F32    (2304, 4)                    36,864   5,224,125,024
+  same     blk.6.loop_q_ctrl_down.weight               F32    (4608, 64)                1,179,648   5,224,161,888
+  same     blk.6.loop_q_ctrl_forget.weight             F32    (64, 2304)                  589,824   5,225,341,536
+  same     blk.6.loop_q_ctrl_gain.weight               F32    (64, 2304)                  589,824   5,225,931,360
+  same     blk.6.loop_v_ctrl_down.weight               F32    (4608, 64)                1,179,648   5,226,521,184
+  same     blk.6.loop_v_ctrl_forget.weight             F32    (64, 2304)                  589,824   5,227,700,832
+  same     blk.6.loop_v_ctrl_gain.weight               F32    (64, 2304)                  589,824   5,228,290,656
+  differ   blk.7.attn_gate.weight                      Q8_0   (2304, 3072)              7,520,256   5,228,880,480
+  differ   blk.7.attn_k.weight                         Q8_0   (2304, 1024)              2,506,752   5,236,400,736
+  same     blk.7.attn_k_conv.weight                    F32    (4, 1024)                    16,384   5,238,907,488
+  same     blk.7.attn_norm.weight                      F32    (2304)                        9,216   5,238,923,872
+  differ   blk.7.attn_output.weight                    Q8_0   (3072, 2304)              7,520,256   5,238,933,088
+  same     blk.7.attn_post_conv.weight                 F32    (4, 2304)                    36,864   5,246,453,344
+  differ   blk.7.attn_q.weight                         Q8_0   (2304, 3072)              7,520,256   5,246,490,208
+  same     blk.7.attn_q_clip.weight                    F32    (128, 24)                    12,288   5,254,010,464
+  differ   blk.7.attn_rel.weight                       Q8_0   (2304, 384)                 940,032   5,254,022,752
+  same     blk.7.attn_rel_bias.weight                  F32    (16, 1024)                   65,536   5,254,962,784
+  same     blk.7.attn_rel_clip.weight                  F32    (16, 24)                      1,536   5,255,028,320
+  same     blk.7.attn_res_query.weight                 F32    (2304)                        9,216   5,255,029,856
+  mismatch blk.7.attn_sink_proj.weight                 Q8_0/BF16(2304, 24)                   58,752   5,255,039,072
+  differ   blk.7.attn_v.weight                         Q8_0   (2304, 1024)              2,506,752   5,255,097,824
+  same     blk.7.attn_v_conv.weight                    F32    (4, 1024)                    16,384   5,257,604,576
+  same     blk.7.exp_probs_b.bias                      F32    (128)                           512   5,257,620,960
+  differ   blk.7.ffn_down_exps.scale                   F32    (128)                           512   5,448,724,448
+  differ   blk.7.ffn_down_exps.weight                  NVFP4  (1152, 2304, 128)       191,102,976   5,257,621,472
+  same     blk.7.ffn_gate_inp.weight                   F32    (2304, 128)               1,179,648   5,448,724,960
+  differ   blk.7.ffn_gate_up_exps.scale                F32    (128)                           512   5,832,110,560
+  differ   blk.7.ffn_gate_up_exps.weight               NVFP4  (2304, 2304, 128)       382,205,952   5,449,904,608
+  same     blk.7.ffn_norm.weight                       F32    (2304)                        9,216   5,832,111,072
+  same     blk.7.ffn_post_conv.weight                  F32    (4, 2304)                    36,864   5,832,120,288
+  same     blk.7.ffn_res_query.weight                  F32    (2304)                        9,216   5,832,157,152
+  same     blk.7.loop_ffn_ctrl_down.weight             F32    (4608, 64)                1,179,648   5,832,166,368
+  same     blk.7.loop_ffn_ctrl_forget.weight           F32    (64, 2304)                  589,824   5,833,346,016
+  same     blk.7.loop_ffn_ctrl_gain.weight             F32    (64, 2304)                  589,824   5,833,935,840
+  same     blk.7.loop_k_ctrl_down.weight               F32    (4608, 64)                1,179,648   5,834,525,664
+  same     blk.7.loop_k_ctrl_forget.weight             F32    (64, 2304)                  589,824   5,835,705,312
+  same     blk.7.loop_k_ctrl_gain.weight               F32    (64, 2304)                  589,824   5,836,295,136
+  same     blk.7.loop_msg_query.weight                 F32    (2304, 4)                    36,864   5,836,884,960
+  same     blk.7.loop_q_ctrl_down.weight               F32    (4608, 64)                1,179,648   5,836,921,824
+  same     blk.7.loop_q_ctrl_forget.weight             F32    (64, 2304)                  589,824   5,838,101,472
+  same     blk.7.loop_q_ctrl_gain.weight               F32    (64, 2304)                  589,824   5,838,691,296
+  same     blk.7.loop_v_ctrl_down.weight               F32    (4608, 64)                1,179,648   5,839,281,120
+  same     blk.7.loop_v_ctrl_forget.weight             F32    (64, 2304)                  589,824   5,840,460,768
+  same     blk.7.loop_v_ctrl_gain.weight               F32    (64, 2304)                  589,824   5,841,050,592
+  differ   blk.8.attn_gate.weight                      Q8_0   (2304, 3072)              7,520,256   5,841,640,416
+  differ   blk.8.attn_k.weight                         Q8_0   (2304, 1024)              2,506,752   5,849,160,672
+  same     blk.8.attn_k_conv.weight                    F32    (4, 1024)                    16,384   5,851,667,424
+  same     blk.8.attn_norm.weight                      F32    (2304)                        9,216   5,851,683,808
+  differ   blk.8.attn_output.weight                    Q8_0   (3072, 2304)              7,520,256   5,851,693,024
+  same     blk.8.attn_post_conv.weight                 F32    (4, 2304)                    36,864   5,859,213,280
+  differ   blk.8.attn_q.weight                         Q8_0   (2304, 3072)              7,520,256   5,859,250,144
+  same     blk.8.attn_q_clip.weight                    F32    (128, 24)                    12,288   5,866,770,400
+  differ   blk.8.attn_rel.weight                       Q8_0   (2304, 384)                 940,032   5,866,782,688
+  same     blk.8.attn_rel_bias.weight                  F32    (16, 1024)                   65,536   5,867,722,720
+  same     blk.8.attn_rel_clip.weight                  F32    (16, 24)                      1,536   5,867,788,256
+  same     blk.8.attn_res_query.weight                 F32    (2304)                        9,216   5,867,789,792
+  mismatch blk.8.attn_sink_proj.weight                 Q8_0/BF16(2304, 24)                   58,752   5,867,799,008
+  differ   blk.8.attn_v.weight                         Q8_0   (2304, 1024)              2,506,752   5,867,857,760
+  same     blk.8.attn_v_conv.weight                    F32    (4, 1024)                    16,384   5,870,364,512
+  same     blk.8.exp_probs_b.bias                      F32    (128)                           512   5,870,380,896
+  differ   blk.8.ffn_down_exps.scale                   F32    (128)                           512   6,061,484,384
+  differ   blk.8.ffn_down_exps.weight                  NVFP4  (1152, 2304, 128)       191,102,976   5,870,381,408
+  same     blk.8.ffn_gate_inp.weight                   F32    (2304, 128)               1,179,648   6,061,484,896
+  differ   blk.8.ffn_gate_up_exps.scale                F32    (128)                           512   6,444,870,496
+  differ   blk.8.ffn_gate_up_exps.weight               NVFP4  (2304, 2304, 128)       382,205,952   6,062,664,544
+  same     blk.8.ffn_norm.weight                       F32    (2304)                        9,216   6,444,871,008
+  same     blk.8.ffn_post_conv.weight                  F32    (4, 2304)                    36,864   6,444,880,224
+  same     blk.8.ffn_res_query.weight                  F32    (2304)                        9,216   6,444,917,088
+  same     blk.8.loop_ffn_ctrl_down.weight             F32    (4608, 64)                1,179,648   6,444,926,304
+  same     blk.8.loop_ffn_ctrl_forget.weight           F32    (64, 2304)                  589,824   6,446,105,952
+  same     blk.8.loop_ffn_ctrl_gain.weight             F32    (64, 2304)                  589,824   6,446,695,776
+  same     blk.8.loop_k_ctrl_down.weight               F32    (4608, 64)                1,179,648   6,447,285,600
+  same     blk.8.loop_k_ctrl_forget.weight             F32    (64, 2304)                  589,824   6,448,465,248
+  same     blk.8.loop_k_ctrl_gain.weight               F32    (64, 2304)                  589,824   6,449,055,072
+  same     blk.8.loop_msg_query.weight                 F32    (2304, 4)                    36,864   6,449,644,896
+  same     blk.8.loop_q_ctrl_down.weight               F32    (4608, 64)                1,179,648   6,449,681,760
+  same     blk.8.loop_q_ctrl_forget.weight             F32    (64, 2304)                  589,824   6,450,861,408
+  same     blk.8.loop_q_ctrl_gain.weight               F32    (64, 2304)                  589,824   6,451,451,232
+  same     blk.8.loop_v_ctrl_down.weight               F32    (4608, 64)                1,179,648   6,452,041,056
+  same     blk.8.loop_v_ctrl_forget.weight             F32    (64, 2304)                  589,824   6,453,220,704
+  same     blk.8.loop_v_ctrl_gain.weight               F32    (64, 2304)                  589,824   6,453,810,528
+  differ   blk.9.attn_gate.weight                      Q8_0   (2304, 3072)              7,520,256   6,454,400,352
+  differ   blk.9.attn_k.weight                         Q8_0   (2304, 1024)              2,506,752   6,461,920,608
+  same     blk.9.attn_k_conv.weight                    F32    (4, 1024)                    16,384   6,464,427,360
+  same     blk.9.attn_norm.weight                      F32    (2304)                        9,216   6,464,443,744
+  differ   blk.9.attn_output.weight                    Q8_0   (3072, 2304)              7,520,256   6,464,452,960
+  same     blk.9.attn_post_conv.weight                 F32    (4, 2304)                    36,864   6,471,973,216
+  differ   blk.9.attn_q.weight                         Q8_0   (2304, 3072)              7,520,256   6,472,010,080
+  same     blk.9.attn_q_clip.weight                    F32    (128, 24)                    12,288   6,479,530,336
+  differ   blk.9.attn_rel.weight                       Q8_0   (2304, 384)                 940,032   6,479,542,624
+  same     blk.9.attn_rel_bias.weight                  F32    (16, 1024)                   65,536   6,480,482,656
+  same     blk.9.attn_rel_clip.weight                  F32    (16, 24)                      1,536   6,480,548,192
+  same     blk.9.attn_res_query.weight                 F32    (2304)                        9,216   6,480,549,728
+  mismatch blk.9.attn_sink_proj.weight                 Q8_0/BF16(2304, 24)                   58,752   6,480,558,944
+  differ   blk.9.attn_v.weight                         Q8_0   (2304, 1024)              2,506,752   6,480,617,696
+  same     blk.9.attn_v_conv.weight                    F32    (4, 1024)                    16,384   6,483,124,448
+  same     blk.9.exp_probs_b.bias                      F32    (128)                           512   6,483,140,832
+  differ   blk.9.ffn_down_exps.scale                   F32    (128)                           512   6,674,244,320
+  differ   blk.9.ffn_down_exps.weight                  NVFP4  (1152, 2304, 128)       191,102,976   6,483,141,344
+  same     blk.9.ffn_gate_inp.weight                   F32    (2304, 128)               1,179,648   6,674,244,832
+  differ   blk.9.ffn_gate_up_exps.scale                F32    (128)                           512   7,057,630,432
+  differ   blk.9.ffn_gate_up_exps.weight               NVFP4  (2304, 2304, 128)       382,205,952   6,675,424,480
+  same     blk.9.ffn_norm.weight                       F32    (2304)                        9,216   7,057,630,944
+  same     blk.9.ffn_post_conv.weight                  F32    (4, 2304)                    36,864   7,057,640,160
+  same     blk.9.ffn_res_query.weight                  F32    (2304)                        9,216   7,057,677,024
+  same     blk.9.loop_ffn_ctrl_down.weight             F32    (4608, 64)                1,179,648   7,057,686,240
+  same     blk.9.loop_ffn_ctrl_forget.weight           F32    (64, 2304)                  589,824   7,058,865,888
+  same     blk.9.loop_ffn_ctrl_gain.weight             F32    (64, 2304)                  589,824   7,059,455,712
+  same     blk.9.loop_k_ctrl_down.weight               F32    (4608, 64)                1,179,648   7,060,045,536
+  same     blk.9.loop_k_ctrl_forget.weight             F32    (64, 2304)                  589,824   7,061,225,184
+  same     blk.9.loop_k_ctrl_gain.weight               F32    (64, 2304)                  589,824   7,061,815,008
+  same     blk.9.loop_msg_query.weight                 F32    (2304, 4)                    36,864   7,062,404,832
+  same     blk.9.loop_q_ctrl_down.weight               F32    (4608, 64)                1,179,648   7,062,441,696
+  same     blk.9.loop_q_ctrl_forget.weight             F32    (64, 2304)                  589,824   7,063,621,344
+  same     blk.9.loop_q_ctrl_gain.weight               F32    (64, 2304)                  589,824   7,064,211,168
+  same     blk.9.loop_v_ctrl_down.weight               F32    (4608, 64)                1,179,648   7,064,800,992
+  same     blk.9.loop_v_ctrl_forget.weight             F32    (64, 2304)                  589,824   7,065,980,640
+  same     blk.9.loop_v_ctrl_gain.weight               F32    (64, 2304)                  589,824   7,066,570,464
+  same     output.weight                               Q8_0   (2304, 201024)          492,106,752      11,979,744
+  same     output_norm.weight                          F32    (2304)                        9,216     504,086,496
+  same     output_res_query.weight                     F32    (2304)                        9,216     504,095,712
+  same     token_embd.weight                           Q8_0   (2304, 201024)          492,106,752     504,104,928
+  same     token_embd_norm.weight                      F32    (2304)                        9,216     996,211,680
+
+gate
+  layout difference, not grafted: blk.0.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.1.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.10.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.11.attn_k_conv_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 32) (nib reads no BF16)
+  layout difference, not grafted: blk.11.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.11.attn_v_conv_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 32) (nib reads no BF16)
+  layout difference, not grafted: blk.12.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.13.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.14.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.15.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.16.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.17.attn_k_conv_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 32) (nib reads no BF16)
+  layout difference, not grafted: blk.17.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.17.attn_v_conv_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 32) (nib reads no BF16)
+  layout difference, not grafted: blk.18.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.19.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.2.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.20.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.21.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.22.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.23.attn_k_conv_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 32) (nib reads no BF16)
+  layout difference, not grafted: blk.23.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.23.attn_v_conv_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 32) (nib reads no BF16)
+  layout difference, not grafted: blk.3.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.4.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.5.attn_k_conv_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 32) (nib reads no BF16)
+  layout difference, not grafted: blk.5.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.5.attn_v_conv_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 32) (nib reads no BF16)
+  layout difference, not grafted: blk.6.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.7.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.8.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  layout difference, not grafted: blk.9.attn_sink_proj.weight: Q8_0 in A vs BF16 in B, same shape (2304, 24) (nib reads no BF16)
+  a: pass  712 shared tensors agree on type and shape; 32 documented Q8_0/BF16 layout differences, 0 unexplained
+  b: pass  232 tensors differ (expected 232); 120 attention projections, 24 attn_rel, 48 experts, 40 expert scales
+  c: pass  480 other tensors byte-identical; 32 are Q8_0/BF16, not comparable
+  d: pass  40 `.scale` in A, 40 in B, 0 identical, 40 grafted with their payload (same quantity: B/A over 5120 per-expert values 0.996057-1.004080, median 1.000007)
+  e: pass  59 metadata keys in A, 59 in B, 3 differ (general.basename, general.name, general.sampling.top_k), 0 outside the accepted keys; the output keeps A's header
+
+metadata comparison
+  differs:   general.basename: A 'Inkling-2-Mini' | B 'Inkling-2-Mini-Prime'
+  differs:   general.name: A 'Inkling 2 Mini' | B 'Inkling-2-Mini-Prime'
+  differs:   general.sampling.top_k: A 50 | B 0
+
+copying ~/IA/Modelos/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-NVFP4-Mixed.gguf -> ~/IA/Modelos/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-Prime-v1.1-NVFP4-Mixed.gguf.part (17,627,963,360 B)
+wrote ~/IA/Modelos/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-Prime-v1.1-NVFP4-Mixed.gguf; 232 tensors, 16,482,209,792 B replaced
+
+verify ~/IA/Modelos/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-Prime-v1.1-NVFP4-Mixed.gguf (16,482,209,792 B replaced)
+verify: 232 grafted tensors equal B, 512 other tensors equal A
+  size 17,627,963,360 B (A: 17,627,963,360 B)
+  sha256 88fe60fa8d59fd86312aaecb1b2c81f67b1a16a88ba7344021dd2debe8794019
+OK: ~/IA/Modelos/Inkling-2-Mini-Nib-Pack/Inkling-2-Mini-Prime-v1.1-NVFP4-Mixed.gguf = Nib-Pack layout with Prime v1.1's 232 changed tensors

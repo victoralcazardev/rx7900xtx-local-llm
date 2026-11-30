@@ -1,0 +1,22 @@
+{
+ "backend": "hip",
+ "tokenizer": "ik2/tokenizer",
+ "reasoning_effort": "medium",
+ "model_name": "inkling-2-mini",
+ "exe": "build-hip/maya-ik2",
+ "args": [
+  "--model",
+  "~/IA/Modelos/Inkling-2-Mini-Unbound-v3.1/Inkling-2-Mini-Unbound-v3.1-Q4_K_M.gguf",
+  "--max-context",
+  "262144",
+  "--draft",
+  "~/IA/Modelos/Inkling-2-Mini-Maya-L/dspark-Inkling-2-Mini-Q8_0.gguf",
+  "--drafting",
+  "on"
+ ],
+ "env": {
+  "IK2_KV": "fp8",
+  "LD_LIBRARY_PATH": "~/IA/Motores/rocm-10.1-arch-hip/pkg/opt/rocm/lib:/opt/rocm/lib"
+ },
+ "log": "~/IA/rx7900xtx-local-llm/_tmp/r1129/engine-pmaya86-v31.log"
+}

@@ -177,6 +177,54 @@ The `--depths 245000` step of `run.sh quality` sends ~313K tokens with `--chars-
 GSM8K >= 186) **on the Arch HIP runtime**; on the CachyOS runtime it fails half its starts. Adoption = the new engine
 path plus the Arch runtime in the nib launch; needs the user's OK ([queue Q1/Q2](../../docs/ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29)).
 
+## Self-distilled DSpark drafter (archmag3, queue Q6c, 2026-11-29 23:48-00:00)
+
+`raw/queue.sh nibmain nibmain-sd` on an idle host (load < 4, no render): the same nib main build, production flags,
+only `--mtp` swapped for archmag3's `mtp.safetensors` (rev `016bfa29`, sha256 `426bfcfa…`, 635,801,416 B).
+
+| Prompt tokens | 7,823 | 33,410 | 137,096 | 258,937 |
+|---|---:|---:|---:|---:|
+| Decode tok/s, official drafter | 136.6 | 111.0 | 113.3 | 115.3 |
+| Decode tok/s, archmag3 | 109.9 | 111.3 | 112.8 | 123.2 |
+| Drafter tokens/step, official | 2.16 | 1.77 | 1.88 | 1.89 |
+| Drafter tokens/step, archmag3 | 1.85 | 1.69 | 1.78 | 2.06 |
+| Prefill tok/s, official / archmag3 | 3,682 / 3,599 | 3,442 / 3,368 | 3,113 / 3,097 | 3,041 / 3,032 |
+
+**Not adopted.** The author's +10.6% tokens/step (NVIDIA, sglang) does not show on nib with the Unbound graft at
+temperature 0.6: tokens/step and tok/s move both ways within the two-sample noise, prefill 0.3-2.3% lower. The file stays
+under the models folder for a greedy retest if a larger sample is ever wanted.
+
+## Short pass at 32,768 tokens, newest engines (2026-11-30 01:39-02:28)
+
+One depth (33,420 prompt tokens), 256 generated, 2 samples, `depth_http.py` with the round's sampling (temp 0.6,
+top_p 0.95, top_k 256, min_p 0) for every arm; idle-gated by `raw/queue-gated.sh`; rows `*-s1130` and `*-s1130r2`
+in `raw/speed.jsonl`. Two samples measure drafter acceptance as much as the engine: read tg with the `mtp` column.
+
+| Arm | Engine | File | tg tok/s (samples) | pp tok/s |
+|---|---|---|---|---|
+| `nibmain` (production) | nib `9c32475` | Unbound v2.1 graft on Nib-Pack NVFP4-Mixed | 115.2 (111.0 / 119.4) | 3,437 |
+| `nibmain-base` | nib `9c32475` | Nib-Pack NVFP4-Mixed (base) | 110.9 (111.6 / 110.2) | 3,433 |
+| `nib80-base` (run 1) | nib `80d96d0` | same | 87.9 (117.4 / 58.5) | 3,222 |
+| `nib80-base` (run 2) | nib `80d96d0` | same | 111.8 (105.5 / 118.0) | 3,413 |
+| `nib80-base-ub1k` | nib `80d96d0` `--ubatch 1024` | same | 109.0 (109.1 / 109.0) | **3,599** |
+| `pmaya86-on` | Project Maya v1.1.86 | Maya-L NVFP4 + DSpark GGUF, `--drafting on` | 37.8 (72.2 / 3.4) | 112 |
+| `pmaya86-best` | Project Maya v1.1.86 | Maya-L NVFP4, `IK2_ATTN_RDNA=1`, `--drafting auto`, `IK2_DRAFT_KV=fp8` | 75.9 (76.1 / 75.7) | 2,971 |
+| `tintero-mtp-mayal` | tintero v0.2.1, author's gfx1100 MTP preset | Maya-L NVFP4 + `mtp.safetensors` | 83.0 (83.1 / 83.0) | 2,476 |
+
+- nib stays the fastest engine at 33K. `80d96d0` decodes like `9c32475` (run 1's 58.5 sample did not repeat) and
+  `--ubatch 1024` (opt-in, the 5 RDNA3 prefill commits) adds +5% prefill: the best nib build measured.
+- Base and Unbound v2.1 graft decode the same on nib (the gap is drafter acceptance).
+- Project Maya v1.1.86: `--drafting on` collapsed (second sample 3.4 tok/s, prefill 112 tok/s; cause not
+  investigated); the docs' recommended config (`raw/pmaya86-best.json`) runs at 76 tok/s, -32% vs nib.
+- tintero: our config equals the author's 262K MTP preset key for key, yet decode stayed flat at 83 tok/s. Source
+  reading (2026-11-30): the drafter loads (load failures abort start-up), its log line goes to stdout which
+  `serve/server.py` does not keep, and the adaptive controller (`SpecCtl::choose`) falls back to plain decode when
+  acceptance is low; the author's 197-227 tok/s are greedy (temperature 0). Next arms `raw/tintero-mtp-ggml.json`
+  (`IK2_STATS=1`) and `raw/tintero-mtp-ggml-forced.json` (`IK2_DRAFT_ADAPT=0`) on the author's file (ggml-org
+  IQ4_NL, sha256 `cbdf3fa9…`).
+- First run of this pass (01:29) measured nothing: `run.sh` was edited while bash executed it and left a server on
+  :4444; and `pmaya86-on` first failed on a mis-copied `ik2/tokenizer`. Do not edit `run.sh` while a queue runs.
+
 ## Harness bug fixed
 
 `raw/run.sh` built `nibargs` with a newline, and the `bash -c "exec ..."` it feeds ran only the first line: in every
@@ -196,6 +244,11 @@ above 262K that follow do apply them; `launch.py`'s production command was never
 | Harness | `raw/run.sh <arm> [speed\|quality]`, `raw/queue.sh <arms...>`, `raw/queue-long.sh` (above 262K); `quality` = GSM8K 192 (nib through `--raw`) + needles at ~32K/128K/245K (`--chars-per-token 4.85`) |
 
 ## Resume
+
+Next session (2026-11-30 plan, user stopped after round 2): tintero `tintero-mtp-ggml` and `-forced`; ISTA
+GSQ-RCO IQ3_S on nib `80d96d0 --ubatch 1024` (downloaded, sha256 `8a351537…`); Prime v1.1 graft on the Nib-Pack
+(`../20261130-prime-nib/`); then GSM8K + needles for the two best; then decide the default (nib `80d96d0` +
+`--ubatch 1024` is the engine candidate).
 
 Done: nib at 262K for `nib-prod`, `nibmain` and `nibpr18` (above), and nib PR #18 above 262K, now parked (above).
 

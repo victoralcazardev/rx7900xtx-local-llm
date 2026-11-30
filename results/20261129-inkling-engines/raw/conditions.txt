@@ -27,3 +27,44 @@ nibpr18-q41-320k speed GPU[0]		: GPU Memory Allocated (VRAM%): 92
 nibmain quality GPU[0]		: GPU Memory Allocated (VRAM%): 97
 2026-11-29T23:04:41+00:00 nibmain end load 16.15 11.06 7.92
 2026-11-29T23:05:11+00:00 nibmain needles 190000 (~243K tokens) ffmpeg=0
+2026-11-29T23:48:39+00:00 queue Q6c nibmain nibmain-sd ffmpeg=0
+2026-11-29T23:48:39+00:00 nibmain start load 1.22 6.81 8.42
+nibmain speed GPU[0]		: GPU Memory Allocated (VRAM%): 97
+2026-11-29T23:54:54+00:00 nibmain end load 23.47 13.72 10.54
+2026-11-29T23:54:54+00:00 nibmain-sd start load 23.47 13.72 10.54
+nibmain-sd speed GPU[0]		: GPU Memory Allocated (VRAM%): 97
+2026-11-30T00:00:38+00:00 nibmain-sd end load 14.11 14.41 11.84
+2026-11-30T00:02:54+00:00 queue C (gated): nibmain pmaya-on pmaya-rdna pmaya-off pmaya-setup tintero-mtp-mayal tintero-mtp-abiray nib040-ub1k nib040-dense nibmain
+2026-11-30T00:23:00+00:00 nibmain skipped (not idle)
+2026-11-30T00:26:30+00:00 pmaya-on start load 1.20 5.74 9.24
+2026-11-30T00:28:05+00:00 pmaya-rdna start load 0.56 4.25 8.37
+2026-11-30T01:21:35+00:00 short pass 2026-11-30: DEPTHS=32768, arms nibmain pmaya86-on pmaya86-abiray pmaya86-v31 tintero-mtp-abiray (gated)
+2026-11-30T01:27:02+00:00 short pass restarted: user chose base model (no uncensored); arms nibmain nibmain-base pmaya86-on tintero-mtp-mayal
+2026-11-30T01:29:52+00:00 nibmain start load 1.70 6.91 7.35
+2026-11-30T01:38:16+00:00 short pass rerun: 01:29 run broken (run.sh edited while running, orphan server on 4444); arms nib80-base nibmain-base pmaya86-on tintero-mtp-mayal nibmain
+2026-11-30T01:39:35+00:00 nib80-base start load 0.81 2.47 5.02
+nib80-base-s1130 speed GPU[0]		: GPU Memory Allocated (VRAM%): 99
+2026-11-30T01:40:34+00:00 nib80-base end load 1.64 2.44 4.87
+2026-11-30T01:45:34+00:00 nibmain-base start load 1.84 3.00 4.51
+nibmain-base-s1130 speed GPU[0]		: GPU Memory Allocated (VRAM%): 99
+2026-11-30T01:46:32+00:00 nibmain-base end load 2.34 2.96 4.40
+2026-11-30T01:47:48+00:00 pmaya86-on start load 1.01 2.40 4.09
+2026-11-30T01:49:23+00:00 tintero-mtp-mayal start load 1.91 2.30 3.89
+tintero-mtp-mayal-s1130 speed GPU[0]		: GPU Memory Allocated (VRAM%): 99
+2026-11-30T01:50:50+00:00 tintero-mtp-mayal end load 3.09 2.74 3.90
+2026-11-30T01:52:06+00:00 nibmain start load 2.69 2.70 3.80
+nibmain-s1130 speed GPU[0]		: GPU Memory Allocated (VRAM%): 96
+2026-11-30T01:52:57+00:00 nibmain end load 2.13 2.55 3.69
+2026-11-30T01:53:06+00:00 round 2 at 32768: nib80-base-ub1k nib80-base(repeat) pmaya86-on pmaya86-best
+2026-11-30T01:54:36+00:00 nib80-base-ub1k start load 1.89 2.31 3.48
+nib80-base-ub1k-s1130r2 speed GPU[0]		: GPU Memory Allocated (VRAM%): 98
+2026-11-30T01:55:48+00:00 nib80-base-ub1k end load 3.78 2.79 3.56
+2026-11-30T02:03:04+00:00 nib80-base start load 3.40 4.30 4.14
+nib80-base-s1130r2 speed GPU[0]		: GPU Memory Allocated (VRAM%): 96
+2026-11-30T02:03:56+00:00 nib80-base end load 3.96 4.30 4.14
+2026-11-30T02:05:11+00:00 pmaya86-on start load 2.50 3.79 3.98
+pmaya86-on-s1130r2 speed GPU[0]		: GPU Memory Allocated (VRAM%): 99
+2026-11-30T02:20:31+00:00 pmaya86-on end load 7.93 7.79 6.19
+2026-11-30T02:26:33+00:00 pmaya86-best start load 1.93 5.08 5.63
+pmaya86-best-s1130r2 speed GPU[0]		: GPU Memory Allocated (VRAM%): 99
+2026-11-30T02:28:08+00:00 pmaya86-best end load 1.86 4.26 5.28
