@@ -42,6 +42,9 @@ Radeon RX 7900 XTX (24 GB, RDNA3, gfx1100)** with `llama-server` (ROCm/HIP; Vulk
 
 ## Model and flag rules
 
+- **Candidates start from the newest release of every engine, model and quant** (check upstream first,
+  `docs/sop/upstream-watch.md`); an older build or file appears only as rollback or as a measured reference,
+  never as the option to adopt.
 - **Check the vendor's model card on Hugging Face before configuring a model**, even when another
   quant of it is already configured: sampling, native context, thinking format and variant
   requirements come from there. The card's sampling wins over `general.sampling.*` in the GGUF and

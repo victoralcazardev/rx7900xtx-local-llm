@@ -389,7 +389,8 @@ that do not fit VRAM.
 
 New uncensored derivatives since 2026-11-24, read from the HF API and cards only (no header parse, nothing
 downloaded); every number is the publisher's. Engine fit uses the documented readers: `nib` = Q8_0 + NVFP4 experts
-(Nib-Pack layout), `tintero` = IQ4_NL or Unsloth UD-Q4_K_XL ([`SOURCES-community.md`](../SOURCES-community.md#tintero-strata-0221-0222-ista-gsq-rco-and-inkling-cyber-2026-11-27)).
+(Nib-Pack layout), `tintero` = IQ4_NL, Q8_0 or NVFP4 experts ([`SOURCES-community.md`](../SOURCES-community.md#tintero-strata-0221-0222-ista-gsq-rco-and-inkling-cyber-2026-11-27));
+the types each engine reads are in [Engine x quant compatibility](#engine-x-quant-compatibility-2026-11-30).
 **No uncensored GSQ-RCO file exists**: [ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF)
 added nothing after 2026-11-26, and `joyfox/Inkling-2-Mini-GSQ-RCO-Uncensor` is ISTA's IQ3_S plus an unmerged
 43.8 MB AtomicChat LoRA (49 residual writers), with no refusal numbers for the pair.
@@ -407,6 +408,44 @@ added nothing after 2026-11-26, and `joyfox/Inkling-2-Mini-GSQ-RCO-Uncensor` is 
 
 Buildable fallback if nothing better appears: graft the 120 Unbound v2.1 Q8_0 attention tensors onto ISTA IQ3_S, as
 done for the Nib-Pack; it would run on llama.cpp only, which decoded Inkling at 57.6 / 44.5 / 37.8 tok/s here.
+
+### Engine x quant compatibility (2026-11-30)
+
+Read from each engine's own source on 2026-11-30 (read-only). "Native" means the tensor type reaches that engine's
+GPU expert kernels instead of a decode-to-FP16 step. `nib` is the `9c32475` checkout (its `main` had moved to
+`80d96d0`, five prefill commits, not re-read); `maya-ik2` is `~/IA/Motores/src/project-maya-v1.1.86`; `tintero` is
+the `v0.2.1` checkout, whose `src/ik2` descends from GodGMN's `hip-port` (`f472e94`).
+
+| Engine (checkout) | Expert types its GPU kernels take natively | Uniform across gate/up/down | Dense weights | KV |
+|---|---|---|---|---|
+| `nib` `9c32475` | NVFP4, Q8_0 and the GSQ-RCO IQ set its IQ kernels instantiate: Q2_0, IQ4_NL, IQ1_S, IQ1_M, IQ2_XXS, IQ2_XS, IQ2_S, IQ3_XXS, IQ3_S. K-quant experts and anything else outside that set are refused at load (`unsupported MoE expert quant pair`) | NVFP4 and Q8_0 need gate_up and down of that one type; a pair of IQ types may differ per tensor | Q8_0, BF16, Q4_K, Q5_K, Q6_K and IQ4_XS are repacked to Q8_0; any other dense type is refused | q8_0, q4_1, q4_0; the sparse path caps `-c` at 263,680 tokens, dense attention goes above it |
+| `maya-ik2` `v1.1.86` | On the RDNA3 expert path NVFP4 and Q8_0, plus IQ2_XXS, IQ2_XS, IQ1_S and IQ1_M (the Inkling-2-Small types). Its other decodable types (every K-quant, IQ4_NL, IQ3_S) run on the generic per-block expert kernels, not the matrix cores; Q2_0 is refused at load | NVFP4/Q8_0: gate = up = down; with an IQ type gate and up match and down may be its own | decoded to FP16 | f16, fp8 |
+| `tintero` `v0.2.1`, and the `hip-port` `f472e94` it descends from | NVFP4, IQ4_NL, Q8_0; Q5_K, Q6_K, IQ3_XXS and IQ4_XS are also decoded, every other type (Q4_K, IQ2_*, IQ1_*, Q2_0) is refused at load | gate = up = down for the tile path (`IK2_PREFILL_WMMA`); the generic decode kernels take gate and up types separately | decoded to FP16 | `f472e94`: f16, fp8, fp8-global, fp4-global; `v0.2.1` adds fp4 |
+
+Where each cell comes from: `nib` — `src/gguf_loader.cpp:871-878` (expert pair gate), `include/iq_types.h:16-48`
+(type set), `src/gguf_loader.cpp:128-141` (the dense types it repacks to Q8_0), `src/engine.cpp:207-222` with
+`include/sparse_global.h:52-56` (263,680-token sparse cap), `include/inkling_engine.h:162-166` (KV). `maya-ik2` —
+`src/ik2/ik2_rdna.inc:540-573` (expert gate and the kernel's type switch), `src/ik2/ik2_kernels.cu:8521-8534`
+(the block types its loader accepts and its generic kernels decode), `src/ik2/ik2_main.cu:9222-9226` (`IK2_KV`). `tintero` —
+`src/ik2/ik2_rdna3.hip:1170-1178` (expert GEMM dispatch), `src/ik2/ik2_prefill.cu:877` (tile gate, same three
+types), `src/ik2/ik2_main.cu:1430` (load gate: a type outside the block list is refused) and `src/ik2/ik2_main.cu:920-933`
+(`IK2_KV`); in `hip-port` `f472e94` the same are `src/ik2/ik2_rdna3.hip:439-445`, `src/ik2/ik2_main.cu:3229` and
+`src/ik2/ik2_main.cu:4430-4438`. `maya-ik2`'s generic expert path is `src/ik2/ik2_kernels.cu:8707-8714` with the
+block types of `src/ik2/ik2_kernels.cu:8521-8534`.
+
+Consequence: a standard K-quant file — Unsloth `UD-Q4_K_*`, nokeepai or bartowski `Q4_K_M` — reaches no engine's
+fast expert path here: `nib` refuses the pair at load, `tintero` refuses `Q4_K` at load (`type Q4_K not decoded here`),
+and `maya-ik2` runs those experts on its generic per-block kernels instead of the RDNA3 matrix cores. nokeepai
+Unbound v3.1 `Q4_K_M` (17.78 GB, sha256 `8234fa1a…`, downloaded 2026-11-30) is therefore not usable as an
+uncensored drop-in here ([sources](../SOURCES-upstream.md#inkling-engines-and-files-2026-11-30)). The
+2026-11-30 scout summary said `maya-ik2` also ran IQ4_NL experts natively; at `v1.1.86` its RDNA3 kernel has no
+IQ4_NL instantiation, so that part is corrected here and stays unverified for this engine.
+
+### Round note (2026-11-30)
+
+- **The user chose the base model** on 2026-11-30: optimize the engine and the quant of the stock (not uncensored)
+  Inkling-2-Mini, so the Unbound v3.1 build stops here; the K-quant limits behind that choice are in
+  [Engine x quant compatibility](#engine-x-quant-compatibility-2026-11-30).
 
 ### Next round plan (2026-11-29)
 
