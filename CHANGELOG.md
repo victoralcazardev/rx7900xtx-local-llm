@@ -8,6 +8,7 @@ All notable changes to this project are documented here. Format follows
 
 ### Changed
 
+- Default setup is now `inkling2-mini-huihui-nib` / `262k-nib` (`Huihui-Inkling-2-Mini-abliterated-GSQ-RCO-IQ3_S.gguf`, 16.6 GiB VRAM with vision ON, ~6.9 GiB free, 98–114 tok/s, GSM8K 47/48, needles 16/16) on **Nib `1b74907` + PR #20 + thinking-cap patch** (+6.2–8.5% prefill); `inkling2-mini-unbound-nib` stays as the optional max-speed NVFP4 alias; Tintero PR #60 and `--sparse-meta q4` measured and not adopted ([`results/20261201-huihui-gsqrco-tintero-nib/`](results/20261201-huihui-gsqrco-tintero-nib/README.md)).
 - `262k-nib` now runs nib `main` `9c32475` + the thinking-cap patch on Arch's HIP runtime; `launch.py` sets `LD_LIBRARY_PATH` from `[build] hip_runtime_lib` for nib — docs/DECISIONS.md
 - Removed `inkling2-mini-unc` / `262k-q8q8` (Abiray IQ4_NL on the `hip-inkling` llama.cpp fork, the slowest Inkling setup) together with its file; `inkling2-mini-unc-q8d` is unaffected. The 2026-11-27 engine round (nib v0.2.2, Tintero + DFlash2, Strata 0.2.23 + ISTA IQ3_S, Project Maya) kept the `262k-nib` default ([`docs/models/inkling-2-mini.md`](docs/models/inkling-2-mini.md#engine-round-2026-11-27)).
 - `262k-nib` caps thinking at 4,096 tokens (`reasoning_budget`, the Unbound card's value) through the local Nib patch `engine-patches/nib-reasoning-budget-2e16cf0.patch`; `launch.py` passes `--reasoning-budget` ([`results/20261125-nib-reasoning-budget/`](results/20261125-nib-reasoning-budget/README.md)).

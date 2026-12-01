@@ -244,9 +244,22 @@ cmake --build maya-inkling-mini-hip/build-ik2 -j14 --target maya-ik2 ik2_kernels
   CUDA `main` (`git fetch alesha`) for fixes the port has not picked up yet.
 - Reads only IQ4_NL, NVFP4 or Q8_0 experts ([why](models/inkling-2-mini.md#engine-and-variant-review-2026-11-22-second-pass)).
 
-### `nib` (Inkling-2-Mini only, default since 2026-11-25)
+### `nib` (Inkling-2-Mini only, launcher fallback since 2026-11-25)
 
-**Engine in use since 2026-11-30: `80d96d0`** (= v0.4.1 code, the five RDNA3 prefill commits) plus the thinking-cap
+**Engine in use since 2026-12-01: `main` `1b74907e` + PR #20 `a533343a` + thinking-cap patch**
+([`engine-patches/nib-reasoning-budget-80d96d0.patch`](../engine-patches/nib-reasoning-budget-80d96d0.patch),
+sha256 `c5b55be210abb27c8b88b319ed981f52326213f7bbcae48d64786e6ab454c867`), built with system ROCm 10.1 (`Clang 24.0.0`,
+`-DCMAKE_BUILD_TYPE=Release -DGPU_TARGET=gfx1100`): `nib` sha256
+`cbbd93a236fb1d9da397aea6986b0dab9e01b631cc404330cb2ce361169838d9`, `nib_kernel_test` sha256
+`4926916614e5b1aa9e68c3fec2a63489ac4a962bdb7e1957e3f01dcee51f089e` (9/9 RDNA3 suites PASS). Adds the upstream
+`--sparse-meta q4` fix (`1b74907e`) and PR #20's prefill WMMA fragment-grid rebalance (+6.2–8.5% prefill at 7.8K–259K
+with `--ubatch 1024`; [round](../results/20261201-huihui-gsqrco-tintero-nib/README.md)). **Prebuilt download**: GitHub
+release [`nib-1b74907-pr20-rocm10-gfx1100`](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases/tag/nib-1b74907-pr20-rocm10-gfx1100),
+`nib-1b74907-pr20-thinkcap-rocm10-gfx1100-linux-x64.tar.gz`, sha256
+`1a8974e62465741bc62306564aa00f49e6155270d48f79e2d3ba752d04916033` (no ROCm runtime bundled; on CachyOS use Arch's
+generic `libamdhip64.so.7` via `local.toml` `[build] hip_runtime_lib`). Rollback: `80d96d0`.
+
+**Engine in use 2026-11-30 to 2026-12-01 (rollback): `80d96d0`** (= v0.4.1 code, the five RDNA3 prefill commits) plus the thinking-cap
 patch ([`engine-patches/nib-reasoning-budget-80d96d0.patch`](../engine-patches/nib-reasoning-budget-80d96d0.patch)),
 in `~/IA/Motores/src/nib-80d96d0`, same build command as below; the profile passes `--ubatch 1024`
 ([round](../results/20261129-inkling-engines/README.md#unbound-v31-gsq-rco-abiray-on-nib-80d96d0-2026-11-30)).

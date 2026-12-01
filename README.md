@@ -13,8 +13,7 @@ quants side by side. Not a multi-GPU, CUDA, vLLM/Ollama guide.
 - **ROCm/HIP, not Vulkan:** generation is 2-3.5x faster here ([engines.md](docs/measurements/engines.md)).
 - **262K fits in 24 GB** with quantized KV: paged E4M3 on `maya-ik2`, K `q8_0` + V `q5_1` on
   llama.cpp ([kv-quality.md](docs/measurements/kv-quality.md)).
-- **Inkling-2-Mini at depth on Nib:** 122.6 / 102.2 / 97.3 / ~104 tok/s at 7.8K / 33K / 134K / 258K fill
-  (`maya-ik2`: 98.2 / 90.0 / 68.9 / 53.6) ([results](results/20261124-nib-trial/README.md)).
+- **Inkling-2-Mini at depth on Nib (`1b74907` + PR #20):** 114.1 / 109.7 / 97.5 / 98.0 tok/s (16.6 GiB w/ vision, ~6.9 GiB free) on Huihui GSQ-RCO IQ3_S, or 121.2 / 115.9 / 115.6 / 116.4 tok/s (pp 3,391–4,150) on Unbound v3.1 NVFP4 ([results](results/20261201-huihui-gsqrco-tintero-nib/README.md)).
 - **Qwen3.8-27B speculation (stock GSQ-RCO quant):** MTP n=3 doubles decode at 240K (23.3 vs. 11.2
   tok/s); an n-gram drafter adds +62% on copying tasks ([speculative.md](docs/measurements/speculative.md)).
 - **272 W cap:** ~6% prefill cost, hotspot 7-8°C cooler ([thermals-power.md](docs/measurements/thermals-power.md)).
@@ -23,13 +22,14 @@ quants side by side. Not a multi-GPU, CUDA, vLLM/Ollama guide.
 
 | Model | Quant | Engine | Status | Headline numbers | Owner doc |
 |---|---|---|---|---|---|
-| Inkling-2-Mini Unbound v2.1 (Thinking Machines; nokeepai edit) | Nib-Pack NVFP4-Mixed + Unbound v2.1 attention | [Nib](https://github.com/Chromadera/nib) `2e16cf0` | Ready, default | 122.6 / 102.2 / 97.3 / ~104 tok/s at 7.8K / 33K / 134K / 258K; GSM8K 187/192 | [`inkling-2-mini.md`](docs/models/inkling-2-mini.md) |
-| Inkling-2-Mini uncensored (Thinking Machines) | `IQ4_NL` experts, Q8_0 head/attention | `maya-ik2` HIP port `hip-port` `f472e94` | Ready, fallback | 106.1 / 90.0 / 68.9 tok/s at 512 / 32K / 128K fill, 53.6 at 262K; GSM8K 187/192 | [`inkling-2-mini.md`](docs/models/inkling-2-mini.md) |
+| Inkling-2-Mini abliterated (Thinking Machines; huihui-ai) | GSQ-RCO `IQ3_S` (official file) | [Nib](https://github.com/Chromadera/nib) `1b74907` + PR #20 | Ready (launcher fallback) | 114.1 / 109.7 / 97.5 / 98.0 tok/s at 7.8K–259K, 16.6 GiB w/ vision (~6.9 GiB free); GSM8K 47/48, needles 16/16 | [`20261201-huihui-gsqrco-tintero-nib`](results/20261201-huihui-gsqrco-tintero-nib/README.md) |
+| Inkling-2-Mini Unbound v3.1 (Thinking Machines; nokeepai edit) | Nib-Pack NVFP4-Mixed + Unbound v3.1 attention | [Nib](https://github.com/Chromadera/nib) `1b74907` + PR #20 | Ready | 121.2 / 115.9 / 115.6 / 116.4 tok/s (pp 3,391–4,150) at 7.8K–259K; GSM8K 48/48 | [`inkling-2-mini.md`](docs/models/inkling-2-mini.md) |
+| Inkling-2-Mini uncensored (Thinking Machines) | `IQ4_NL` experts, Q8_0 head/attention | `maya-ik2` HIP port `hip-port` `f472e94` | Ready | 106.1 / 90.0 / 68.9 tok/s at 512 / 32K / 128K fill, 53.6 at 262K; GSM8K 187/192 | [`inkling-2-mini.md`](docs/models/inkling-2-mini.md) |
 | Qwen3.8-27B abliterated (huihui-ai) | GSQ-RCO `IQ3_S-mtp` | llama.cpp `hip-kvmix` v0.9.0 + patch | Ready | 50.6 / 166.8 / 43.1 tok/s essay/copy/code at 64K fill, 22.12 GiB peak; the 240K, retrieval and coding-suite numbers are the stock quant's | [`qwen38-27b.md`](docs/models/qwen38-27b.md) |
 | Qwen3.8-Flash-Next | many published Strata quants | Strata | Runs on one 24 GB card with experts streamed from host RAM/SSD; no set installed here: our last runs read the model from the SSD or the HDD on a 32 GiB host (2.6-12.8 tok/s), which measures storage, not Strata (every file must be on the NVMe), so follow [Strata](https://github.com/Niko1221/Strata)'s latest release, quant list and settings | 59-65 tok/s warm short, 36.7 at 240K (v0.2.8) | [`strata-qwen-flash-next.md`](docs/models/strata-qwen-flash-next.md) |
 
 Pick the alias per task: `python3 scripts/launch.py <alias> --profile <profile>`; with no alias it
-falls back to `inkling2-mini-unbound-nib` / `262k-nib` (262,144 context), adopted 2026-11-25.
+falls back to `inkling2-mini-huihui-nib` / `262k-nib` (262,144 context), adopted 2026-12-01.
 One engine serves `:8080` at a time. Flags, launch commands and evidence: each owner doc.
 
 ## Tested setup
@@ -38,8 +38,8 @@ One engine serves `:8080` at a time. Flags, launch commands and evidence: each o
 |---|---|
 | GPU | AMD Radeon RX 7900 XTX, 24 GB (RDNA3, gfx1100) |
 | CPU / RAM | Ryzen 7 5700X (8C/16T), 32 GiB |
-| OS / runtime | CachyOS (Arch-based), kernel 7.3.5-2-cachyos, `hip-runtime-amd` 10.1-2.1 (ROCm 10.1 since 2026-11-17; 7.2.4 before); each write-up pins its own versions |
-| Engines | `maya-ik2` (Inkling-only HIP port) and llama.cpp v0.9.0 + the `q8_0`/`q5_1` TILE patch (`hip-kvmix`); builds and SHA256 in [`ENGINES.md`](docs/ENGINES.md) |
+| OS / runtime | CachyOS (Arch-based), `hip-runtime-amd` 10.1 (Arch generic runtime for HIP engines); each write-up pins its own versions |
+| Engines | [Nib](https://github.com/Chromadera/nib) `1b74907` + PR #20 (Inkling-only HIP), `maya-ik2` (`f472e94`) and llama.cpp v0.9.0 + `q8_0`/`q5_1` TILE patch (`hip-kvmix`); builds and SHA256 in [`ENGINES.md`](docs/ENGINES.md) |
 
 Every layer runs on the GPU, so CPU and RAM barely matter ([`hardware/`](docs/hardware/gpu-7900xtx.md)).
 
@@ -96,16 +96,19 @@ Upstream work used here:
 
 | Project / person | Link | What this repository takes |
 |---|---|---|
+| Chromadera | [nib](https://github.com/Chromadera/nib) | Inkling-only HIP engine (`1b74907` + PR #20), Quest sparse attention, DSpark, vision |
 | ggml-org llama.cpp | [llama.cpp](https://github.com/ggml-org/llama.cpp) | Every `hip*` build; PR #30792's `q8_0` KV kernel (Woody-Hu) |
 | Project Maya | [project-maya](https://github.com/mw00/project-maya) | `maya-ik2`'s engine family (MIT, "Peasant Smith and the Project Maya contributors") |
 | alesha-pro | [maya-inkling-mini](https://github.com/alesha-pro/maya-inkling-mini) | The CUDA original of the port; its tool-call parser |
-| GodGMN | [`hip-port`](https://github.com/GodGMN/maya-inkling-mini/tree/hip-port), [`inkling-rdna3`](https://github.com/GodGMN/llama.cpp) | The gfx1100 port; the Inkling-only llama.cpp fork |
+| GodGMN | [`tintero`](https://github.com/GodGMN/tintero), [`inkling-rdna3`](https://github.com/GodGMN/llama.cpp) | The gfx1100 `maya-ik2` port; the Inkling-only llama.cpp fork |
 | Niko1221 | [Strata](https://github.com/Niko1221/Strata) | The Flash-Next engine |
-| ISTA-DASLab | [GSQ-RCO](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF) | GSQ-RCO quants and the RCO method |
+| ISTA-DASLab | [GSQ-RCO](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF), [Inkling GSQ-RCO](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF) | GSQ-RCO quants and the RCO method |
+| degenmeowster | [Inkling-2-Mini-Nib-Pack](https://huggingface.co/degenmeowster/Inkling-2-Mini-Nib-Pack) | NVFP4-Mixed pack and Q8_0 vision `mmproj` |
+| nokeepai | [Inkling-2-Mini-Unbound](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound-GGUF) | Unbound v3.1 uncensored/anti-loop attention edit |
 | Abiray, OpenUncensored | [GGUF](https://huggingface.co/Abiray/Inkling-2-Mini-Uncensored-GGUF), [LoRA](https://huggingface.co/OpenUncensored/Inkling-2-Mini-Uncensored-LoRA) | The uncensored `IQ4_NL` file and its refusal edit |
-| Thinking Machines | [Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | The model, its card and the `mtp.safetensors` DSpark drafter (rev `b85c3cfa`) tested |
+| Thinking Machines | [Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | The model, its card and the `mtp.safetensors` DSpark drafter (rev `b85c3cfa`) |
 | Qwen | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) | The model and its card |
-| huihui-ai | [abliterated](https://huggingface.co/huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF) | The Huihui setup's quant |
+| huihui-ai | [Inkling-2-Mini](https://huggingface.co/huihui-ai/Huihui-Inkling-2-Mini-abliterated-GGUF), [Qwen3.8-27B](https://huggingface.co/huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF) | Abliterated GSQ-RCO `IQ3_S` quants |
 | Unsloth | [Qwen3.8-Flash-Next-GGUF](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF) | The UD-IQ2_XS Flash-Next set tried and deleted |
 | AMD ROCm | [TheRock](https://github.com/ROCm/TheRock) | The ROCm 10 build toolchain |
 

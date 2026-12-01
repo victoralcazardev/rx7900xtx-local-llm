@@ -11,36 +11,16 @@ adopted: [`TRIED.md`](TRIED.md); planned engine trials:
 
 ## Setups in use
 
-`scripts/launch.py` falls back to `inkling2-mini-unbound-nib` / `262k-nib` (262,144 context), adopted on
-2026-11-25 over the `maya-ik2` setup below, which stays wired as the fallback ([`DECISIONS.md`](DECISIONS.md)).
+`scripts/launch.py` falls back to `inkling2-mini-huihui-nib` / `262k-nib` (262,144 context), adopted on
+2026-12-01 over `inkling2-mini-unbound-nib` (kept as the optional max-speed NVFP4 alias) and `maya-ik2` (fallback) ([`DECISIONS.md`](DECISIONS.md)).
 
-### Inkling-2-Mini Unbound v3.1 on Nib (`inkling2-mini-unbound-nib` / `262k-nib`, default)
+### Inkling-2-Mini Huihui GSQ-RCO on Nib (`inkling2-mini-huihui-nib` / `262k-nib`, default)
 
-- Model: degenmeowster Nib-Pack `Inkling-2-Mini-NVFP4-Mixed.gguf` (experts of layers 0-19 native NVFP4, the rest
-  Q8_0) with the 120 attention tensors of Abiray Unbound v3.1 GSQ-RCO IQ3_S (rev `f53e7a10`) grafted in, built by
-  `results/20261124-nib-trial/raw/graft_unbound_q8.py --url <that file>`; file
-  `Inkling-2-Mini-Unbound-v3.1-attn-NVFP4-Mixed.gguf`, vision via the pack's mmproj. v3.1 attention only: Abiray's
-  card calls the edit attention-only, but v3, its base, changes the experts too
-  ([round](../results/20261129-inkling-engines/README.md#unbound-v31-gsq-rco-abiray-on-nib-80d96d0-2026-11-30)).
-- Engine: `nib` = [Chromadera/nib](https://github.com/Chromadera/nib) `main` `80d96d0` (v0.4.1 code; since
-  2026-11-30; was `9c32475`) plus the local thinking-cap patch ([`engine-patches/nib-reasoning-budget-80d96d0.patch`](../engine-patches/nib-reasoning-budget-80d96d0.patch)) and the profile key `ubatch = 1024` (`--ubatch`), on
-  Arch's HIP runtime (CachyOS's fails ~half the starts), Inkling-only HIP, DSpark (`mtp.safetensors`, required) and
-  Quest sparse `--sparse-pages 224`; Q8_0 KV; 21.5 GiB ([`ENGINES.md`](ENGINES.md#nib-inkling-2-mini-only-default-since-2026-11-25),
-  [round](../results/20261129-inkling-engines/README.md)).
-- Numbers: decode 134.9 / 114.4 / 116.7 / 112.4 tok/s and prefill 3,821 / 3,533 / 3,177 / 3,115 tok/s at
-  7.8K / 33K / 138K / 259K, level with the v2.1 graft at 7.8K (134.9 against 135.0) and faster from 33K on (111.8 /
-  110.1 / 111.8). Quick quality on the new file: GSM8K 48/48, needles 16/16 at ~32K/~128K
-  ([round](../results/20261129-inkling-engines/README.md#unbound-v31-gsq-rco-abiray-on-nib-80d96d0-2026-11-30)).
-- Sampling: Unbound v3.1 card `temperature 0.6`, `top_p 1.0` (was the v2.1 card's 0.95 from 2026-11-25 to
-  2026-11-30), `min_p 0.0`, plus **`top_k 256`**, a deliberate deviation: Nib's drafter verifier works on the top 256
-  candidates; without top-k it decodes ~31 tok/s ([`DECISIONS.md`](DECISIONS.md), 2026-11-25).
-  Thinking cap `--reasoning-budget 4096` (profile key `reasoning_budget`; both observed loops hit 32,768, one at
-  0.6 / 0.95). Nib ignores `presence_penalty`/`repeat_penalty`
-  ([cap](../results/20261125-nib-reasoning-budget/README.md)).
-- Known engine defects: `nib bench` crashes or hangs and `serve` without `--mtp` dies (seen at `2e16cf0`,
-  [nib#1](https://github.com/Chromadera/nib/issues/1)); random start crashes come from CachyOS's `libamdhip64`,
-  avoided by the launcher ([install](sop/install.md#known-errors)). Never run nib above 262K here: PR #18 at 524K
-  reset the GPU (2026-11-29); the sparse cap is 263,680 tokens.
+- Model: official `huihui-ai/Huihui-Inkling-2-Mini-abliterated-GGUF` `GSQ-RCO/Huihui-Inkling-2-Mini-abliterated-GSQ-RCO-IQ3_S.gguf` (rev `6d8e0e40`, sha256 `2c687e58…`, 11.43 GB; layers 8–12 non-expert ablated to Q8_0), vision via Nib-Pack `mmproj-Inkling-2-Mini-Q8_0.gguf`. Optional max-speed alias `inkling2-mini-unbound-nib` uses the Unbound v3.1 attention graft on NVFP4-Mixed (17.63 GB, ~0.5–1.4 GiB free).
+- Engine: `nib` = [Chromadera/nib](https://github.com/Chromadera/nib) `main` `1b74907` + PR #20 `a533343` (WMMA prefill rebalance; 9/9 kernel suites) + thinking-cap patch ([`engine-patches/nib-reasoning-budget-80d96d0.patch`](../engine-patches/nib-reasoning-budget-80d96d0.patch)), `--ubatch 1024`, Arch HIP runtime, DSpark (`mtp.safetensors`), Quest sparse `--sparse-pages 224`, Q8_0 KV; **16.60 GiB app VRAM with vision ON (~6.9 GiB free)** ([round](../results/20261201-huihui-gsqrco-tintero-nib/README.md)). Rollback: `nib-80d96d0`.
+- Numbers: Huihui GSQ-RCO IQ3_S decode **114.1 / 109.7 / 97.5 / 98.0 tok/s**, prefill **3,600 / 3,329 / 3,059 / 3,058 tok/s** at 7.8K / 33K / 138K / 259K; GSM8K **47/48** (0 truncated), needles **16/16** (~41K/~164K), 0 real refusals on completed prompts. Optional NVFP4 alias on `1b74907`+PR #20: decode **121.2 / 115.9 / 115.6 / 116.4**, prefill **4,150 / 3,833 / 3,453 / 3,391** (+6.2–8.5% pp over `80d96d0`) ([round](../results/20261201-huihui-gsqrco-tintero-nib/README.md)).
+- Sampling: `temperature 1.0` (base vendor card; Huihui sets none, `top_p` unset), `min_p 0.0`, **`top_k 256`** (Nib verifier deviation, [`DECISIONS.md`](DECISIONS.md)), `--reasoning-budget 4096` (3/8 refusal prompts hit 4096 thinking tokens at `temp=0`). Nib ignores `presence_penalty`/`repeat_penalty`.
+- Known engine defects: `nib bench` crashes or hangs and `serve` without `--mtp` dies ([nib#1](https://github.com/Chromadera/nib/issues/1)); CachyOS `libamdhip64` random crashes avoided by launcher ([install](sop/install.md#known-errors)); sparse cap is 263,680 tokens (never run PR #18 above 262K on a shared desktop: 524K reset the GPU).
 
 ```bash
 python3 scripts/launch.py            # the default above; add --dry-run to print the nib command
