@@ -265,7 +265,7 @@ in `~/IA/Motores/src/nib-80d96d0`, same build command as below; the profile pass
 ([round](../results/20261129-inkling-engines/README.md#unbound-v31-gsq-rco-abiray-on-nib-80d96d0-2026-11-30)).
 
 **Engine in use 2026-11-29 to 2026-11-30 (rollback): `main` `9c32475`** (PR #16 gfx1100 decode-deadlock fix, PR #13 VGPR spills) plus the
-thinking-cap patch ported to it ([`engine-patches/nib-reasoning-budget-9c32475.patch`](../engine-patches/nib-reasoning-budget-9c32475.patch)),
+thinking-cap patch ([`engine-patches/nib-reasoning-budget-80d96d0.patch`](../engine-patches/nib-reasoning-budget-80d96d0.patch), same hunks),
 in `~/IA/Motores/src/nib-9c32475`: `cmake -B build -DCMAKE_BUILD_TYPE=Release -DROCM_PATH=/opt/rocm -DGPU_TARGET=gfx1100 &&
 cmake --build build -j 6` (79 s), `build/nib` sha256 `603af6e4c330…`, `nib 0.4.0 (... git 9c32475)`. Same decode, prefill
 +2-7% at 33K-259K, GSM8K 186/192, +0.64 GiB VRAM (21.81 vs. 21.17 GiB per its Config line); it must run on Arch's HIP runtime

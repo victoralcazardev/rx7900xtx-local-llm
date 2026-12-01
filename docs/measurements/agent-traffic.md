@@ -407,8 +407,7 @@ controls, metrics and order: [ENGINES-EXPERIMENTS.md](../ENGINES-EXPERIMENTS.md#
 
 Rewritten 2026-10-03 from the 5.8-hour session audit (shares are of server busy time,
 [`results/20261001-agent-session-audit/`](../../results/20261001-agent-session-audit/README.md));
-the argument behind each row is in the [hypothesis review](../ENGINES-EXPERIMENTS.md#hypothesis-review-2026-10-03-no-runs). Plan items are
-`odd/tasks/test-plan-2026-10.md` IDs (private).
+the argument behind each row is in the [hypothesis review](../ENGINES-EXPERIMENTS.md#hypothesis-review-2026-10-03-no-runs).
 
 | Lever | Share of session time it touches | Expected effect | Status / plan item |
 |---|---|---|---|

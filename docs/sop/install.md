@@ -39,12 +39,12 @@ full driver checklist.** Windows notes are in [`../hardware/windows.md`](../hard
 
 1. Copy `local.example.toml` to `local.toml` if it doesn't exist yet, and set the real engine path
    for the backend you have under `[engines]`.
-2. Run the smoke test for the reference model/profile:
+2. Run the smoke test for your configured model/profile (for example the default fallback):
    ```
-   python3 scripts/smoke.py qwen38-iq3s-mtp --profile 262k-q8q51-mtp
+   python3 scripts/smoke.py inkling2-mini-huihui-nib --profile 262k-nib
    ```
-3. If it answers with real content and tok/s, the install is verified against the adopted default
-   profile — see `docs/models/qwen38-27b-quants.md` §6 and `docs/STATUS.md` for how it got there.
+3. If it answers with real content and tok/s, the install is verified — see `docs/STATUS.md` for
+   the current setups and headline numbers.
 
 ## How to verify
 
