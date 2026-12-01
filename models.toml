@@ -20,15 +20,16 @@
 #   no alias — the setup last in use, not a recommendation; pick the alias per task
 #   (docs/DECISIONS.md, 2026-11-23).
 # - No recommended setup: the models sit side by side (2026-11-23, docs/DECISIONS.md). The default is
-#   `inkling2-mini-unbound-nib` / `262k-nib` and the fallback `inkling2-mini-unc-q8d` / `315k-maya`; the other models are the Qwen3.8-27B
-#   `huihui-iq3s-mtp` / `262k-q8q51-mtp` (opt-in). The stock
-#   `qwen38-iq3s-mtp` stays configured as the measured reference, not as a listed setup.
+#   `inkling2-mini-huihui-nib` / `262k-nib` (GSQ-RCO IQ3_S, 16.6 GiB VRAM with vision), with
+#   `inkling2-mini-unbound-nib` / `262k-nib` as the max-speed NVFP4 option and `inkling2-mini-unc-q8d` /
+#   `315k-maya` as the fallback; the other models are the Qwen3.8-27B `huihui-iq3s-mtp` / `262k-q8q51-mtp` (opt-in).
+#   The stock `qwen38-iq3s-mtp` stays configured as the measured reference, not as a listed setup.
 #   Add a new model/profile per docs/sop/new-model.md.
 
 [defaults]
 port = 8080
 flags = ["-fa", "on", "-np", "1", "--ctx-checkpoints", "10", "-ngl", "all", "--metrics"]
-default_alias = "inkling2-mini-unbound-nib"
+default_alias = "inkling2-mini-huihui-nib"
 default_profile = "262k-nib"
 
 # ---------------------------------------------------------------------------
@@ -110,20 +111,43 @@ flags = ["-ub", "256", "--reasoning-effort", "medium", "--cache-ram", "12288"]
 # Abiray Inkling-2-Mini-Uncensored IQ4_NL (`inkling2-mini-unc`, llama.cpp `hip-inkling` fork, 59.9 tok/s) was removed
 # on 2026-11-27 with its file (docs/DECISIONS.md); its measurements stay in results/20261122-inkling-abiray-iq4nl/.
 
-# Inkling-2-Mini Unbound v2.1 on the Nib engine (Chromadera/nib 2e16cf0): the degenmeowster Nib-Pack
-# (NVFP4-Mixed, layers 0-19 experts native NVFP4) with the 120 attention tensors of nokeepai Unbound v2.1 Q8_0
-# grafted in (results/20261124-nib-trial/raw/graft_unbound_q8.py; experts byte-identical). Measured 2026-11-25
-# (results/20261124-nib-trial/): decode 122.6 / 102.2 / 97.3 / ~104 tok/s at 7.8K / 33K / 134K / 258K vs. maya-ik2
-# 98.2 / 90.0 / 68.9 / 53.6; GSM8K 186/192 (base pack) vs. 187/192; needles 35/36 with sparse 224; refusals 0/8.
-# Sampling: the Unbound v2.1 card (nokeepai/Inkling-2-Mini-Unbound-GGUF, re-read 2026-11-25) recommends
-# "--temp 0.6 --top-p 0.95, and a thinking cap" and no repetition samplers; it wins over the base vendor's
-# temperature 1.0 (generation_config), which looped here (docs/models/inkling-2-mini.md); 0.6 / 0.95 looped too.
-# Upstream Nib has no thinking cap: the profile's reasoning_budget 4096 (the card's "we used 4,096 tokens") needs
-# engine-patches/nib-reasoning-budget-2e16cf0.patch (results/20261125-nib-reasoning-budget/). The trial was
-# measured at temp 1.0. top_k 256 is a deliberate deviation
-# (user decision 2026-11-25, docs/DECISIONS.md): Nib's DSpark verifier works on the top 256 candidates and an
-# unbounded tail takes an exact slow path (~31 tok/s). min_p 0.0 as everywhere (llama.cpp-style 0.05 default).
-# The drafter is mtp.safetensors next to the GGUF; nib serve without it dies at warm-up (2e16cf0).
+# Huihui Inkling-2-Mini abliterated GSQ-RCO IQ3_S on Nib (Chromadera/nib 1b74907 + PR #20 + thinking-cap patch):
+# Official file (huihui-ai/Huihui-Inkling-2-Mini-abliterated-GGUF rev 6d8e0e40, GSQ-RCO/, sha256 2c687e58...,
+# 11.43 GB): ISTA-DASLab GSQ-RCO IQ3_S with only layers 8-12 (0-indexed, non-expert) ablated and converted to Q8_0.
+# Measured 2026-12-01 (results/20261201-huihui-gsqrco-tintero-nib/): decode 114.1 / 109.7 / 97.5 / 98.0 tok/s and
+# prefill 3,600 / 3,329 / 3,059 / 3,058 tok/s at 7.8K / 33K / 138K / 259K; GSM8K 47/48 (0 truncated), needles 16/16
+# at ~41K/~164K; 0 real refusals on completed prompts (3/8 hit 4096 thinking tokens at temp 0 -> reasoning_budget 4096).
+# Uses 16.60 GiB app VRAM at 262K WITH vision ON (~6.9 GiB free vs. ~0.5-1.4 GiB for NVFP4-Mixed).
+# Sampling: Huihui card sets none; base card / generation_config.json states temperature 1.0 only (GGUF metadata sets
+# temp 1.0, top_p 1.0, top_k 50, min_p 0.0; card wins per AGENTS.md, so top_p stays unset). min_p 0.0 (reasoned
+# exception) and top_k 256 (documented Nib DSpark verifier deviation, DECISIONS.md 2026-11-25).
+[models.inkling2-mini-huihui-nib]
+gguf = "Inkling-2-Mini-Huihui-GSQ-RCO/Huihui-Inkling-2-Mini-abliterated-GSQ-RCO-IQ3_S.gguf"
+mmproj = "Inkling-2-Mini-Nib-Pack/mmproj-Inkling-2-Mini-Q8_0.gguf"
+backend = "nib"
+mtp = true
+
+[models.inkling2-mini-huihui-nib.sampling]
+temp = 1.0
+top_k = 256
+min_p = 0.0
+
+[models.inkling2-mini-huihui-nib.profiles."262k-nib"]
+backend = "nib"
+context = 262144
+kv = ["q8_0", "q8_0"]
+sparse_pages = 224
+ubatch = 1024
+reasoning_budget = 4096
+vram_gib = 16.6
+
+# Inkling-2-Mini Unbound v3.1 attention graft on Nib (optional max-speed NVFP4-Mixed alias; was default until 2026-12-01).
+# Nib-Pack NVFP4-Mixed (layers 0-19 experts native NVFP4) with the 120 attention tensors of Unbound v3.1 Q8_0
+# grafted in (results/20261124-nib-trial/raw/graft_unbound_q8.py). On nib 1b74907 + PR #20 (2026-12-01):
+# decode 121.2 / 115.9 / 115.6 / 116.4 tok/s and prefill 4,150 / 3,833 / 3,453 / 3,391 tok/s at 7.8K-259K
+# (results/20261201-huihui-gsqrco-tintero-nib/); tight VRAM (~0.5-1.4 GiB free).
+# Sampling: Unbound v3.1 card (nokeepai/Inkling-2-Mini-Unbound-GGUF) recommends temp 0.6, top_p 1.0, thinking cap 4096;
+# top_k 256 (Nib verifier deviation) and min_p 0.0.
 [models.inkling2-mini-unbound-nib]
 # Since 2026-11-30: Unbound v3.1 attention (120 Q8_0 tensors, read from the Abiray v3.1 GSQ-RCO IQ3_S file, sha256
 # 777066c2...) grafted onto the Nib-Pack by results/20261124-nib-trial/raw/graft_unbound_q8.py --url <that file>.
