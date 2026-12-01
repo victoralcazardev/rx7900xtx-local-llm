@@ -38,6 +38,9 @@ and read-only sysfs `check_power_cap()`.
 | Script | Measures |
 |---|---|
 | `coding_suite.py` | Fixed 6-task coding agent suite (`bench/coding_suite_tasks/`, git worktrees, `--smoke`, `--verify-fixtures`, `--rescore`, `--compare`). Design: [`ENGINES-EXPERIMENTS.md`](../docs/ENGINES-EXPERIMENTS.md#coding-suite-design-b1a-2026-10-18). |
+| `depth_http.py` | Engine-agnostic decode/prefill depth sweep over `/v1/chat/completions` (works with `nib`, `maya`, `llama-server`, `Strata`). |
+| `gsm8k_http.py` | Engine-agnostic greedy GSM8K accuracy runner over `/v1/chat/completions` (or `--raw` `/v1/completions`). |
+| `needle_http.py` | Engine-agnostic seeded multi-needle long-context retrieval over `/v1/chat/completions`. |
 | `spec_depth_bench.py` | Primary fixed-depth speed & speculative A/B sweep (`--depth`, `--variants`, `--kv`, `--extra`, `--temperature`). |
 | `longctx_quality.py` | Spanish RULER multi-needle retrieval across depths (32K/128K/240K) and KV/MTP variants (`--output`, `--ctx`, `--mtp-n`, `--extra`). Exits nonzero on incomplete streams. |
 | `strata_longctx_quality.py` | Adapter running `longctx_quality.py` retrieval against an already-running Strata server. |
