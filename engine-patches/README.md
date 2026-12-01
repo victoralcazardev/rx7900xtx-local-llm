@@ -20,7 +20,7 @@ after its base instead (`…-b<N>.patch`).
 | `tests-kvmix-cases-b12633.patch` | b12633 | the local FlashAttention op cases for the Qwen3.8 shape (head 256, GQA 6): the `q8_0`/`q5_1` and `q8_0`/`q8_0` eval widths, the tile boundary, KV pad, permuted KV, softcap, long context, and the two agent-depth perf sets |
 | `pr30792-q5_1-b12633.patch` | b12633 (PR #30792 rebased) | native `q8_0` KV plus the local `q5_1` V loader in the `flash_attn_tile` kernel, `ne[1] <= 8` guard |
 | `nib-reasoning-budget-2e16cf0.patch` | [Chromadera/nib](https://github.com/Chromadera/nib) `2e16cf0` (not a llama.cpp base: apply by hand, `build_engine.py` does not build Nib) | `nib serve --reasoning-budget N`: closes the thinking block after N tokens, MTP-safe ([checks](../results/20261125-nib-reasoning-budget/README.md)) |
-| `nib-reasoning-budget-9c32475.patch` | Chromadera/nib `main` `9c32475` (apply by hand) | the same `--reasoning-budget N`, ported from the v0.2.2 copy with `git apply --3way`; one help-text conflict in `src/main.cpp` merged (keeps upstream `--fp8-prefill`). Built 2026-11-29 for [queue Q1](../docs/ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29) |
+| `nib-reasoning-budget-80d96d0.patch` | Chromadera/nib `main` `9c32475` / `80d96d0` / `1b74907`+PR #20 (apply by hand) | the same `--reasoning-budget N` rebased onto `main` (keeps upstream `--fp8-prefill`; active since 2026-11-29) |
 
 The two llama.cpp patches are byte-identical copies of the patches under
 [`results/20261122-engine-b12633/`](../results/20261122-engine-b12633/README.md), which stay the

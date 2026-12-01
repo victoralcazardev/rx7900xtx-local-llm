@@ -41,8 +41,11 @@ def read(path: pathlib.Path) -> int | None:
         return None
 
 
+_SERVER_COMMS = ("llama-server", "nib", "maya-ik2")
+
+
 def server_pid(pid: int, proc: pathlib.Path = PROC) -> int | None:
-    """pid itself if it is llama-server, else its first llama-server descendant (breadth-first)."""
+    """pid itself if it is a model server (llama-server/nib/maya-ik2), else its first matching descendant."""
     queue, seen = [pid], set()
     while queue:
         p = queue.pop(0)
@@ -50,7 +53,8 @@ def server_pid(pid: int, proc: pathlib.Path = PROC) -> int | None:
             continue
         seen.add(p)
         try:
-            if (proc / str(p) / "comm").read_text().startswith("llama-server"):
+            comm = (proc / str(p) / "comm").read_text().strip()
+            if comm.startswith(_SERVER_COMMS):
                 return p
             for children in (proc / str(p) / "task").glob("*/children"):
                 queue += [int(c) for c in children.read_text().split()]

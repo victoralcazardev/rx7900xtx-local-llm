@@ -198,8 +198,6 @@ def _harness_targets() -> list[dict] | None:
     return harness.get("targets", [])
 
 
-
-
 def main() -> int:
     manifest_problems, warnings = validate_manifest()
     print("== manifest (models.toml) ==")

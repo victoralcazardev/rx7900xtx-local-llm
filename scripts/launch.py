@@ -107,10 +107,10 @@ def _start_gpu_watch(server_pid: int, log_path: pathlib.Path, port: int) -> None
     """Passive sensor logger (read-only) that stops when the server process exits."""
     if IS_WINDOWS:
         return
-    out = open(log_path.with_name(log_path.name + ".gpu.csv"), "w")
-    subprocess.Popen([sys.executable, str(pathlib.Path(__file__).with_name("gpu_watch.py")),
-                      "--pid", str(server_pid), "--port", str(port)],
-                     stdout=out, stdin=subprocess.DEVNULL, start_new_session=True)
+    with open(log_path.with_name(log_path.name + ".gpu.csv"), "w") as out:
+        subprocess.Popen([sys.executable, str(pathlib.Path(__file__).with_name("gpu_watch.py")),
+                          "--pid", str(server_pid), "--port", str(port)],
+                         stdout=out, stdin=subprocess.DEVNULL, start_new_session=True)
 
 
 def main() -> int:
@@ -153,12 +153,14 @@ def main() -> int:
 
     if backend in ("maya", "nib"):
         try:
-            cmd, cwd = server_command(m, model, profile, backend, REPO / "_tmp" / "maya")
+            cmd, cwd = server_command(m, model, profile, backend, REPO / "_tmp" / "maya",
+                                      dry_run=args.dry_run)
         except ManifestError as e:
             print(f"ERROR: {e}", file=sys.stderr)
             return 1
         shown = shlex.join(cmd) + f"  (cwd {cwd})"
     else:
+        cmd, cwd = None, None
         shown = shlex.join(["llama-server"] + build_argv(m, model, profile))
     entry = harness_entry(profile["context"]) or (
         "none (no harness entry for a context below 262144)"
@@ -179,11 +181,12 @@ def main() -> int:
     if args.dry_run:
         return 0
 
-    try:
-        cmd, cwd = server_command(m, model, profile, backend, REPO / "_tmp" / "maya")
-    except ManifestError as e:
-        print(f"ERROR: {e}", file=sys.stderr)
-        return 1
+    if cmd is None:
+        try:
+            cmd, cwd = server_command(m, model, profile, backend, REPO / "_tmp" / "maya")
+        except ManifestError as e:
+            print(f"ERROR: {e}", file=sys.stderr)
+            return 1
 
     alive = running_servers()
     if alive is None:

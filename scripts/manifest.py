@@ -37,9 +37,8 @@ LOCAL_262K_CONTEXT = 262144  # single source of truth for the local-262k harness
 _HIP_KV_VALID = {("q4_0", "q4_0"), ("q8_0", "q8_0"), ("f16", "f16"), ("bf16", "bf16")}
 # "hip-kvmix" engine: a build compiled with -DGGML_CUDA_FA_QUANTS that adds K q8_0 + V q5_1/q4_1.
 _HIP_KVMIX_VALID = _HIP_KV_VALID | {("q8_0", "q5_1"), ("q8_0", "q4_1")}
-# "hip-inkling" engine: the GodGMN/llama.cpp `inkling-rdna3` fork (Inkling-2-Mini only), built with the
-# same GGML_CUDA_FA_QUANTS list as hip-kvmix (results/20261122-inkling-rdna3-fork/BUILD.md).
-_HIP_KV_BY_BACKEND = {"hip": _HIP_KV_VALID, "hip-kvmix": _HIP_KVMIX_VALID, "hip-inkling": _HIP_KVMIX_VALID}
+_HIP_KV_BY_BACKEND = {"hip": _HIP_KV_VALID, "hip-kvmix": _HIP_KVMIX_VALID}
+_SAMPLING_KEYS = ("temp", "top_p", "top_k", "min_p")
 # "maya" engine: a checkout of GodGMN/maya-inkling-mini `hip-port` (Inkling-2-Mini only, not llama.cpp; see
 # docs/ENGINES.md). Its server reads a JSON run config built from the port's gfx1100 preset plus the profile;
 # a profile's kv pair maps to IK2_KV (one cache type for K and V).
@@ -297,10 +296,9 @@ def build_argv(m: Manifest, model: Model, profile: dict) -> list[str]:
     ]
     if uses_vision(model, profile):
         argv += ["--mmproj", str(model.mmproj)]
-    for key, flag in (("temp", "--temp"), ("top_p", "--top-p"),
-                       ("top_k", "--top-k"), ("min_p", "--min-p")):
+    for key in _SAMPLING_KEYS:
         if key in model.sampling:
-            argv += [flag, str(model.sampling[key])]
+            argv += [f"--{key.replace('_', '-')}", str(model.sampling[key])]
     argv += list(m.default_flags)
     if "spec_n_max" in profile:
         argv += ["--spec-type", profile.get("spec_type", "draft-mtp"),
@@ -322,9 +320,9 @@ def server_executable(m: Manifest, backend: str) -> pathlib.Path:
 
 
 def server_command(m: Manifest, model: Model, profile: dict, backend: str,
-                   config_dir: pathlib.Path) -> tuple[list[str], pathlib.Path]:
+                   config_dir: pathlib.Path, *, dry_run: bool = False) -> tuple[list[str], pathlib.Path]:
     """(command, cwd) that serves `model`/`profile` on [defaults].port. llama.cpp backends: the binary plus
-    build_argv. maya: writes <config_dir>/<alias>.maya.json and runs the port's OpenAI server on it."""
+    build_argv. maya: writes <config_dir>/<alias>.maya.json (unless dry_run) and runs the port's OpenAI server."""
     if backend == "nib":
         return _nib_command(m, model, profile)
     if backend != "maya":
@@ -337,9 +335,8 @@ def server_command(m: Manifest, model: Model, profile: dict, backend: str,
     if not python.exists():
         raise ManifestError(f"{python} does not exist: create the port's venv (docs/ENGINES.md)")
     preset = json.loads(_read_text(engine / MAYA_PRESET))
-    sampling = {name: model.sampling[key] for key, name in
-                (("temp", "temperature"), ("top_p", "top_p"), ("top_k", "top_k"), ("min_p", "min_p"))
-                if key in model.sampling}
+    sampling = {("temperature" if key == "temp" else key): model.sampling[key]
+                for key in _SAMPLING_KEYS if key in model.sampling}
     config = {
         "backend": preset["backend"], "exe": preset["exe"],
         "args": ["--model", str(model.gguf), "--max-context", str(profile["context"]),
@@ -348,9 +345,10 @@ def server_command(m: Manifest, model: Model, profile: dict, backend: str,
         "tokenizer": preset["tokenizer"], "model_name": preset["model_name"],
         "sampling": sampling, "cwd": str(engine),
     }  # the preset's reasoning_effort is dropped: requests get the vendor default, as on llama-server
-    config_dir.mkdir(parents=True, exist_ok=True)
     path = config_dir / f"{model.alias}.maya.json"
-    path.write_text(json.dumps(config, indent=2) + "\n")
+    if not dry_run:
+        config_dir.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(config, indent=2) + "\n")
     return [str(python), "serve/server.py", "--engine", "maya", "--config", str(path),
             "--port", str(m.default_port), "--tokenizer", config["tokenizer"]], engine
 
@@ -366,10 +364,9 @@ def _nib_command(m: Manifest, model: Model, profile: dict) -> tuple[list[str], p
             "--sparse-pages", str(profile.get("sparse_pages", 0))]
     if "ubatch" in profile:  # prefill micro-batch; 1024 engages the RDNA3 prefill path of nib >= 80d96d0
         cmd += ["--ubatch", str(profile["ubatch"])]
-    for key, flag in (("temp", "--default-temp"), ("top_p", "--default-top-p"),
-                      ("top_k", "--default-top-k"), ("min_p", "--default-min-p")):
+    for key in _SAMPLING_KEYS:
         if key in model.sampling:
-            cmd += [flag, str(model.sampling[key])]
+            cmd += [f"--default-{key.replace('_', '-')}", str(model.sampling[key])]
     if "reasoning_budget" in profile:  # thinking cap; needs the engine-patches/nib-reasoning-budget patch
         cmd += ["--reasoning-budget", str(profile["reasoning_budget"])]
     return _with_arch_hip_runtime(m, cmd + ["--host", "127.0.0.1", "--port", str(m.default_port)]), engine

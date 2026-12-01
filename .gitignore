@@ -36,8 +36,10 @@ hf_token*
 *.key
 
 # Per-user agent/editor state (settings, sessions, caches)
+.agents/
 .atl/
 .claude/
+.codegraph/
 .omp/
 .codex/
 .opencode/
@@ -45,7 +47,6 @@ hf_token*
 .idea/
 *.swp
 .DS_Store
-
 
 # Private ODD working notes (never published)
 odd/

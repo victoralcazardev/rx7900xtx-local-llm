@@ -27,15 +27,15 @@ body:
     attributes:
       label: Environment
       description: >
-        GPU model/VRAM/board, power cap, OS/kernel, Mesa version, ROCm runtime + compiler,
-        llama.cpp commit/build, Python version.
+        GPU model/VRAM/board, power cap, OS/kernel, ROCm runtime, engine (nib / maya / llama.cpp /
+        Strata) + commit/build, model alias/profile, Python version.
       placeholder: |
         GPU: AMD Radeon RX 7900 XTX, 24 GB
         Power cap: 272 W
-        OS/kernel: CachyOS, kernel 7.2.11
-        Mesa: 26.2.4
-        ROCm runtime: 7.2.4
-        llama.cpp: b11718 (own hip-kvmix build)
+        OS/kernel: CachyOS, kernel 6.x
+        ROCm runtime: hip-runtime-amd 10.1 (Arch generic)
+        Engine: nib 1b74907 + PR #20 (or llama.cpp v0.9.0 hip-kvmix)
+        Model/profile: inkling2-mini-huihui-nib / 262k-nib
         Python: 3.14
     validations:
       required: true

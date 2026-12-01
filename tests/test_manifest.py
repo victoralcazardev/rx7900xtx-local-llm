@@ -469,14 +469,6 @@ class TestValidate(unittest.TestCase):
         profile = {"context": 131072, "kv": ["q8_0", "q5_1"]}
         manifest.validate(self.m, model, "p", profile, "hip-kvmix")  # no raise
 
-    def test_hip_inkling_uses_kvmix_kv_rules(self):
-        model = self._model()
-        manifest.validate(self.m, model, "p", {"context": 131072, "kv": ["q8_0", "q5_1"]},
-                          "hip-inkling")  # no raise
-        with self.assertRaises(manifest.ManifestError):
-            manifest.validate(self.m, model, "p", {"context": 131072, "kv": ["q4_0", "q5_1"]},
-                              "hip-inkling")
-
     def test_hip_kv_types_still_enforced_under_kvmix(self):
         model = self._model()
         profile = {"context": 131072, "kv": ["q4_0", "q5_1"]}

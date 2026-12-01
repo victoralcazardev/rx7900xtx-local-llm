@@ -109,7 +109,7 @@ def main():
                         print(v, task, rep, t.get('cache_n'), t.get('prompt_n'), round(t.get('predicted_per_second', 0), 2),
                               t.get('draft_n_accepted'), t.get('draft_n'), flush=True)
             finally:
-                mon.running = False; mon.thread.join(timeout=3)
+                mon.stop()
                 if proc.poll() is None:
                     os.killpg(proc.pid, signal.SIGTERM)
                     try: proc.wait(timeout=20)

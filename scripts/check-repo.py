@@ -46,8 +46,9 @@ SECRET_PATTERNS = [
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 # Addresses that are deliberately public in this repo (e.g. a maintainer contact address).
 # Empty by default: nothing has earned a place here yet.
-# Reserved RFC 2606 `.example` address quoted by a model answer in a refusal-check raw file.
-EMAIL_ALLOWLIST: set[str] = {"security@first-national-bank-secure.example"}
+EMAIL_ALLOWLIST: set[str] = set()
+# RFC 2606 reserved example domains (safe synthetic addresses in docs and refusal-check raw logs).
+EXAMPLE_EMAIL_DOMAINS = (".example", "@example.com", "@example.net", "@example.org")
 
 # Common Spanish words this project's own writing tends to leak (see docs/STYLE.md §1/§4).
 SPANISH_WORDS = (
@@ -183,7 +184,7 @@ def check_secrets(rel: str, text: str, problems: dict[str, list[str]]) -> None:
             problems.setdefault(rel, []).append(f"line {line_of(text, m.start())}: looks like a {label}")
     for m in EMAIL_RE.finditer(text):
         addr = m.group(0)
-        if addr in EMAIL_ALLOWLIST:
+        if addr in EMAIL_ALLOWLIST or addr.lower().endswith(EXAMPLE_EMAIL_DOMAINS):
             continue
         problems.setdefault(rel, []).append(f"line {line_of(text, m.start())}: email address {addr!r}")
 

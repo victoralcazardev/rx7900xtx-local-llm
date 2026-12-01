@@ -12,7 +12,6 @@ models_root = "/path/to/Models"
 vulkan = ""
 hip = ""
 hip-kvmix = ""
-hip-inkling = ""  # optional: GodGMN inkling-rdna3 fork, Inkling-2-Mini only (docs/ENGINES.md)
 nib = ""  # optional: Chromadera/nib checkout with build/nib, Inkling-2-Mini only, Q8_0 + NVFP4 GGUFs (docs/ENGINES.md)
 maya = ""  # optional: GodGMN maya-inkling-mini hip-port checkout with build-ik2/ and .venv/, Inkling-2-Mini only (docs/ENGINES.md)
 

@@ -103,6 +103,17 @@ class TestSelfSecretPaths(unittest.TestCase):
         check_repo.check_secrets("tests/test_check_repo.py", "token = sk-" + "a" * 24, problems)
         self.assertIn("tests/test_check_repo.py", problems)
 
+    def test_rfc2606_example_emails_are_exempt(self):
+        problems: dict[str, list[str]] = {}
+        check_repo.check_secrets(
+            "doc.md",
+            "alerts@meridian-trust-bank.example and user@example.com",
+            problems,
+        )
+        self.assertNotIn("doc.md", problems)
+        check_repo.check_secrets("doc.md", "real@" + "company.org", problems)
+        self.assertIn("doc.md", problems)
+
 
 class TestCheckFilenameSpanish(unittest.TestCase):
     def test_english_filename_is_clean(self):

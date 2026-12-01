@@ -70,8 +70,13 @@ class ApplyAllTest(unittest.TestCase):
 
 
 class LoadSettingsTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = pathlib.Path(self.tmp.name)
+
     def write(self, name, text):
-        p = pathlib.Path(tempfile.mkdtemp()) / name
+        p = self.root / name
         p.write_text(text)
         return p
 

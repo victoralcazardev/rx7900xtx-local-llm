@@ -12,10 +12,9 @@
 # - Optional profile keys: `backend` (overrides the model's), `vision = false`
 #   (skip loading the mmproj) and `vram_gib` (MEASURED peak of the process with a full
 #   context; launch.py warns if that much free VRAM + 0.5 GiB isn't available). Engines:
-#   hip (official), hip-kvmix (own build with K q8_0 + V q5_1/q4_1), hip-inkling (GodGMN
-#   `inkling-rdna3` fork, Inkling-2-Mini only), maya (GodGMN `maya-inkling-mini` HIP port, not llama.cpp,
-#   Inkling-2-Mini only; profile keys `chunk` and `env` feed its run config, kv is ["fp8","fp8"] or
-#   ["f16","f16"]), vulkan. See docs/measurements/ and docs/ENGINES.md.
+#   hip (official), hip-kvmix (own build with K q8_0 + V q5_1/q4_1), maya (GodGMN `maya-inkling-mini`
+#   HIP port, not llama.cpp, Inkling-2-Mini only; profile keys `chunk` and `env` feed its run config,
+#   kv is ["fp8","fp8"] or ["f16","f16"]), nib (Chromadera/nib), vulkan. See docs/ENGINES.md.
 # - `default_alias`/`default_profile`: the launcher fallback when `scripts/launch.py` is called with
 #   no alias — the setup last in use, not a recommendation; pick the alias per task
 #   (docs/DECISIONS.md, 2026-11-23).
@@ -133,7 +132,6 @@ top_k = 256
 min_p = 0.0
 
 [models.inkling2-mini-huihui-nib.profiles."262k-nib"]
-backend = "nib"
 context = 262144
 kv = ["q8_0", "q8_0"]
 sparse_pages = 224
@@ -165,7 +163,6 @@ min_p = 0.0
 
 # Sparse 224 = Nib's Quest page-sparse attention (the long-context speed); 0 = dense. Vision on: 21.50 GiB at 262,848.
 [models.inkling2-mini-unbound-nib.profiles."262k-nib"]
-backend = "nib"
 context = 262144
 kv = ["q8_0", "q8_0"]
 sparse_pages = 224
@@ -191,7 +188,6 @@ temp = 1.0
 min_p = 0.0
 
 [models.inkling2-mini-unc-q8d.profiles."262k-maya"]
-backend = "maya"
 context = 262144
 kv = ["fp8", "fp8"]
 chunk = 2048
@@ -199,26 +195,19 @@ env = { IK2_PAGED_KV = "1", ROCBLAS_TENSILE_LIBPATH = "/opt/rocm/lib/rocblas/lib
 vision = false
 vram_gib = 21.6
 
-# ---------------------------------------------------------------------------
-# Strata (docs/sop/strata.md): its own engine, clone and run config, not launched by launch.py.
-# `python3 scripts/strata.py apply` writes each `[strata.<model>]` table into <strata_dir>/<config> (local.toml has
-# strata_dir): keys replace the run config's, `env` is merged. `user_args` is Strata's list of hand-set engine
-# options, applied by every setup run and start on top of setup's generated `args`.
-# No Strata model is installed (2026-11-23; the SC117 run of 2026-11-22 read a shard from the HDD and was removed:
-# results/20261122-strata-0219-sc117/; reinstall on the NVMe per docs/sop/strata.md). The Unsloth UD-IQ2_XS trial on v0.2.11 decoded at 2.6-8.2 tok/s (7.1-10.8
-# with the squeeze arm), below the 15 tok/s floor, because its experts did not fit GPU + RAM (file tier 20.2 / 11.5 GiB,
-# 24-51 GB read from the drive per request), and every Flash-Next set was then deleted
-# (results/20261105-strata-unsloth-ud-iq2xs/). The clone and its engine stay for Qwen4; add a table back per
-# docs/sop/strata.md when a model is installed again.
 # 315,392 (2026-11-23, results/20261123-inkling-315k/): same file and env as 262k-maya; FP8 KV grows 16 KiB/token.
 # Peak 22,874 MiB on the whole device (desktop included) of 24,560 during a 315,136-token cold prefill (~1.6 GiB
 # free; 352,256 peaked at 23,577, ~1.0 GiB free, so it was not adopted); retrieval exact at 5%, 50% and 95%
 # (prefill 271-272 s). omp wires it as local-315k (contextWindow 315392) and compacts it at 75% (DECISIONS.md, 2026-11-24).
 [models.inkling2-mini-unc-q8d.profiles."315k-maya"]
-backend = "maya"
 context = 315392
 kv = ["fp8", "fp8"]
 chunk = 2048
 env = { IK2_PAGED_KV = "1", ROCBLAS_TENSILE_LIBPATH = "/opt/rocm/lib/rocblas/library" }
 vision = false
 vram_gib = 22.4
+
+# ---------------------------------------------------------------------------
+# Strata (docs/sop/strata.md): its own engine, clone and run config, not launched by launch.py.
+# No Strata model is installed (2026-11-23); add a `[strata.<model>]` table per docs/sop/strata.md
+# when a model is installed again.
