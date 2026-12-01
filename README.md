@@ -50,7 +50,7 @@ Every layer runs on the GPU, so CPU and RAM barely matter ([`hardware/`](docs/ha
 Requires **Python 3.11+** (stdlib only) and the ROCm runtime.
 
 1. **Engine & model**:
-   - **Inkling-2-Mini (Nib, default)**: grab [`nib-1b74907-pr20-rocm10-gfx1100`](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases/tag/nib-1b74907-pr20-rocm10-gfx1100),
+   - **Inkling-2-Mini (Nib, launcher fallback)**: grab [`nib-1b74907-pr20-rocm10-gfx1100`](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases/tag/nib-1b74907-pr20-rocm10-gfx1100),
      download `GSQ-RCO/Huihui-Inkling-2-Mini-abliterated-GSQ-RCO-IQ3_S.gguf` from
      [`huihui-ai/Huihui-Inkling-2-Mini-abliterated-GGUF`](https://huggingface.co/huihui-ai/Huihui-Inkling-2-Mini-abliterated-GGUF),
      plus `mtp.safetensors` ([`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini))
