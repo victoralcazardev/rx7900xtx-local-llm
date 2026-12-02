@@ -71,10 +71,15 @@ class TestCeiling(unittest.TestCase):
     def test_speculative_step_cost_and_per_depth_accept(self):
         p = profile(depths=[1000, 2000],
                     spec={"drafts": 3, "draft_layer_gb": 0.5, "draft_head_gb": 0.5, "accept": {"1000": 2.0}})
+        p["spec"]["accept"]["2000"] = 0.0
         res = ceiling.evaluate(p)["decode"]
         self.assertEqual(res["1000"]["gb_per_step"]["draft"], 3.0)  # 3 autoregressive passes
         self.assertEqual(res["1000"]["decode_tok_s"], [230.8, 230.8])  # 3 tokens / 13 ms
-        self.assertEqual(res["2000"]["tokens_per_step"], 1)  # no accept for that depth
+        p["spec"]["accept"]["2000"] = 0.5
+        self.assertEqual(ceiling.evaluate(p)["decode"]["2000"]["tokens_per_step"], 1.5)
+        del p["spec"]["accept"]["2000"]
+        with self.assertRaisesRegex(ValueError, "no entry for depth 2000"):
+            ceiling.evaluate(p)
         block = ceiling.evaluate(profile(spec={"drafts": 7, "draft_passes": 1, "draft_layer_gb": 1.0}))
         self.assertEqual(block["decode"]["1000"]["gb_per_step"]["draft"], 1.0)
 

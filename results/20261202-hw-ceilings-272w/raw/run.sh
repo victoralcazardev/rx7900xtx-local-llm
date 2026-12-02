@@ -3,7 +3,9 @@
 #
 # usage (from the repo root):
 #   systemd-inhibit --what=sleep:idle --mode=block env IA_BENCH_INHIBITED=1 \
-#     bash results/20261202-hw-ceilings-272w/raw/run.sh
+#     bash results/20261202-hw-ceilings-272w/raw/run.sh [OUT_JSON]
+# OUT_JSON defaults to measurements.json next to this script; a re-run after a ROCm/driver update
+# passes a new dated result path instead of overwriting this record.
 # LOCAL_MANIFEST picks local*.toml; its [build] hip_runtime_lib (when set) goes first on
 # LD_LIBRARY_PATH and ldd must show libamdhip64.so.7 resolving to it. The binary goes to
 # /tmp/hw_ceilings, never into results/.
@@ -19,7 +21,7 @@ fi
 
 /opt/rocm/bin/hipcc -O3 --offload-arch=gfx1100 "$here/hw_ceilings.hip" -lrocblas -o /tmp/hw_ceilings
 
-exec python3 - "$repo" "$here/measurements.json" <<'PY'
+exec python3 - "$repo" "${1:-$here/measurements.json}" <<'PY'
 import json, os, pathlib, subprocess, sys, threading, time
 
 repo, out_path = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
@@ -68,23 +70,40 @@ before = dict(edge_c=temp_c("edge"), hotspot_c=temp_c("junction"))
 peak = dict(hotspot_c=before["hotspot_c"], sclk_mhz=0, mclk_mhz=0)
 proc = subprocess.Popen([BIN], env=env, stdout=subprocess.PIPE, text=True)
 stop = threading.Event()
+sample_error = []
 
 
 def sample():
-    while not stop.is_set():
-        peak["hotspot_c"] = max(peak["hotspot_c"], temp_c("junction"))
-        peak["sclk_mhz"] = max(peak["sclk_mhz"], active_mhz("pp_dpm_sclk") or 0)
-        peak["mclk_mhz"] = max(peak["mclk_mhz"], active_mhz("pp_dpm_mclk") or 0)
-        if peak["hotspot_c"] >= 100:
-            proc.send_signal(2)  # SIGINT; the run is aborted below
-        time.sleep(0.1)
+    try:
+        while not stop.is_set():
+            peak["hotspot_c"] = max(peak["hotspot_c"], temp_c("junction"))
+            peak["sclk_mhz"] = max(peak["sclk_mhz"], active_mhz("pp_dpm_sclk") or 0)
+            peak["mclk_mhz"] = max(peak["mclk_mhz"], active_mhz("pp_dpm_mclk") or 0)
+            if peak["hotspot_c"] >= 100:
+                proc.send_signal(2)  # SIGINT; the run is aborted below
+            time.sleep(0.1)
+    except Exception as e:  # no telemetry means no thermal guard: stop the GPU work
+        sample_error.append(repr(e))
+        proc.send_signal(2)
 
 
 th = threading.Thread(target=sample, daemon=True)
 th.start()
-stdout, _ = proc.communicate(timeout=600)
+try:
+    stdout, _ = proc.communicate(timeout=600)
+except subprocess.TimeoutExpired:
+    proc.send_signal(2)
+    try:
+        proc.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        proc.kill()  # a microbenchmark, not a server mid-prefill
+        proc.wait()
+    stop.set()
+    sys.exit("run.sh: hw_ceilings timed out after 600 s and was stopped")
 stop.set()
 th.join()
+if sample_error:
+    sys.exit(f"run.sh: telemetry sampling failed ({sample_error[0]}); run aborted")
 if proc.returncode != 0 or peak["hotspot_c"] >= 100:
     sys.exit(f"run.sh: hw_ceilings failed (exit {proc.returncode}, peak hotspot {peak['hotspot_c']} C)")
 res = json.loads(stdout)
@@ -107,6 +126,7 @@ res.update(
         dispatch_us="median per-kernel time over 1,000 empty kernels",
         reps="warm-up then median of 20 (bandwidth), 15 (GEMM), 11 (dispatch) timed reps"),
 )
+out_path.parent.mkdir(parents=True, exist_ok=True)
 out_path.write_text(json.dumps(res, indent=2) + "\n")
 print(json.dumps(res, indent=2))
 PY

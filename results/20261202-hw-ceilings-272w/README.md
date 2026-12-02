@@ -31,6 +31,9 @@ LOCAL_MANIFEST=<your local*.toml> systemd-inhibit --what=sleep:idle --mode=block
 | Dispatch, direct launch | 1,000 empty kernels | 2.54 µs/kernel | median of 11 |
 | Dispatch, HIP graph replay | 1,000 empty kernels | 2.54 µs/kernel | no per-kernel saving at this size |
 
+A second run the same day (after the guard fixes, written to a scratch path) gave 905.6 GB/s read-only and
+115.2 TFLOPS FP16 at `8192^3` (peak hotspot 79 °C): within 0.4% and 1.7% of the table, the run-to-run noise.
+
 Read-only bandwidth is 94% of the 960 GB/s spec. The cache bandwidth stays unmeasured, so the optimistic bound
 below treats re-reads that could hit the cache as free.
 

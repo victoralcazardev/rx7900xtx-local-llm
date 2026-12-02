@@ -32,9 +32,10 @@ Copy `hw` from `ceilings.md` (measured inputs, never spec sheets), fill `bytes` 
 python3 scripts/ceiling.py results/<YYYYMMDD>-<topic>/raw/profiles/*.json
 ```
 
-Read it against [`ceilings.md`](../measurements/ceilings.md): near the optimistic end the step is
-bandwidth-bound and only structural levers (drafter, quant) move it; near the conservative end,
-per-launch and per-kernel work is the headroom.
+Read it against [`ceilings.md`](../measurements/ceilings.md). The `[conservative, optimistic]` range
+only spans byte-model assumptions (loop re-reads from VRAM vs. from cache), not launch overhead: an
+actual rate far below both ends means compute or per-kernel overhead is the headroom; whether
+launches bind is the separate `dispatch_floor_ms` / `dispatch_bound` check (needs `kernels_per_step`).
 
 ## 2. Lever order
 
@@ -101,6 +102,7 @@ A setup that fails one gate is not adopted or published, however fast it is. Res
 ## Re-run the hardware baseline after a major version
 
 A ROCm, rocBLAS or kernel-driver major version: re-run
-`results/20261202-hw-ceilings-272w/raw/run.sh` under `systemd-inhibit` and update
+`results/20261202-hw-ceilings-272w/raw/run.sh results/<YYYYMMDD>-hw-ceilings-272w/raw/measurements.json`
+under `systemd-inhibit` (a new dated result; never overwrite the 2026-12-02 record) and update
 [`ceilings.md`](../measurements/ceilings.md) before comparing anything, since a stale ceiling has
 already supported a wrong recommendation.

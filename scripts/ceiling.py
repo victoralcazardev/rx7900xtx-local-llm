@@ -49,7 +49,9 @@ def decode_step(p: dict, depth: int) -> dict:
         floor = arch["kernels_per_step"] * hw["graph_dispatch_us"] * 1e-6
         t_cons, t_opt = max(t_cons, floor), max(t_opt, floor)
     accept = per_depth(spec.get("accept", 0), depth) if spec else 0
-    tokens = 1 + (accept or 0)
+    if accept is None:  # a missing measurement is not zero accepted drafts
+        raise ValueError(f"{p.get('name')}: spec.accept has no entry for depth {depth}")
+    tokens = 1 + accept
     return dict(gb_per_step=dict(main=round(main, 3), loop=round(loop, 3), kv=round(kv, 3),
                                  draft=round(draft, 3)),
                 tokens_per_step=round(tokens, 3),

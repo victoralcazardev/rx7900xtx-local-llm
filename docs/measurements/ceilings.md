@@ -110,5 +110,5 @@ crosses 2.0 today.
 ## Re-run
 
 After a ROCm, rocBLAS or kernel-driver major version, re-run
-`results/20261202-hw-ceilings-272w/raw/run.sh` and update this page before trusting a comparison
+`results/20261202-hw-ceilings-272w/raw/run.sh` into a new dated result folder and update this page before trusting a comparison
 (procedure: [`../sop/optimize-setup.md`](../sop/optimize-setup.md)).
