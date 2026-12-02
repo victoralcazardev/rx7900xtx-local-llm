@@ -8,14 +8,21 @@ Conditions and raw data:
 
 - **Read-only VRAM bandwidth is 902.3 GB/s at 1 GiB** (94% of the 960 GB/s spec): the denominator of
   every decode ceiling below.
-- **Decode runs at roughly 30-75% of its bandwidth ceiling** at the operating fill: 51.0-73.6% for
-  `inkling2-mini-huihui-nib` at 259K, 33.7-46.7% for `inkling2-mini-unc-q8d` at 131K, 29.8% for the
-  27B at 64K.
+- **The ceiling is a bandwidth-only upper bound, not reachable headroom.** It ignores dequantization,
+  attention compute, drafter/verify sync and launches. Best engines reach about 55-86% of bandwidth
+  at batch 1 ([reference](#reference-what-engines-reach-at-batch-1)), so the gap below is mostly
+  those costs, not idle engine capacity.
+- **Nib is at or near that state of the art**: 51.0-73.6% for `inkling2-mini-huihui-nib` (IQ3_S) and
+  77.8-120.7% for `inkling2-mini-unbound-nib` (NVFP4) at 259K; maya (`inkling2-mini-unc-q8d`, the
+  fallback) is at 33.7-46.7% at 131K. Remaining headroom is in per-quant kernels (IQ3_S, Q4), an
+  engine change, not a flag.
 - **The Unbound conservative bound over-counts**: `inkling2-mini-unbound-nib` decodes 116.4 tok/s
   against a conservative 96.4 (120.7%), because the byte model ignores Nib's page-sparse KV; read
   that row as a range.
-- **Prefill reaches 28-38% of the weights-only FP16 ceiling** on the Nib Inkling setups, 12-32% on
-  maya (`inkling2-mini-unc-q8d`), and 31% on the 27B (ceilings 10,852 and 2,170 tok/s).
+- **Prefill reaches 28-38% of the weights-only FP16 ceiling** (10,852 tok/s) on the Nib Inkling
+  setups and 12-32% on maya.
+- **Qwen3.8-27B has no valid efficiency number**: it is parked until Qwen4, and its profile mixed an
+  empty-context acceptance with a 64K essay run ([why](#parked-qwen38-27b-profile)).
 - **HIP graph replay saves nothing for empty kernels** (2.54 µs direct and replay). No setup has a
   measured `kernels_per_step`, so the dispatch floor is not checked yet.
 - **Every bound ratio stays below 2.0** (1.00-1.83), so each setup publishes a ceiling range and a
@@ -74,12 +81,10 @@ byte split per profile is in
 | `inkling2-mini-unc-q8d` | 32,768 | [200.5, 321.5] | 90.0 | 28.0-44.9 |
 | `inkling2-mini-unc-q8d` | 131,072 | [147.6, 204.3] | 68.9 | 33.7-46.7 |
 | `inkling2-mini-unc-q8d` | 262,144 | [109.3, 137.4] | 53.6 | 39.0-49.0 |
-| `huihui-iq3s-mtp` | 65,536 | [169.9, 169.9] | 50.6 | 29.8 |
 
 Actuals: Nib rows
 [`20261201-huihui-gsqrco-tintero-nib`](../../results/20261201-huihui-gsqrco-tintero-nib/README.md),
-`maya-ik2` [`20261123-inkling-round`](../../results/20261123-inkling-round/README.md), the 27B
-[`../models/qwen38-27b.md`](../models/qwen38-27b.md).
+`maya-ik2` [`20261123-inkling-round`](../../results/20261123-inkling-round/README.md).
 
 ## Prefill: ceiling vs. actual
 
@@ -88,7 +93,6 @@ Actuals: Nib rows
 | `inkling2-mini-huihui-nib` | 7,800-258,790 | 10,852 | 3,058-3,600 | 28.2-33.2 |
 | `inkling2-mini-unbound-nib` | 7,800-258,790 | 10,852 | 3,391-4,150 | 31.2-38.2 |
 | `inkling2-mini-unc-q8d` | 512-262,144 | 10,852 | 1,298-3,429 | 12.0-31.6 |
-| `huihui-iq3s-mtp` | 65,536 | 2,170 | 674.1 | 31.1 |
 
 ## Assumptions
 
@@ -98,8 +102,28 @@ Actuals: Nib rows
 - The loop uses per-layer uniform bytes: layers 6-17 of 24 run 3 passes
   ([`inkling-2-mini.md`](../models/inkling-2-mini.md)).
 - Full KV is counted per token; Nib's page-sparse path reads less.
-- 27B MTP n=3 accepts 3.16 tokens per step (0.72,
-  [`speculative.md`](speculative.md)); prefill uses MFU 1.0, weights only.
+- Prefill uses MFU 1.0, weights only.
+
+## Parked Qwen3.8-27B profile
+
+[`huihui-iq3s-mtp.json`](../../results/20261202-hw-ceilings-272w/raw/profiles/huihui-iq3s-mtp.json)
+stays in the result as raw evidence, but its 29.8% is withdrawn: the 3.16 tokens per step come from an
+empty-context probe ([`speculative.md`](speculative.md)) while the 50.6 tok/s is a 64K essay run with
+unknown acceptance, and the copy task of that same run reached 166.8 tok/s, at its ceiling. The 27B
+is parked until Qwen4 ([`DECISIONS.md`](../DECISIONS.md)).
+
+## Reference: what engines reach at batch 1
+
+| Engine, hardware, model | Share of bandwidth | Source |
+|---|---:|---|
+| TensorRT-LLM, 2xH100 / 4xA100, MPT-7B and Llama2-70B, 512-token prompts | 60% / 55% MBU | [Databricks, 2023-10-12](https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices) |
+| llama.cpp ROCm, one RX 7900 XTX, Qwen3.8-27B Q4_K_XL, empty context | 632.5 GB/s = 65.9% of 960 (70% of our 902.3) | [llama.cpp #28863, 2026-09-13](https://github.com/ggml-org/llama.cpp/issues/28863) |
+| same, Qwen2.5-7B Q8_0 | 776.4 GB/s = 80.9% of 960 (86% of 902.3) | same issue |
+| same card, per-layer GEMVs vs. the lm_head GEMV | ~724 GB/s (75%) vs. 935 GB/s (97.4%) | same issue, comment of 2026-11-19 |
+
+MBU is achieved bandwidth (weights + KV per token / time per token) over peak, the same quantity as
+this page's actual over ceiling without a drafter. The quant changes it more than model size does
+(Q4_K vs. Q8_0 above), which is why IQ3_S rows sit lower than NVFP4 rows here.
 
 ## Wide bounds
 

@@ -69,6 +69,9 @@ Actual decode: Nib rows from [`20261201-huihui-gsqrco-tintero-nib`](../20261201-
 maya from [`20261123-inkling-round`](../20261123-inkling-round/README.md) (the 128K row), Qwen3.8-27B from
 [`docs/models/qwen38-27b.md`](../../docs/models/qwen38-27b.md).
 
+**Correction (same day):** the `huihui-iq3s-mtp` row mixes an empty-context acceptance with a 64K
+essay run, so its 30% is withdrawn; see [`ceilings.md`](../../docs/measurements/ceilings.md#parked-qwen38-27b-profile).
+
 **Stage-2 gate:** every bound ratio is below 2.0, so all four setups go to `scripts/ceiling.py`. The Unbound
 row above 100% shows the conservative byte model over-counts for that setup (Nib's page-sparse KV and
 correlated expert routing across the 8 verified tokens); read it as a range, not a single efficiency.
