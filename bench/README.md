@@ -38,7 +38,8 @@ and read-only sysfs `check_power_cap()`.
 | Script | Measures |
 |---|---|
 | `coding_suite.py` | Fixed 6-task coding agent suite (`bench/coding_suite_tasks/`, git worktrees, `--smoke`, `--verify-fixtures`, `--rescore`, `--compare`). Design: [`ENGINES-EXPERIMENTS.md`](../docs/ENGINES-EXPERIMENTS.md#coding-suite-design-b1a-2026-10-18). |
-| `depth_http.py` | Engine-agnostic decode/prefill depth sweep over `/v1/chat/completions` (works with `nib`, `maya`, `llama-server`, `Strata`). |
+| `depth_http.py` | Engine-agnostic decode/prefill depth sweep over `/v1/chat/completions` (works with `nib`, `maya`, `llama-server`, `Strata`); see [below](#depth_httppy-timing-modes-and-loop-detection). |
+| `gpu_queue.sh` | `flock`-serialized GPU job queue; see [below](#gpu_queuesh). |
 | `gsm8k_http.py` | Engine-agnostic greedy GSM8K accuracy runner over `/v1/chat/completions` (or `--raw` `/v1/completions`). |
 | `needle_http.py` | Engine-agnostic seeded multi-needle long-context retrieval over `/v1/chat/completions`. |
 | `spec_depth_bench.py` | Primary fixed-depth speed & speculative A/B sweep (`--depth`, `--variants`, `--kv`, `--extra`, `--temperature`). |
@@ -49,6 +50,36 @@ and read-only sysfs `check_power_cap()`.
 | `concurrency_bench.py` | Multi-slot (`-np N`) concurrent streaming throughput and VRAM/GTT benchmark. |
 | `summarize.py` | Formats a `depth_bench.py` `kv-*` output folder into a Markdown table. |
 | `probe_ab.py` | Historical wrapper for `sudoingX/qwen38-mtp`'s `probe.py` (kept for [`results/20260927-probe-ab-262k/`](../results/20260927-probe-ab-262k/)). |
+
+## `depth_http.py` timing modes and loop detection
+
+`--timing-mode` fixes one rate source for the whole run; never compare arms measured with
+different sources. Every output row carries `timing_source`.
+
+| Mode | Rates from |
+|---|---|
+| `timings` (default) | the server's `timings` (`prompt_per_second`, `predicted_per_second`; llama.cpp family) |
+| `sse` | a streamed request: `pp = prompt_tokens / TTFT`, `tg = (completion_tokens - 1) / (t_end - t_first)`, token counts from the final `usage` chunk (`pp`/`tg` stay `null` without it; SSE chunks are never counted as tokens) |
+| `auto` | one unmeasured probe (`max_tokens=4`): `timings` when both rates come back, else `sse` |
+
+Each rep's full text (`content` + `reasoning_content` + `reasoning`) is checked for a
+repetition loop (more than half of the word 8-grams repeated, over 50 8-grams). The row's `loops`
+counts looping reps and a warning goes to stderr: their rates are not representative.
+
+## `gpu_queue.sh`
+
+Runs one GPU job at a time under an exclusive `flock` on `$GPU_QUEUE_LOCK` (default
+`${XDG_RUNTIME_DIR:-/tmp}/rx7900xtx-gpu-$UID.lock`); a second job waits. It refuses to start
+while `pgrep -x "llama-server|maya-ik2|nib"` finds a server (`--allow-running` skips that), logs
+start/end timestamps, and exits with the job's exit code.
+
+```bash
+bench/gpu_queue.sh -- python3 bench/coding_suite.py --smoke
+bench/gpu_queue.sh --runner ./my_arm.sh ctl cand ctl   # A-B-A; stops at the first failing arm
+```
+
+Stop a job with `SIGINT` and let it drain (up to 60 s for `maya-ik2`); never `SIGKILL` a server
+mid-prefill.
 
 ## `--extra` and examples
 
