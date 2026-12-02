@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "name": "inkling2-mini-huihui-nib",
+  "gguf": "Huihui-Inkling-2-Mini-abliterated-GSQ-RCO-IQ3_S.gguf",
+  "source": "results/20261202-hw-ceilings-272w/README.md (hand ceiling check)",
+  "hw": {
+    "read_bw_gbs": 902.3,
+    "prefill_tflops": 117.2,
+    "mfu": 1.0,
+    "graph_dispatch_us": 2.54
+  },
+  "bytes": {
+    "dense": 652090368,
+    "experts": 9523298304,
+    "output": 318422016
+  },
+  "arch": {
+    "top_k": 8,
+    "n_experts": 128,
+    "loop_passes": 3,
+    "looped_dense_gb": 0.326045,
+    "looped_experts_gb": 4.761649,
+    "kv_bytes_per_token": 17408,
+    "recurrent_state_gb": 0.0891,
+    "active_params_b": 5.4
+  },
+  "depths": [
+    7800,
+    33400,
+    138000,
+    258790
+  ],
+  "actual_decode": {
+    "7800": 114.1,
+    "33400": 109.7,
+    "138000": 97.5,
+    "258790": 98.0
+  },
+  "actual_prefill": {
+    "7800": 3600,
+    "33400": 3329,
+    "138000": 3059,
+    "258790": 3058
+  },
+  "spec": {
+    "drafts": 7,
+    "draft_passes": 1,
+    "draft_layer_gb": 0.73,
+    "draft_head_gb": 0.0,
+    "accept": {
+      "7800": 1.51,
+      "33400": 0.91,
+      "138000": 0.94,
+      "258790": 1.16
+    },
+    "note": "DSpark block 8; tokens/step from results/20261129-inkling-engines at temperature 0.6"
+  }
+}

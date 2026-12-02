@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "name": "inkling2-mini-unbound-nib",
+  "gguf": "Inkling-2-Mini-Unbound-v3.1-attn-NVFP4-Mixed.gguf",
+  "source": "results/20261202-hw-ceilings-272w/README.md (hand ceiling check)",
+  "hw": {
+    "read_bw_gbs": 902.3,
+    "prefill_tflops": 117.2,
+    "mfu": 1.0,
+    "graph_dispatch_us": 2.54
+  },
+  "bytes": {
+    "dense": 833894400,
+    "experts": 15797866496,
+    "output": 492106752
+  },
+  "arch": {
+    "top_k": 8,
+    "n_experts": 128,
+    "loop_passes": 3,
+    "looped_dense_gb": 0.416947,
+    "looped_experts_gb": 7.898933,
+    "kv_bytes_per_token": 17408,
+    "recurrent_state_gb": 0.0891,
+    "active_params_b": 5.4
+  },
+  "depths": [
+    7800,
+    33400,
+    138000,
+    258790
+  ],
+  "actual_decode": {
+    "7800": 121.2,
+    "33400": 115.9,
+    "138000": 115.6,
+    "258790": 116.4
+  },
+  "actual_prefill": {
+    "7800": 4150,
+    "33400": 3833,
+    "138000": 3453,
+    "258790": 3391
+  },
+  "spec": {
+    "drafts": 7,
+    "draft_passes": 1,
+    "draft_layer_gb": 0.73,
+    "draft_head_gb": 0.0,
+    "accept": {
+      "7800": 1.51,
+      "33400": 0.91,
+      "138000": 0.94,
+      "258790": 1.16
+    },
+    "note": "DSpark block 8; tokens/step from results/20261129-inkling-engines at temperature 0.6"
+  }
+}

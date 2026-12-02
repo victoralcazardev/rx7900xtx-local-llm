@@ -1,0 +1,41 @@
+{
+  "device": "AMD Radeon RX 7900 XTX",
+  "hip_pci_bus_id": "0000:0c:00.0",
+  "metrics": {
+    "read_only_gbs_32m": 798.9,
+    "read_only_gbs_512m": 894.0,
+    "read_only_gbs_1024m": 902.3,
+    "d2d_bus_gbs_512m": 789.3,
+    "d2d_bus_gbs_1024m": 776.2,
+    "fp16_tflops_4096": 106.3,
+    "fp16_tflops_8192": 117.2,
+    "bf16_tflops_4096": 97.7,
+    "bf16_tflops_8192": 115.9,
+    "direct_dispatch_us": 2.54,
+    "graph_dispatch_us": 2.54
+  },
+  "date": "2026-12-02",
+  "inhibited": true,
+  "sysfs_pci_bus_id": "0000:0c:00.0",
+  "pci_match": true,
+  "power1_cap_w": 272.0,
+  "hip_runtime_verified": true,
+  "before": {
+    "edge_c": 52.0,
+    "hotspot_c": 56.0
+  },
+  "after": {
+    "edge_c": 55.0,
+    "hotspot_c": 61.0
+  },
+  "peak_hotspot_c": 75.0,
+  "peak_sclk_mhz": 3093,
+  "peak_mclk_mhz": 1249,
+  "conventions": {
+    "read_only_gbs": "N / t, decimal GB/s, float4 read-only reduction (decode metric)",
+    "d2d_bus_gbs": "2 * N / t, read + write traffic of hipMemcpyAsync D2D (cross-check only)",
+    "tflops": "2 * n^3 / t, rocblas_gemm_ex, f32 compute (prefill-only)",
+    "dispatch_us": "median per-kernel time over 1,000 empty kernels",
+    "reps": "warm-up then median of 20 (bandwidth), 15 (GEMM), 11 (dispatch) timed reps"
+  }
+}

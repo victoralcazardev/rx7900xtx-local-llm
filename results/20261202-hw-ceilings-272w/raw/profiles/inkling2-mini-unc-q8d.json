@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "name": "inkling2-mini-unc-q8d",
+  "gguf": "Inkling-2-Mini-Uncensored-IQ4_NL-q8dense.gguf",
+  "source": "results/20261202-hw-ceilings-272w/README.md (hand ceiling check)",
+  "hw": {
+    "read_bw_gbs": 902.3,
+    "prefill_tflops": 117.2,
+    "mfu": 1.0,
+    "graph_dispatch_us": 2.54
+  },
+  "bytes": {
+    "dense": 833894400,
+    "experts": 13759414272,
+    "output": 492106752
+  },
+  "arch": {
+    "top_k": 8,
+    "n_experts": 128,
+    "loop_passes": 3,
+    "looped_dense_gb": 0.416947,
+    "looped_experts_gb": 6.879707,
+    "kv_bytes_per_token": 16384,
+    "recurrent_state_gb": 0.0839,
+    "active_params_b": 5.4
+  },
+  "depths": [
+    512,
+    8192,
+    32768,
+    131072,
+    262144
+  ],
+  "actual_decode": {
+    "512": 106.1,
+    "8192": 98.2,
+    "32768": 90.0,
+    "131072": 68.9,
+    "262144": 53.6
+  },
+  "actual_prefill": {
+    "512": 2276,
+    "8192": 3429,
+    "32768": 2960,
+    "131072": 1929,
+    "262144": 1298
+  }
+}
