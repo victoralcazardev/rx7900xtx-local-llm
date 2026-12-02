@@ -114,11 +114,11 @@ care) and the fork-only `turbo4`/`turbo2` V caches (not in our engine).
 ## Candidates from the inference-optimisation skill (2026-11-20, not run)
 
 Source rows and verdicts: [`SOURCES-community.md`](SOURCES-community.md#inference-optimisation-agent-skill-2026-11-20).
-Nothing here is adopted; no run is planned yet.
+Nothing here changes a setting; the ceiling row was run on 2026-12-02, the KV A/B is still open.
 
 | Candidate | Variable | Why it might matter | Kill criterion |
 |---|---|---|---|
-| Theoretical decode ceiling for the current profile (bytes read per token ÷ measured VRAM bandwidth, MTP acceptance applied), the skill's `references/ceilings.md` method | None: arithmetic plus one bandwidth measurement | Tells whether ~40 tok/s is near the card's limit or whether engine work still has room; lets a target be rejected before measuring | Not a speed change; done once a number with its inputs is recorded in the topic doc |
+| Theoretical decode ceiling for the current profile (bytes read per token ÷ measured VRAM bandwidth, MTP acceptance applied), the skill's `references/ceilings.md` method | None: arithmetic plus one bandwidth measurement | Tells whether ~40 tok/s is near the card's limit or whether engine work still has room; lets a target be rejected before measuring | Not a speed change; **done 2026-12-02**: [`ceilings.md`](measurements/ceilings.md) holds the measured baseline and each setup's ceiling range ([result](../results/20261202-hw-ceilings-272w/README.md)) |
 | Same-build decode-speed A/B of KV `q8_0/q5_1` vs. `f16` at a depth where `f16` fits | KV types only | The skill reports q8_0 KV 45.4 → 27.0 tok/s on a model with KV in 16 of 64 layers (backend not stated); Qwen3.8-27B is also hybrid. First check whether an existing result already answers it | `q8_0/q5_1` within ~3% of `f16`; KV policy stays unchanged either way unless the gap is large, which would need a [`DECISIONS.md`](DECISIONS.md) row |
 
 ## Candidates from the RDNA-FAST fork (2026-11-06, not run)

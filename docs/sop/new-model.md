@@ -42,6 +42,12 @@
    other than `<think>`/channels already covered (check `tokenizer.chat_template` with
    `gguf_info.py`) — document it in `AGENTS.md` before changing anything.
 
+7. **Hill-climb the speed** once it fits and answers: exact tensor bytes per group with
+   `python3 scripts/gguf_bytes.py --alias <alias>` and a `scripts/ceiling.py` profile against
+   [`ceilings.md`](../measurements/ceilings.md) show where the headroom is; then follow the lever
+   order of [`optimize-setup.md`](optimize-setup.md), including its draft LM-head check before
+   adopting a drafter, and its six adoption gates.
+
 ## Qwen4 day-one checklist
 
 Prepared 2026-10-23, before release (the Hugging Face API query `models?author=Qwen&search=Qwen4`
@@ -71,6 +77,9 @@ the [2026-10-18 plan](../ENGINES-EXPERIMENTS.md#current-plan-2026-10-18) still a
 7. **A MoE that does not fit in 24 GB** (e.g. a Flash size): first `-ngl all --n-cpu-moe N` on
    llama.cpp with N from `--fit on`, then the same plus `--moe-cache-mib` (b11718+: a GPU cache for the
    experts kept on the CPU, default 0) as the A/B arm; Strata only after that, per [`strata.md`](strata.md).
+8. **Ceilings and gates before adopting**: bytes per group (`scripts/gguf_bytes.py --alias`), a
+   `scripts/ceiling.py` profile, the draft LM-head check and the six gates — step 7 above and
+   [`optimize-setup.md`](optimize-setup.md).
 
 ## How to verify
 

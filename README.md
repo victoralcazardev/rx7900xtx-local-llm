@@ -99,6 +99,7 @@ Keep the 272 W cap ([`power-cap.md`](docs/sop/power-cap.md)) and avoid GPU-heavy
 - [`docs/TRIED.md`](docs/TRIED.md), [`docs/DECISIONS.md`](docs/DECISIONS.md) — rejected options; append-only decision log.
 - [`docs/SOURCES.md`](docs/SOURCES.md), [`docs/measurements/`](docs/measurements/), [`results/INDEX.md`](results/INDEX.md) — external claims and curated runs.
 - [`docs/ENGINES.md`](docs/ENGINES.md), [`docs/models/`](docs/models/), [`docs/hardware/`](docs/hardware/), [`docs/sop/`](docs/sop/), [`docs/STYLE.md`](docs/STYLE.md) — builds, models, GPU, SOPs, rules.
+- [`docs/sop/optimize-setup.md`](docs/sop/optimize-setup.md), [`docs/measurements/ceilings.md`](docs/measurements/ceilings.md) — hill-climb procedure (ceilings, lever order, A-B-A, six gates) and the measured 272 W hardware limits.
 
 ## Contributing
 

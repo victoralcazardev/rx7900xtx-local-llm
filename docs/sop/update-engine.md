@@ -52,7 +52,10 @@ disabled). One single-backend binary per download/build.
    differs is slower only by its lower MTP acceptance (cost per step unchanged, as on 2026-10-18).
    **Then** run the coding suite once on the new build (`bench/coding_suite.py --run`) and compare
    it with the last baseline (`--compare`); keep the current build on a regression. No 190K or
-   retrieval run unless step 1 found a FlashAttention/KV change.
+   retrieval run unless step 1 found a FlashAttention/KV change. Serialize the two arms with
+   [`bench/gpu_queue.sh`](../../bench/gpu_queue.sh), use `ctl -> cand -> ctl` for any delta under
+   10%, decompose decode as tok/s per step when it moves, and gate adoption on the six gates of
+   [`optimize-setup.md`](optimize-setup.md).
 4. **Adopt or discard**: record the outcome in `docs/DECISIONS.md` and, if adopted, update
    `docs/ENGINES.md` (commit, flags, SHA256) and `models.toml`. Keep the A/B run's output under
    `results/` -- immutable, never overwritten in place (see `docs/STYLE.md` §7).

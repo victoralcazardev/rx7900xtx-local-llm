@@ -34,6 +34,11 @@ was adopted for the current profile by measurement (see `docs/DECISIONS.md`, 202
    already ahead on this system (see `docs/measurements/engines.md` for why), or Vulkan for its
    wider K/V mix support if no build with the mix you need exists yet.
 
+6. **Control the noise**: run the two binaries as `ctl -> cand -> ctl` through
+   [`bench/gpu_queue.sh`](../../bench/gpu_queue.sh) when the gap is under 10%, decompose decode as
+   tok/s per step before blaming the backend, and apply the six gates of
+   [`optimize-setup.md`](optimize-setup.md) before wiring the model in.
+
 ## How to verify
 
 - `docs/measurements/engines.md` has a new row with date and engine version.

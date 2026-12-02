@@ -35,6 +35,9 @@ with RDNA3.
 
 ### Theoretical tok/s ceiling by bandwidth (formula, not a measurement)
 
+Measured on this card at the 272 W cap, not taken from the spec sheet: [`ceilings.md`](../measurements/ceilings.md)
+holds the real bandwidth, GEMM and dispatch numbers and each setup's share of them.
+
 For a dense model, each generated token in decode requires reading (roughly) all the weights once
 from VRAM:
 

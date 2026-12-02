@@ -179,12 +179,22 @@ on it. Only the card and the commit diff were read; no build, no run, paper not 
 @ `fda968e` (2026-11-16) is an agent skill (`SKILL.md`, references, stdlib bench scripts) for hill-climbing
 local-server speed: theoretical ceiling first, one change at a time, control/candidate/control runs with
 medians, a ledger of every result, and a long-context needle gate. Its own results are EXL3/SGLang/vLLM on
-Intel Arc, RTX 3090 and H200; none are llama.cpp on AMD. Not adopted: this repository already applies the
-same discipline. One idea not yet here: a computed decode ceiling (bytes per token ÷ bandwidth) for the
-current profile, to tell how far ~40 tok/s is from the card's limit. Only `README.md`, `gotchas.md` and
-`levers.md` were read; no script was run. Kept as a methodology reference: consult its `references/` (ceilings,
-measurement traps, levers, publishing gates) when planning a new measurement campaign, and re-read it for new
-AMD or llama.cpp entries at each engine update. Candidates that follow from it:
+Intel Arc, RTX 3090 and H200; none are llama.cpp on AMD.
+
+Read status: the 2026-11-20 review read only `README.md`, `gotchas.md` and `levers.md` and ran no script; the
+whole repository was read on 2026-12-02, still at `fda968e`. What that second pass adopted is methodology, not
+settings: loop detection and the SSE timing fallback in [`bench/depth_http.py`](../bench/depth_http.py), the
+`flock` job queue [`bench/gpu_queue.sh`](../bench/gpu_queue.sh), the ceilings method as
+[`scripts/gguf_bytes.py`](../scripts/gguf_bytes.py) + [`scripts/ceiling.py`](../scripts/ceiling.py) with
+[`ceilings.md`](measurements/ceilings.md), and the cross-setup procedure
+[`optimize-setup.md`](sop/optimize-setup.md). None of its flags, quants, engines or numbers was adopted: those
+run on other GPUs. One claim was checked against our engine rather than copied: a full-vocabulary draft LM head
+is the drafter's main cost, and Nib `1b74907` + PR #20 already prunes DSpark's head to 32,768 static plus
+dynamic context rows (`dspark_mtp.cpp:391-460`, `short_head_`), while DFlash2 uses the full vocabulary — so the
+check is "does the build prune the draft head", not a value to port. Kept as a methodology reference: consult
+its `references/` (ceilings, measurement traps, levers, publishing gates) when planning a new measurement
+campaign, and re-read it for new AMD or llama.cpp entries at each engine update. Candidates that follow from
+it:
 [`ENGINES-EXPERIMENTS.md`](ENGINES-EXPERIMENTS.md#candidates-from-the-inference-optimisation-skill-2026-11-20-not-run).
 
 | Claim | Source | Date | Status | Own test |
