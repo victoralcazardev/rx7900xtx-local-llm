@@ -1,18 +1,17 @@
 # Inkling-2-Mini (Thinking Machines) on Nib, `maya-ik2` and llama.cpp
 
-> **Current launcher fallback (2026-12-01)**: `inkling2-mini-huihui-nib` / `262k-nib` — official
+> **Rollback setup since 2026-12-06** (launcher default 2026-12-01 to 2026-12-06): `inkling2-mini-huihui-nib` / `262k-nib` — official
 > `huihui-ai/Huihui-Inkling-2-Mini-abliterated-GGUF` `GSQ-RCO/Huihui-Inkling-2-Mini-abliterated-GSQ-RCO-IQ3_S.gguf`
 > (sha256 `2c687e58…`, 11.43 GB, layers 8–12 non-expert ablated) on **Nib `1b74907` + PR #20 + thinking-cap patch**
 > (`--ubatch 1024`, `--sparse-pages 224`, `q8_0` KV, vision ON: **16.60 GiB app / ~6.9 GiB free**, 114.1 / 109.7 / 97.5 /
 > 98.0 tok/s at 7.8K–259K, GSM8K 47/48, needles 16/16; [round](../../results/20261201-huihui-gsqrco-tintero-nib/README.md)).
 > `inkling2-mini-unbound-nib` / `262k-nib` (NVFP4-Mixed + Unbound v3.1 attention: 121.2 / 115.9 / 115.6 / 116.4 tok/s,
 > pp 3,391–4,150, ~0.5–1.4 GiB free) stays wired as an optional speed alias; `inkling2-mini-unc-q8d` on `maya-ik2`
-> stays as fallback. See [`STATUS.md`](../STATUS.md).
+> stays as the uncensored alternative. See [`STATUS.md`](../STATUS.md).
 
 ## Current state (2026-11-22, wired on the GodGMN fork)
 
-- **In use since 2026-11-23: `inkling2-mini-unc-q8d` / `315k-maya`** (315,392 context, [run](../../results/20261123-inkling-315k/README.md); the launcher's no-alias fallback,
-  not a recommendation) — the Abiray file with its head and
+- **In use since 2026-11-23: `inkling2-mini-unc-q8d` / `315k-maya`** (315,392 context, [run](../../results/20261123-inkling-315k/README.md)) — the Abiray file with its head and
   non-expert attention/conv matrices re-typed to Q8_0 (experts byte-identical), so `maya-ik2` takes its planar Q8
   decode path: decode 106.1 / 98.2 / 90.0 / 68.9 tok/s at 512 / 8K / 32K / 128K (+7-11%), 1.3 GiB more VRAM,
   GSM8K 187/192 vs. 188/192. Engine `hip-port` `f472e94` since 2026-11-23. DSpark loads with rocBLAS's gfx1100 device

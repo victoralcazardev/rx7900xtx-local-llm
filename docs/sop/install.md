@@ -39,10 +39,13 @@ full driver checklist.** Windows notes are in [`../hardware/windows.md`](../hard
 
 1. Copy `local.example.toml` to `local.toml` if it doesn't exist yet, and set the real engine path
    for the backend you have under `[engines]`.
-2. Run the smoke test for your configured model/profile (for example the default fallback):
+2. Run the smoke test for your configured model/profile (for example the default, which needs the Avalon
+   build):
    ```
-   python3 scripts/smoke.py inkling2-mini-huihui-nib --profile 262k-nib
+   python3 scripts/smoke.py qwen4-sc117-avalon --profile 262k
    ```
+   Without an Avalon engine, smoke the rollback setup instead:
+   `python3 scripts/smoke.py inkling2-mini-huihui-nib --profile 262k-nib`.
 3. If it answers with real content and tok/s, the install is verified — see `docs/STATUS.md` for
    the current setups and headline numbers.
 

@@ -67,7 +67,7 @@ shorthand for the `launch.py` invocation below.
    If the manifest reports a PROBLEM (not a WARNING), fix it before continuing.
 
 2. **Pick alias and profile.** With no alias, `scripts/launch.py` uses `models.toml`'s
-   `[defaults] default_alias`/`default_profile` (`inkling2-mini-huihui-nib` / `262k-nib`, see
+   `[defaults] default_alias`/`default_profile` (`qwen4-sc117-avalon` / `262k`, see
    `docs/STATUS.md`):
    ```
    python3 scripts/launch.py --dry-run
@@ -136,8 +136,8 @@ shorthand for the `launch.py` invocation below.
   game, a browser with many tabs/video). See `docs/measurements/coexistence.md`.
 - **Another GPU job starts while the server is up** (`ring comp_… timeout`, `Starting comp_… ring reset`,
   `Failed to pin framebuffer: -ENOMEM` in `journalctl -k`; the desktop reports a GPU reset). The optional
-  NVFP4 `262k-nib` alias holds ~21.5 GiB of the 24 GiB (the default Huihui IQ3_S holds ~16.6 GiB, ~6.9 GiB
-  free), so a large second model can still exhaust VRAM: on 2026-11-25 `whisper-cli`
+  NVFP4 `262k-nib` alias holds ~21.5 GiB of the 24 GiB (the default Qwen4 profile peaks at ~19.6 GiB card-wide,
+  ~4.4 GiB free; the Huihui IQ3_S rollback ~16.6 GiB, ~6.9 GiB free), so a large second model can still exhaust VRAM: on 2026-11-25 `whisper-cli`
   large-v3 (Vulkan) next to Nib got its compute queue reset three times and the display could not pin
   framebuffers. Fix: `python3 scripts/launch.py --stop` before a transcription or another GPU model, relaunch
   after; or run that job on the CPU. `launch.py` checks free VRAM only at start, not later arrivals.

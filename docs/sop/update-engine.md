@@ -101,8 +101,9 @@ with no release forces every reader to rebuild it. Existing examples:
    ```
    Naming: tag `engine-<ref>-rocm<ver>-gfx1100-<recipe>`, asset `<same>-linux-x64.tar.gz`; a
    non-llama.cpp engine uses its own tag (`maya-ik2-f472e94-rocm10-gfx1100`).
-5. **`Latest` for an engine in use.** No setup is the default, so mark the release of the engine the
-   launcher falls back to (or name the adopted setup in its notes) and un-mark the others:
+5. **`Latest` for the default's engine.** Mark the release of the engine behind the current launcher
+   default (`qwen4-sc117-avalon` on Avalon today, [`STATUS.md`](../STATUS.md)) and name that setup in its
+   notes; un-mark the others:
    ```bash
    gh release edit <engine-tag> --latest
    gh release edit <other-engine-tag> --latest=false

@@ -4,15 +4,16 @@ Mandatory after **every release** and **every push to `main` that changes what t
 the setups table, the "Tested setup" engines, the "Credits" table, a headline number, or the model
 list. Skip it only for changes that touch none of those.
 
-The repository's public surfaces drift from the docs unless they are checked together. The
-repository documents several setups side by side and recommends none of them: no surface may call
-one model or setup the default, main or recommended.
+The repository's public surfaces drift from the docs unless they are checked together. One setup is the
+default (`qwen4-sc117-avalon` / `262k`, [`STATUS.md`](../STATUS.md)); every other setup is documented side
+by side and ranked by nobody. A surface names the default only where its owner does, and never an older
+model as current.
 
 ## Surfaces and their owner
 
 | Surface | Must match | Check |
 |---|---|---|
-| README "Setups", "Tested setup" | `docs/STATUS.md`, plus the owner doc of each setup row | Compare the tables line by line; every setup listed without ranking |
+| README "Setups", "Tested setup" | `docs/STATUS.md`, plus the owner doc of each setup row | Compare the tables line by line; the default first, every other setup unranked |
 | README "Credits" | The engines, ports, quants and models actually in use (`docs/ENGINES.md`, `docs/models/*.md`, `docs/SOURCES*.md`) | Every row still used, every new upstream source added |
 | Repo description (About) | README "Setups" (speed, engine, power) | `gh repo view --json description --jq .description` |
 | Repo topics | Hardware, engines, models and techniques actually used | `gh repo view --json repositoryTopics` |
@@ -34,7 +35,7 @@ one model or setup the default, main or recommended.
 4. Confirm the release tagged `Latest` is the engine of a setup this repository documents, and that
    the release notes say which one. If the engine changed, publish it first
    ([`update-engine.md`](update-engine.md#publish-a-release)); releases for the other engines stay
-   un-marked (`gh release edit <tag> --latest=false`), since no engine is the default.
+   un-marked (`gh release edit <tag> --latest=false`), since only the default's engine is `Latest`.
 5. Upstream contributions are not listed in the README; record them in `CHANGELOG.md` only.
 6. Run `python3 scripts/check-repo.py` and `python3 -m unittest discover -s tests`, and commit the
    README/CHANGELOG fix together with the change that caused it.

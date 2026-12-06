@@ -1,12 +1,21 @@
-# Qwen4 27B and Qwen4 Flash: compatibility notes
+# Qwen4: Qwen4-35B-A3B as the launcher default, and the 27B/Flash compatibility notes
 
-Release status of the Qwen4 line, the names that look like it, what may carry over from the Qwen3.8
-predecessors as a *hypothesis to re-check*, what fits 24 GB, which engines claim it, and the day-one
-procedure. Nothing here is an adopted setting; steps are owned by
+Owns the Qwen4-35B-A3B setup that `scripts/launch.py` starts with no alias — `qwen4-sc117-avalon` /
+`262k`, model, engine, flags and every measured number — plus the release status of the rest of the
+Qwen4 line, the names that look like it, what may carry over from the Qwen3.8 predecessors as a
+*hypothesis to re-check*, what fits 24 GB, and which engines claim it. Headline row:
+[`../STATUS.md`](../STATUS.md); decision: [`../DECISIONS.md`](../DECISIONS.md). Steps that remain:
 [`../sop/new-model.md`](../sop/new-model.md#qwen4-day-one-checklist).
 
-## Status (2026-12-06): Qwen4-35B-A3B released, comparison round running ([measured](#measured-on-gfx1100-2026-12-06))
+## Status (2026-12-06): the Qwen4-35B-A3B default, stages 1-3 measured and adopted
 
+- **Default since 2026-12-06**: `qwen4-sc117-avalon` / `262k` = `SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF`
+  `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf` (sha256 `2904df73…`, 15,537,914,144
+  bytes; file 2 of 2 is the ISTA n-gram table Q8_0, sha256 `537fac73…`) on **Avalon `fb78456b1`**, 262,144
+  context, KV `q8_0`/`q8_0`, embedded MTP `--spec-draft-n-max 2`, card sampling (`temp 1.0`, `top_k 20`,
+  `min_p 0.0`; `top_p 0.95` is the binary default). Rollback: `inkling2-mini-huihui-nib` / `262k-nib`,
+  still configured in `models.toml`.
+  Launch: `python3 scripts/launch.py` (alias `qwen4-sc117-avalon`, profile `262k`).
 - `Qwen/Qwen4-35B-A3B` and `Qwen/Qwen4-35B-A3B-FP8` were created 2026-12-03 (HF `createdAt`). It is
   neither the 27B nor the Flash class this doc prepared for: a 35B MoE, 3B active. No Qwen4 27B or
   Flash open weights exist yet. Sources: [`SOURCES-upstream.md`](../SOURCES-upstream.md#qwen4-35b-a3b-release-2026-12-05).
@@ -42,7 +51,8 @@ procedure. Nothing here is an adopted setting; steps are owned by
 - **Plan (user, 2026-12-05)**: wait for ISTA-DASLab Qwen4 quants and newer llama.cpp / Strata, then
   compare quant, context size and quality, speed and engine in one round, plus a Pi harness adapter if
   one exists ([`DECISIONS.md`](../DECISIONS.md)); triggers in [`upstream-watch.md`](../sop/upstream-watch.md).
-  The wait condition (ISTA quants, newer llama.cpp and Strata) was met on 2026-12-06; engine candidates below.
+  The wait condition was met on 2026-12-06 and the round ran; its outcome is
+  [below](#measured-on-gfx1100-2026-12-06).
 - Before 2026-12-03 the query `author=Qwen&search=Qwen4` returned `[]` (2026-10-23 to 2026-12-02).
 
 ## Measured on gfx1100 (2026-12-06)
@@ -70,6 +80,17 @@ Evidence: [stage 1](../../results/20261206-qwen4-engine-screen/README.md), [stag
   stays a flag.
 - The fit math above was low: b13029 used 23,071 MiB against 20,585 projected.
 
+## Stage 4-6 status (2026-12-06)
+
+| Stage | State | Evidence |
+|---|---|---|
+| 4 Flags (`-ub`, MTP n, n-gram table, `fit`/`fit-target`, reasoning budget) | **Stopped.** The `-ub` sweep ran under a concurrent VAAPI video job and is not adoptable; nothing from it entered the profile. MTP `--spec-draft-n-max 2` is kept on maintainer evidence ([Avalon #93](https://github.com/freriadoc/Avalon/issues/93): n=2 ~10% faster than the engine default 4). n-gram table, `fit` and reasoning budget were not run | [flags](../../results/20261206-qwen4-flags/README.md) |
+| 5 Coding suite + 240K retrieval set | **Skipped by the user.** The stage 1-3 gates stand in: GSM8K 48/48, needles 16/16 at 2K-228K, 0/8 refusals | — |
+| 6 Alias, profile, default | **Wired:** `qwen4-sc117-avalon` / `262k` with backend `avalon` in `models.toml`, and the launcher default since 2026-12-06 (user-approved). The Inkling `262k-nib` setup stays configured as rollback | [`../STATUS.md`](../STATUS.md), [`../DECISIONS.md`](../DECISIONS.md) |
+
+Open: a clean `-ub` sweep at the default `-b` on an idle host, then MTP n (1 / 2 / 3 / off) on a coding
+instruction; the coding suite on Qwen4 (27B baseline 6/6) is the quality gate that has not run.
+
 ## Uncensored GSQ-RCO files (desk review, 2026-12-06)
 
 | Repository | What it is | Verdict |
@@ -80,6 +101,11 @@ Evidence: [stage 1](../../results/20261206-qwen4-engine-screen/README.md), [stag
 | [`Abiray/Qwen4-35B-A3B-GSQ-RCO-Uncensored-abliterated-GGUF`](https://huggingface.co/Abiray/Qwen4-35B-A3B-GSQ-RCO-Uncensored-abliterated-GGUF) | README is frontmatter only; files larger than the ISTA grid | not chosen |
 
 ## Fit on 24 GB (estimate, 2026-12-06)
+
+**Measured 2026-12-06**: the default runs 262K at 19.6–20.5 GiB card-wide with 3.5–4.4 GiB free and a
+3,474 MiB KV buffer ([stage 3](../../results/20261206-qwen4-kv/README.md)). The per-token KV figures below
+agree within ~5%; the estimate's buffer and desktop allowances were the part that ran low. The arithmetic
+stays as the pre-run fit.
 
 From the official `config.json`: 10 full-attention layers × 2 KV heads × head_dim 256, plus 1 MTP
 full-attention layer; the indexer (1 KV head × 128) is counted f16 uncompressed as an upper bound; the 30
@@ -136,8 +162,9 @@ Qwen4 arrived in 0.7.0, and the 0.7.0 long-prompt tail loss is #1540 on BF16 hyp
 `--prefill 512` as the workaround, fixed on main `97c10413a`; the commit `84cc024c` is a main commit still
 stamped 0.6.2, while the v0.6.2 tag is `9085245e` — field, scout-checked).
 
-Next: one comparison round — GSQ-RCO `IQ3_S` on Avalon and on llama.cpp mainline, Strata v0.2.28 with
-`UD-IQ3_XXS` as the speed reference (queue Q9).
+Measured 2026-12-06 ([stages 1-3](#measured-on-gfx1100-2026-12-06)): Avalon `fb78456b1` won the engine
+screen, SC117 the quant gate and KV `q8_0`/`q8_0` the KV arm; the ISTA reference file stays the measured
+foil for the next comparison round.
 
 ## Names that are not Qwen4
 
@@ -166,40 +193,35 @@ every model file on the NVMe.
 
 ## Day one
 
-Execution order: [`../ENGINES-EXPERIMENTS.md`](../ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29) row
-Q9. Adoption gate: the [2026-10-18 plan](../ENGINES-EXPERIMENTS.md#current-plan-2026-10-18) C1 — suite
-pass rate at least the 27B's with no task lost, 262K kept, 240K tg >= 19.3 tok/s. Steps, card first:
-[`../sop/new-model.md`](../sop/new-model.md#qwen4-day-one-checklist).
+Done on 2026-12-06: `qwen4-sc117-avalon` / `262k` is wired and is the launcher default (stages 1-6 above,
+queue row Q9 in [`../ENGINES-EXPERIMENTS.md`](../ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29)). For a
+future Qwen4 model (27B, Flash) the steps stay: card first,
+[`../sop/new-model.md`](../sop/new-model.md#qwen4-day-one-checklist), with the C1 gate of the
+[2026-10-18 plan](../ENGINES-EXPERIMENTS.md#current-plan-2026-10-18) — suite pass rate at least the
+27B's with no task lost, 262K kept, 240K tg >= 19.3 tok/s.
 
-## Config template (not installed: no file exists yet)
+## Installed profile (`qwen4-sc117-avalon` / `262k`)
 
-Modeled on `[models.qwen38-iq3s-mtp]` and its `262k-q8q51-mtp` profile in `models.toml`. Every value
-marked `# from the Qwen4 card` must come from the vendor card; the rest are 27B measurements to
-re-check on release.
+Every value below comes from a measurement on this card or from the Qwen4 card, not from the 27B. The
+27B/Flash template that stood under this heading is dropped: it described a profile for a file that does
+not exist. A future Qwen4 27B or Flash gets built per [`../sop/new-model.md`](../sop/new-model.md#qwen4-day-one-checklist),
+with its own card sampling and a `--fit` check.
 
 ```toml
-[models.qwen4-27b-<quant>-mtp]
-gguf = "<Qwen4-27B>-<quant>-mtp.gguf"           # relative to models_root
-backend = "hip"                                  # ROCm: 2-3.5x more tg than Vulkan (docs/measurements/engines.md)
-mtp = true                                       # only if gguf_info.py shows nextn_predict_layers
-# mmproj = "<mmproj-Qwen4-27B>-BF16.gguf"        # only if the card ships a vision encoder
+[models.qwen4-sc117-avalon]
+gguf = "Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf"
+backend = "avalon"
+mtp = true                                       # embedded MTP layer (Q8_0 in the file)
 
-[models.qwen4-27b-<quant>-mtp.sampling]
-temp = <from the Qwen4 card>
-top_p = <from the Qwen4 card>                    # omit the key if the card does not state it
-top_k = <from the Qwen4 card>
+[models.qwen4-sc117-avalon.sampling]
+temp = 1.0                                       # Qwen4 card
+top_k = 20                                       # Qwen4 card; top_p 0.95 is the engine default, so unset
 min_p = 0.0                                      # reasoned exception: llama.cpp defaults to 0.05 (AGENTS.md)
 
-[models.qwen4-27b-<quant>-mtp.profiles."262k-q8q51-mtp"]
-backend = "hip-kvmix"
-context = <native context from the Qwen4 card>   # then --fit on --fit-target <N> (new-model.md step 4)
-kv = ["q8_0", "q5_1"]                            # 262K fit on the 27B; try q8_0/q8_0 first (step 4)
-spec_n_max = 3                                   # 27B measurement, re-measure at 240K
-spec_type = "draft-mtp,ngram-map-k4v"
-vision = false
-vram_gib = <measured peak, GiB>
-flags = ["-ub", "256", "--cache-ram", "12288"]    # 27B measurements: re-check every flag in the new
-                                                 # engine's --help, and the card's thinking controls
+[models.qwen4-sc117-avalon.profiles."262k"]
+context = 262144
+kv = ["q8_0", "q8_0"]
+spec_n_max = 2
 ```
 
 ## How to re-check

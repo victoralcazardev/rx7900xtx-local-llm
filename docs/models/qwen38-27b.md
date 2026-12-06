@@ -6,7 +6,8 @@ setup is the abliterated **Huihui** file (`huihui-iq3s-mtp` / `262k-q8q51-mtp`, 
 file (`qwen38-iq3s-mtp`) stays configured as the **measured reference**: the 240K numbers, the retrieval
 sets and the coding-suite runs below were measured on it, not on the Huihui file
 ([`DECISIONS.md`](../DECISIONS.md)). The setup was the launcher fallback from 2026-09-26 until 2026-11-23,
-when the repository stopped recommending any setup and that fallback moved to Inkling-2-Mini.
+when the repository stopped recommending any setup and that fallback moved to Inkling-2-Mini (the default
+is `qwen4-sc117-avalon` since 2026-12-06).
 
 Other quants of this model, the architecture and what was rejected:
 [`qwen38-27b-quants.md`](qwen38-27b-quants.md). The other setups: [`STATUS.md`](../STATUS.md).
