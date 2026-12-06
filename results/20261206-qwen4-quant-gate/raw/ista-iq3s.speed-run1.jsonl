@@ -1,0 +1,2 @@
+{"label": "ista-iq3s", "depth": 26938, "prompt_tokens": 33006, "pp": 2326.2, "tg": 112.4, "gen": [256, 256], "tg_all": [113.88, 110.91], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "ista-iq3s", "depth": 209951, "prompt_tokens": 259186, "pp": 2121.0, "tg": 112.41, "gen": [256, 256], "tg_all": [113.02, 111.79], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
