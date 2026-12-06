@@ -30,7 +30,7 @@ llama-server -m <SC117> --host 127.0.0.1 --port 8080 -c 262144 -fa on -np 1 -ngl
 | Arm | `-b` / `-ub` | Session file |
 |---|---|---|
 | warm-up (discarded) | neither (engine defaults) | `raw/ub-contended/warmup.*` |
-| ub512 | 512 / 512 | `raw/ub-contended/ub512-p1.*` |
+| ub512 | 2048 / 512 (`-b` = max(2048, ub)) | `raw/ub-contended/ub512-p1.*` |
 | ub2048 | 2048 / 2048 | `raw/ub-contended/ub2048-p1.*` |
 | ub4096 | 4096 / 4096 | `raw/ub-contended/ub4096-p1.*`, `ub4096-p2.*` (stopped) |
 
@@ -59,7 +59,8 @@ arguments, the desktop VRAM baseline and the phase result of each session.
 | ub4096 | 123.0 (125.9, 120.1) / 3,959, 4,205 | 60.6 (64.2, 57.0) / 3,678, 3,194 | 21,759 / 2,801 MiB | 58 s |
 
 - Every rep reported `loops: 0`; MTP acceptance stayed in the 0.41-0.52 band with mean draft length
-  1.80-2.05, so the drafter was not the variable.
+  1.80-2.05 (the `draft acceptance` lines in `raw/ub-contended/*.server.log`; `*.speed.jsonl` leaves `mtp`/`accept`
+  null under `--timing-mode timings`), so the drafter was not the variable.
 - `ub4096-p2` (the repeat of the arm) never reached its first phase: its server log stops after
   `load_model` and its session file has no `phase` line. The sweep was stopped there.
 
