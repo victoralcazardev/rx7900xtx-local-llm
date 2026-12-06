@@ -56,8 +56,10 @@ n-gram file without extra flags (no `--ple`).
 |---|---|---|---|---|---|
 | 1 Engine | Avalon `fb78456b1` | 116.0/2,625 · 111.7/2,471 · 112.7/2,252 · 108.9/2,186 | 2.8 GiB | needles 16/16 | **kept** |
 | 1 Engine | llama.cpp b13029 | 78.9/2,494 · 77.5/2,260 · 48.7/1,352 · 35.3/924 | 0.6 GiB | needles 16/16 | killed |
+| 2 Quant | **SC117 abliterated IQ3_XXS** | — · 118.7/2,318 · — · 112.2/2,173 | 4.4 GiB | GSM8K 48/48, needles 16/16, 0/8 refusals | **kept** |
+| 2 Quant | ISTA IQ3_S (reference) | — · 116.7/2,316 · — · 105.5/2,128 | 3.4 GiB | GSM8K 48/48, needles 16/16, 1/8 refusals | reference |
 
-Evidence: [`results/20261206-qwen4-engine-screen`](../../results/20261206-qwen4-engine-screen/README.md).
+Evidence: [stage 1](../../results/20261206-qwen4-engine-screen/README.md), [stage 2](../../results/20261206-qwen4-quant-gate/README.md).
 
 - Avalon needs `chat_template_kwargs: {"enable_thinking": false}` next to `reasoning_effort: off`
   (otherwise HTTP 500, "Conflicting thinking settings").
@@ -65,6 +67,15 @@ Evidence: [`results/20261206-qwen4-engine-screen`](../../results/20261206-qwen4-
   apply the GGUF sampling (temp 1.0, top_k 20, top_p 0.95) but keep `min_p 0.05`, so `--min-p 0.0`
   stays a flag.
 - The fit math above was low: b13029 used 23,071 MiB against 20,585 projected.
+
+## Uncensored GSQ-RCO files (desk review, 2026-12-06)
+
+| Repository | What it is | Verdict |
+|---|---|---|
+| [`SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF`](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF) | ISTA IQ3_XXS / IQ2_S with a rank-2 abliteration of 78 residual writers (layers 8-33) re-encoded to the same GSQ-RCO types; 833/911 tensors byte-identical, MTP kept; card KLD 0.058 vs. ISTA; loads on stock llama.cpp | **chosen** (no IQ3_S build) |
+| [`alesha-pro/Qwen4-35B-A3B-GSQ-RCO-Uncensored-GGUF`](https://huggingface.co/alesha-pro/Qwen4-35B-A3B-GSQ-RCO-Uncensored-GGUF) | ISTA files byte-identical (same LFS oids); uncensored only through a control vector on a CUDA-only Strata fork (`--cvec-mode project`) | not usable here |
+| [`onemunanoyo/Qwen4-35B-A3B-GSQ-RCO-Abliterated-GGUF`](https://huggingface.co/onemunanoyo/Qwen4-35B-A3B-GSQ-RCO-Abliterated-GGUF) | IQ3_S / IQ3_XXS, method not stated, PPL 6.007 → 6.501 for IQ3_S (+8.2%), no KLD | not chosen |
+| [`Abiray/Qwen4-35B-A3B-GSQ-RCO-Uncensored-abliterated-GGUF`](https://huggingface.co/Abiray/Qwen4-35B-A3B-GSQ-RCO-Uncensored-abliterated-GGUF) | README is frontmatter only; files larger than the ISTA grid | not chosen |
 
 ## Fit on 24 GB (estimate, 2026-12-06)
 
