@@ -36,7 +36,7 @@ Qwen4 line, the names that look like it, what may carry over from the Qwen3.8 pr
   94.33, GPQA-D 86.20, LCBv6 72.19). Other files: `IQ3_XXS` 15.54 / 14.03 GB on GPU (99.6%), `Q2_K_XL`
   14.46 / 12.96 (97.7%), `IQ2_S` 13.39 / 11.88 (96.8%); the n-gram table is separate in `ngram/`, at
   BF16 40.96 GB (card-recommended) or Q8_0 21.76 GB, linked as `…-00002-of-00002.gguf`. Standard GGUF,
-  needs llama.cpp with #33626; no mmproj.
+  needs llama.cpp with #33626; `mmproj-Qwen4-35B-A3B-BF16.gguf` (0.90 GB) was added 2026-12-06.
 - **Fallback (Unsloth)**: `unsloth/Qwen4-35B-A3B-GGUF` `UD-IQ4_XS` (Unsloth names it for the RX 7900 XTX):
   body shard 19.11 GiB (19.1 GiB on GPU), n-gram ("engram") shard 10.73 GiB read from disk with
   `--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU`. Other files: `UD-Q3_K_XL` 18.03 GiB,
@@ -91,6 +91,18 @@ Evidence: [stage 1](../../results/20261206-qwen4-engine-screen/README.md), [stag
 Open: a clean `-ub` sweep at the default `-b` on an idle host, then MTP n (1 / 2 / 3 / off) on a coding
 instruction; the coding suite on Qwen4 (27B baseline 6/6) is the quality gate that has not run.
 
+## Setup audit (2026-12-06 evening)
+
+Audit of the live `qwen4-sc117-avalon` / `262k` logs, Avalon `fb78456b1` source, exact GGUF byte ceilings and upstream delta ([sources](../SOURCES-upstream.md#qwen4-audit-and-upstream-delta-2026-12-06-evening)):
+
+- **Prompt cache silently disabled**: because shard 1 (14.47 GiB) + shard 2 n-gram Q8_0 (20.26 GiB mmapped) sum to 34.7 GiB > 31.3 GiB host RAM, Avalon logs `prompt cache disabled, use --cache-ram N to force it` despite ~23.5 GiB free host RAM (`host avail 24121 MiB`). With `-np 1`, any side request evicts the slot and forces a full re-prefill; KV at 262K is 3,474 MiB, so `--cache-ram 6144` or `8192` is the top config fix to test.
+- **Hardware ceilings vs. actual** (`scripts/gguf_bytes.py` + `scripts/ceiling.py` against [ceilings.md](../measurements/ceilings.md), 272 W, 902.3 GB/s, 117.2 TFLOPS FP16): exact SC117 byte split is 1.496 GB dense + 0.417 GB `output` (`Q6_K`) + 12.109 GB routed experts (`IQ3_S` 63%, `IQ2_S` 16%, `IQ3_XXS` 8%, `IQ2_XXS`/`IQ2_XS`/`IQ1_M` 13%) + 0.487 GB MTP (`Q4_K`).
+  - **Decode**: QSA-sparse bandwidth ceiling at measured docs acceptance (`1.93 tok/step`) is 344.5 / 309.1 tok/s at 33K / 259K; actual 118.7 / 112.2 tok/s is **34.5–36.3%** (vs. 51–74% on Nib IQ3_S). Two draft passes take 1.81 GB/step (~36% of non-KV traffic) because each evaluates the full 248K-vocab `output.weight`.
+  - **Prefill**: FP16 ceiling (3B active) is 19,533 tok/s; actual 2,318 / 2,173 tok/s is **11.1–11.9%** (vs. 4,613–5,245 tok/s on Avalon's RX 7900 XT). Three root causes found in source: (1) default `-ub 512` (stage 4 contended `-ub 4096` already hit 3,678–4,205 tok/s), (2) Avalon's fast FP16 WMMA MoE prefill kernel (`moe-f16.cu:830-833`) supports only `IQ2_S/IQ3_K/IQ3_KS/IQ4_NL/IQ4_XS/IQ4_K/IQ5_K/IQ6_K` for gate/up and `IQ4_NL/Q2_0/IQ4_K/IQ5_K/IQ6_K` for down, so 0/40 layers of GSQ-RCO `IQ3_XXS` take it, and (3) ROCm 10.1 build vs. Avalon's recommended ROCm 10.2.0.
+- **N-gram precision settled**: Unsloth's KLD table measures `Q8_0` (21.76 GB) at **0.0352** — identical to `BF16` (40.96 GB, 0.0352, RMSE 0.0053) and better than `IQ4_NL` (0.0375). Keep the `Q8_0` table; do not download the 40.96 GB `BF16` file.
+- **Open tuning & hygiene items**: add `vram_gib = 20.5` to `models.toml`; clean `-ub`/`-b` sweep; test `--spec-type draft-mtp,ngram-map-k4v` (and `ngram-simple,draft-mtp`) plus adaptive MTP `n` (2 / 3 / 4); test `--no-warmup -lm mmap` against the 55–178 s load time (Avalon #107 loads in 6–9 s); optional CPU vision (`--mmproj mmproj-Qwen4-35B-A3B-BF16.gguf --no-mmproj-offload`, 0 VRAM); optional all-GPU `524k` profile (~6.95 GiB KV at `q8_0/q8_0` vs. ~5.4 GiB free at 262K); opt-in `LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA` (18.53 MB GGUF) only if Hanzi leaks appear in Spanish sessions.
+- **Avalon `fb78456b1` risks**: watch open upstream issues `#106` (decode deadlock on `hipHostFree()` in `seq_snapshots_capture()`), `#110` (streaming queue wedge) and `#108` (`-ub >= 16384` without MTP).
+
 ## Uncensored GSQ-RCO files (desk review, 2026-12-06)
 
 | Repository | What it is | Verdict |
@@ -124,7 +136,7 @@ Calibration: Avalon measured ~11 KiB/token with `q8_0`/`q4_0` on gfx1100
 ([freriadoc/Avalon#107](https://github.com/freriadoc/Avalon/issues/107)), ~6% under this estimate.
 
 Max context with 23.0 GiB usable, 1.5 GiB of compute buffers (assumed, confirm with `--fit`) and the
-0.46 GiB Q8_0 MTP draft on the GPU:
+0.45 GiB Q4_K MTP draft on the GPU:
 
 | File | Weights on GPU | KV budget | f16 / f16 | q8_0 / q8_0 | q8_0 / q4_0 |
 |---|---|---|---|---|---|
@@ -152,15 +164,13 @@ What the sources claim; nothing below was run on this card ([sources](../SOURCES
 | llama.cpp mainline (v1.1.1 / b12977 the first stable with #33626; MTP fixes #33702, #33778 in b13004+) | yes | HIP sparse FA exists only for GCN ([PR #30370](https://github.com/ggml-org/llama.cpp/pull/30370)), so RDNA3 runs QSA dense with a mask (inference, not measured) | yes (card) | 7900 XT, Vulkan + MTP: 98.2 / 93.1 / 80.8 tok/s at 65K / 131K / 262K, prefill 437-459 (Avalon#99 field). Open: #33882 garbled output on gfx1152, #30884 HIP WMMA FA garbage (field) |
 | [Strata](https://github.com/Niko1221/Strata) v0.2.28 (`strata-q4-lite` 0.1.74.1, AMD Linux) | yes | release numbers | no: the GGUF path is pinned to Unsloth UD quants (`qwen4_family.py`) and there is no Q1_0 dot kernel | RX 7900 XT: a 16K prompt takes 8.9 s vs. 16.9 s, decode with draft ×1.09. KV int8 / fp16 / k8v4 / q4_0 (fp8 is CUDA-only); DFlash2 refuses the Qwen4 geometry |
 | [jordan01236/strata-qwen4](https://github.com/jordan01236/strata-qwen4) (unofficial, base `781d7d55a`) | yes | 7900 XT, 20 GB | unreported | `UD-IQ3_XXS`: 140-176 tok/s and ~3,400 prefill at 38K, against 88-91 tok/s and ~1,040 for official Strata in the same report (self-reported); int8 KV stable to 192K; needs `STRATA_HIP_FAST_DEC=0` |
-| [PolyStrata](https://github.com/simplexai-labs/PolyStrata) v0.2.20-poly.11 | yes, via `strata-poly` | README: "AMD HIP source-portable, hardware run pending"; an rdna3 prebuilt exists | Unsloth GGUFs only | none yet |
+| [PolyStrata](https://github.com/simplexai-labs/PolyStrata) v0.2.20-poly.11 | yes, via `strata-poly` | RX 6700 XT (RDNA2) measured; `gfx1100` compiles under ROCm 10.2, hardware run still pending | Unsloth GGUFs only | none on `gfx1100` yet; adds `--ple-direct`, 2-bit MTP head (`STRATA_QWEN4_DRAFT_HEAD2=1`) and `--drafter dflash2` on HIP |
+| [Project Maya](https://github.com/mw00/project-maya) v1.2.4 (`maya-qwen4moe`) | yes | AMD ROCm/HIP matrix-core kernels (v1.2.0–1.2.4, *preview* on GPU) | official picker = Unsloth 23 GGUFs (`q4_gguf.cpp` defines `iq3_s`/`iq3_xxs`, untested on HIP) | Radeon 8065S gains (+2.2x pp, +34%/+6% tg); SSD n-gram (0 RAM), 8-bit KV, `--drafting mtp\|lookup\|both`; no `gfx1100` number yet |
 
-Set aside, no gfx1100 Qwen4 path: [Nib](https://github.com/Chromadera/nib) and
-[maya](https://github.com/mw00/project-maya) (Inkling only, no Qwen4 activity); Tintero (Qwen4 is an
-"experimental native CUDA text backend", HIP is Inkling-only); alesha-pro/Strata (CUDA sm_86 only);
-[Basalt](https://github.com/jesdga95/basalt) ("NVIDIA Blackwell GPU (compute capability 12.0)", CUDA 13;
-Qwen4 arrived in 0.7.0, and the 0.7.0 long-prompt tail loss is #1540 on BF16 hyper-connection packs, with
-`--prefill 512` as the workaround, fixed on main `97c10413a`; the commit `84cc024c` is a main commit still
-stamped 0.6.2, while the v0.6.2 tag is `9085245e` — field, scout-checked).
+Set aside, no gfx1100 Qwen4 path: [Nib](https://github.com/Chromadera/nib) v0.5.1 (Inkling only, no Qwen4 activity); Tintero (PR #95 Qwen4 is a native CUDA backend; HIP is Inkling-only); alesha-pro/Strata (CUDA sm_86 only); [Neroued/ninfer](https://github.com/Neroued/ninfer) and `ashalliants/ninfer-3090` (CUDA only; community AMD ports `jmander11/ninfer-amd-r9700` / `bratnieks/ninfer-amd` target RDNA4 `gfx1201` and 27B only);
+[Basalt](https://github.com/jesdga95/basalt) and the `kaushikvira/Qwen4-35B-A3B-nvfp4-basalt` pack ("NVIDIA Blackwell GPU (compute capability 12.0)", CUDA 13;
+Qwen4 arrived in 0.7.0, and the 0.7.0 long-prompt tail loss is #1575 on BF16 hyper-connection packs, with
+`--prefill 512` as the workaround, fixed on main `97c10413a`).
 
 Measured 2026-12-06 ([stages 1-3](#measured-on-gfx1100-2026-12-06)): Avalon `fb78456b1` won the engine
 screen, SC117 the quant gate and KV `q8_0`/`q8_0` the KV arm; the ISTA reference file stays the measured
@@ -211,7 +221,7 @@ with its own card sampling and a `--fit` check.
 [models.qwen4-sc117-avalon]
 gguf = "Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf"
 backend = "avalon"
-mtp = true                                       # embedded MTP layer (Q8_0 in the file)
+mtp = true                                       # embedded MTP layer (Q4_K in the file)
 
 [models.qwen4-sc117-avalon.sampling]
 temp = 1.0                                       # Qwen4 card
