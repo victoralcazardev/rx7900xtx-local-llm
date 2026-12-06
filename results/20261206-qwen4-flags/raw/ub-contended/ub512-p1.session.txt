@@ -1,0 +1,5 @@
+desktop_vram_MiB=1635
+args: -c 262144 -fa on -np 1 -ngl all -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2 --temp 1.0 --top-k 20 --min-p 0.0 -b 2048 -ub 512
+ready_s=215 idle_vram_MiB=21032
+17:38:39 phase rc=0: python3 /mnt/kioxia/IA/rx7900xtx-local-llm/bench/depth_http.py 8080
+peak_vram_MiB=21151 free_MiB=3409 rc=0
