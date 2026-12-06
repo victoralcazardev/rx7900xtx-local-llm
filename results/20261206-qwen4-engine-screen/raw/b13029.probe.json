@@ -1,0 +1,45 @@
+{
+ "label": "b13029",
+ "results": {
+  "none": {
+   "status": 200,
+   "prompt_tokens": 38,
+   "completion_tokens": 11,
+   "finish_reason": "stop",
+   "reasoning_chars": 0,
+   "content": "17 \u00d7 3 is 51.",
+   "draft_n": 8,
+   "draft_n_accepted": 7,
+   "request_extra": {
+    "reasoning_effort": "none",
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   }
+  },
+  "off": {
+   "status": 200,
+   "prompt_tokens": 38,
+   "completion_tokens": 11,
+   "finish_reason": "stop",
+   "reasoning_chars": 0,
+   "content": "17 * 3 = 51.",
+   "draft_n": 8,
+   "draft_n_accepted": 6,
+   "request_extra": {
+    "reasoning_effort": "off",
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   }
+  }
+ }
+}

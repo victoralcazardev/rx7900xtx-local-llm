@@ -1,0 +1,1 @@
+{"label": "avalon-spread", "depth": 26938, "prompt_tokens": 33006, "pp": 2501.2, "tg": 117.25, "gen": [256, 256, 256, 256], "tg_all": [117.15, 117.35, 111.87, 117.67], "mtp": [null, null, null, null], "accept": [null, null, null, null], "loops": 0, "timing_source": "timings"}

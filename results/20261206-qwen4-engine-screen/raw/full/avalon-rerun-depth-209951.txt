@@ -1,0 +1,19 @@
+## Tuning long-context inference
+
+This section collects the rules, levers and failure modes that emerged from the measurements above into a
+single procedure. Every number it cites is owned by another file (the links say where); none is restated
+here as a new result. The procedure assumes the setup this repository measures — one card that also drives
+the display, host RAM smaller than the model's context at full KV, a hybrid architecture whose recurrent state
+cannot be truncated, and a coding-agent harness that keeps a session alive for hours — but the steps apply to
+any single-GPU server run near the context ceiling.
+
+### 1. Establish the ceiling before you tune anything
+
+A speed number without a bound is not actionable: you cannot tell a kernel that needs work from a setup that
+is already at the hardware's limit. The bound is one division — the bandwidth you actually read, divided by
+the bytes your setup reads per generated token — and the measured baseline, the byte model, the per-setup
+efficiency table and the re-run trigger are owned by [`ceilings.md`](measurements/ceilings.md).
+
+Three consequences that the tuning below depends on:
+
+- **The bound is not headroom.** It ignores dequantization

@@ -1,0 +1,4 @@
+{"label": "avalon", "depth": 7144, "prompt_tokens": 7832, "pp": 2032.7, "tg": 100.07, "gen": [256, 256], "tg_all": [95.26, 104.88], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "avalon", "depth": 26938, "prompt_tokens": 33006, "pp": 2044.3, "tg": 97.18, "gen": [256, 256], "tg_all": [117.47, 76.9], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "avalon", "depth": 108414, "prompt_tokens": 137781, "pp": 2113.4, "tg": 112.24, "gen": [256, 256], "tg_all": [111.49, 113.0], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "avalon", "depth": 209951, "prompt_tokens": 259119, "pp": 1914.3, "tg": 87.3, "gen": [256, 256], "tg_all": [105.13, 69.47], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

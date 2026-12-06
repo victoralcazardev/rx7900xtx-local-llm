@@ -1,0 +1,12 @@
+label=avalon-rerun
+engine=~/engines/avalon-fb78456b1-linux-rocm-gfx1100
+started=2026-12-06T15:46:22+00:00
+baseline_vram_bytes=1719021568
+baseline_vram_MiB=1639
+card_total_bytes=25753026560
+cmd: "~/engines/avalon-fb78456b1-linux-rocm-gfx1100/llama-server" -m ~/models/Qwen4-35B-A3B-GSQ-RCO/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --host 127.0.0.1 --port 8080 -c 262144 -fa on -np 1 -ngl all -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2 --temp 1.0 --top-k 20 --min-p 0.0
+15:47:28 avalon-rerun ready after 67s; vram 20045 MiB above desktop
+phase sweep rc=0 at 2026-12-06T15:54:19+00:00
+phase text rc=0 at 2026-12-06T15:57:22+00:00
+stopped=2026-12-06T15:57:23+00:00
+vram {"samples": 660, "card_total_MiB": 24560, "baseline_MiB": 1639, "peak_MiB": 21795, "peak_GiB": 21.29, "free_at_peak_MiB": 2764, "peak_epoch": 1796572056, "phases": {"sweep": {"peak_MiB": 21795, "free_at_peak_MiB": 2764, "seconds": 411}, "text": {"peak_MiB": 21171, "free_at_peak_MiB": 3388, "seconds": 183}}}

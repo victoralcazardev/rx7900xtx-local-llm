@@ -1,0 +1,50 @@
+{
+ "corpus_chars": 951284,
+ "chars_per_token": 3.4,
+ "depths": [
+  7144,
+  26938,
+  108414,
+  209951
+ ],
+ "per_target": [
+  {
+   "target": 7800,
+   "depth": 7144,
+   "chars": 24289,
+   "prompt_tokens": 7809,
+   "error_pct": 0.12,
+   "chars_per_token_actual": 3.11,
+   "tokenize_calls": 3
+  },
+  {
+   "target": 33000,
+   "depth": 26938,
+   "chars": 91589,
+   "prompt_tokens": 32983,
+   "error_pct": -0.05,
+   "chars_per_token_actual": 2.777,
+   "tokenize_calls": 2
+  },
+  {
+   "target": 138000,
+   "depth": 108414,
+   "chars": 368607,
+   "prompt_tokens": 137758,
+   "error_pct": -0.18,
+   "chars_per_token_actual": 2.676,
+   "tokenize_calls": 3
+  },
+  {
+   "target": 259000,
+   "depth": 209951,
+   "chars": 713833,
+   "prompt_tokens": 259096,
+   "error_pct": 0.04,
+   "chars_per_token_actual": 2.755,
+   "tokenize_calls": 3
+  }
+ ],
+ "worst_error_pct": 0.18,
+ "port": "8080"
+}

@@ -1,0 +1,16 @@
+label=avalon
+engine=~/engines/avalon-fb78456b1-linux-rocm-gfx1100
+started=2026-12-06T14:59:11+00:00
+baseline_vram_bytes=839991296
+baseline_vram_MiB=801
+card_total_bytes=25753026560
+cmd: "~/engines/avalon-fb78456b1-linux-rocm-gfx1100/llama-server" -m ~/models/Qwen4-35B-A3B-GSQ-RCO/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --host 127.0.0.1 --port 8080 -c 262144 -fa on -np 1 -ngl all -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2 --temp 1.0 --top-k 20 --min-p 0.0
+15:00:53 avalon ready after 102s; vram 20100 MiB above desktop
+phase probe rc=0 at 2026-12-06T15:00:54+00:00
+calibrated DEPTHS=7144 26938 108414 209951 CPT=3.4
+phase calib rc=0 at 2026-12-06T15:00:56+00:00
+phase sweep rc=0 at 2026-12-06T15:08:40+00:00
+phase text rc=0 at 2026-12-06T15:12:28+00:00
+phase coherence rc=0 at 2026-12-06T15:15:33+00:00
+stopped=2026-12-06T15:15:34+00:00
+vram {"samples": 979, "card_total_MiB": 24560, "baseline_MiB": 801, "peak_MiB": 21616, "peak_GiB": 21.11, "free_at_peak_MiB": 2943, "peak_epoch": 1796569978, "phases": {"probe": {"peak_MiB": 21073, "free_at_peak_MiB": 3486, "seconds": 1}, "calib": {"peak_MiB": 21315, "free_at_peak_MiB": 3244, "seconds": 2}, "sweep": {"peak_MiB": 21524, "free_at_peak_MiB": 3035, "seconds": 464}, "text": {"peak_MiB": 21556, "free_at_peak_MiB": 3003, "seconds": 228}, "coherence": {"peak_MiB": 21616, "free_at_peak_MiB": 2943, "seconds": 185}}}

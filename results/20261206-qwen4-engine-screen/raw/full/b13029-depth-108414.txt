@@ -1,0 +1,16 @@
+# Tuning long-context inference
+
+A guide for this repository's setup: how context depth changes the cost model, which levers move which
+number, and how to evaluate a change without losing the working configuration. Every claim here links to
+its measurement or decision record; nothing in this section is a new experiment.
+
+## The cost model at depth
+
+At empty context, decode is dominated by reading the model's weights once per token: the roofline is
+bytes-per-token divided by the card's measured bandwidth, and MTP acceptance multiplies the tokens
+per read. At depth, the KV cache joins the weight read, and the attention kernel's access pattern
+matters as much as the GEMM's. The three numbers that change are:
+
+1. **Decode (tok/s)**: falls as the context fills because every step now also reads (and, for
+   quantized KV, dequantizes) the whole KV cache. The falloff is gradual, not a cliff: measured
+   39 tok/s empty → ~34 at 64-96K → ~25 at 128K → ~22-23 at 240K on the 27B with the

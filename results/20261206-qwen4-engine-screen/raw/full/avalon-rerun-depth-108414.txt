@@ -1,0 +1,19 @@
+## Tuning long-context inference
+
+This section documents how the setups in use were tuned for long-context work — sessions where the
+active context is tens of thousands to hundreds of thousands of tokens — and how each tuning decision
+was measured, recorded and superseded. It is not a list of flags: every long-context setting in
+`models.toml` exists because a measurement showed a specific cost or gain at a specific depth. The
+owner of each individual number is the measurement doc or result folder linked from the rows above;
+this section organises the *process* — what changes when you push context, what to measure first,
+what to watch for, and what has already been tried and lost.
+
+### The cost structure of a long session
+
+A long-context session is not one operation scaled up. It is three operations whose relative costs
+shift as depth grows:
+
+1. **Prefill** (prompt processing) at depth. The first request of a session processes the entire
+   prompt; every request after a cache miss re-processes everything since the last checkpoint.
+   Prefill cost is roughly linear in the number of new tokens, but the constant depends on the engine:
+   the 27B profile on `hip-kvm

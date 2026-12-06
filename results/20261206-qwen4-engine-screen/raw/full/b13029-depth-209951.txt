@@ -1,0 +1,17 @@
+## Tuning long-context inference: the levers, their measured cost, and the order to pull them
+
+This section pulls together every measured lever that changes throughput at depth into one ordered
+procedure, with the measured cost of each step, the gate that decides adoption, and the pointer to
+the owner doc for the full evidence. It is a synthesis, not a new measurement: every number cites
+its result folder or measurement doc. The procedure itself is owned by
+[`../sop/optimize-setup.md`](../sop/optimize-setup.md); what follows is the reasoning behind that
+procedure on this card, so a future run can be judged against a documented rationale instead of a
+bare checklist.
+
+### Why "just make it faster" is the wrong framing
+
+Three structural facts, each measured, make the naive framing wrong before a single flag is touched.
+
+**The context window is the contract, not a speed knob.** The harness wires one `local-262k`
+provider at 262,144 tokens ([`../AGENTS.md`](../AGENTS.md),
+[`../DECISIONS.md`](../DECISIONS.md) 2026-11-24), and every model here

@@ -1,0 +1,18 @@
+# Tuning long-context inference
+
+A synthesis of the tuning decisions recorded across this repository, written as a reference for
+approaching any long-context setup rather than as a record of any single measurement. Every specific
+number belongs to the measurement docs it links to; this page explains the reasoning and order.
+
+## Why context length is the first tuning target
+
+Every other lever — engine, draft depth, KV type, micro-batch — changes speed by a percentage. The
+context window changes what the machine can do at all. A 27B model at 262K on a 24 GB card is a
+fit-or-nothing decision: the profile either loads and generates or it crashes the desktop, and no
+flag tuning fixes the second outcome. The same is true of every model this repository has measured
+or evaluated: the binding constraint is usually VRAM at the target depth, and everything else is
+secondary to making that depth work with acceptable quality and speed.
+
+The practical consequence is the order this repository follows: context first, then model quality,
+then cache quality, then speed. A setup that runs at 262K with a slightly higher KLD is better than
+one that runs at 128K

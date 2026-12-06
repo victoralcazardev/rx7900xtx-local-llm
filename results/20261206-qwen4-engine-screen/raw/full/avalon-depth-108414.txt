@@ -1,0 +1,9 @@
+## Tuning long-context inference
+
+Long-context inference on this card (RX 7900 XTX, 24 GB VRAM, 31 GiB host RAM, ROCm 10.1 on Linux) is not a single configuration problem — it is a layered optimization where every layer interacts with the others. The model's weight quantization determines how much VRAM is available for the KV cache and compute buffers; the KV cache type and context length determine whether the model fits at all; the speculative decoding configuration determines how much of that fit can be exploited for speed; and the harness's compaction policy determines how often the server re-prefills a context that was already warm. Tuning one layer in isolation, without measuring the others, is the most common way to produce a result that looks good in a benchmark and collapses in a real session. This section documents what has been learned about each layer, how they interact, and what the current measured state is.
+
+### The VRAM budget and what consumes it
+
+Every configuration decision on this card is bounded by the 24,560 MiB of VRAM the GPU exposes. The budget is consumed by five things, roughly in order of magnitude:
+
+**Model weights.**
