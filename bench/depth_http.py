@@ -151,6 +151,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--sampling", default='{"temperature":1.0,"top_k":256}')
     ap.add_argument("--chars-per-token", type=float, default=3.4)
+    ap.add_argument("--instruction", default="Continue the documentation above with a new section of at least 2,000 "
+                    "words about tuning long-context inference.", help="request appended after the filler")
     ap.add_argument("--label", default="")
     ap.add_argument("--out")
     ap.add_argument("--timing-mode", choices=("timings", "sse", "auto"), default="timings")
@@ -165,8 +167,7 @@ def main(argv: list[str] | None = None) -> None:
                 need = int(depth * a.chars_per_token)
                 filler = (base * (need // len(base) + 1))[:need]
                 prompt = (
-                    f"Session {time.time_ns()}.\n\n{filler}\n\nContinue the documentation above with a new "
-                    "section of at least 2,000 words about tuning long-context inference."
+                    f"Session {time.time_ns()}.\n\n{filler}\n\n{a.instruction}"
                 )
                 body = dict(
                     messages=[{"role": "user", "content": prompt}],

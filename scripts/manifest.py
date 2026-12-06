@@ -37,7 +37,10 @@ LOCAL_262K_CONTEXT = 262144  # single source of truth for the local-262k harness
 _HIP_KV_VALID = {("q4_0", "q4_0"), ("q8_0", "q8_0"), ("f16", "f16"), ("bf16", "bf16")}
 # "hip-kvmix" engine: a build compiled with -DGGML_CUDA_FA_QUANTS that adds K q8_0 + V q5_1/q4_1.
 _HIP_KVMIX_VALID = _HIP_KV_VALID | {("q8_0", "q5_1"), ("q8_0", "q4_1")}
-_HIP_KV_BY_BACKEND = {"hip": _HIP_KV_VALID, "hip-kvmix": _HIP_KVMIX_VALID}
+# "avalon" engine: freriadoc/Avalon (llama.cpp fork with an expert cache) built by build_engine.py with the same
+# GGML_CUDA_FA_QUANTS list, which also has K q8_0 + V q4_0 (results/20261206-qwen4-engine-screen/).
+_AVALON_VALID = _HIP_KVMIX_VALID | {("q8_0", "q4_0")}
+_HIP_KV_BY_BACKEND = {"hip": _HIP_KV_VALID, "hip-kvmix": _HIP_KVMIX_VALID, "avalon": _AVALON_VALID}
 _SAMPLING_KEYS = ("temp", "top_p", "top_k", "min_p")
 # "maya" engine: a checkout of GodGMN/maya-inkling-mini `hip-port` (Inkling-2-Mini only, not llama.cpp; see
 # docs/ENGINES.md). Its server reads a JSON run config built from the port's gfx1100 preset plus the profile;

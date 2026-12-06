@@ -28,8 +28,31 @@
 [defaults]
 port = 8080
 flags = ["-fa", "on", "-np", "1", "--ctx-checkpoints", "10", "-ngl", "all", "--metrics"]
-default_alias = "inkling2-mini-huihui-nib"
-default_profile = "262k-nib"
+default_alias = "qwen4-sc117-avalon"
+default_profile = "262k"
+
+# ---------------------------------------------------------------------------
+# DEFAULT since 2026-12-06. Qwen4-35B-A3B abliterated GSQ-RCO IQ3_XXS (SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF,
+# sha256 2904df73..., 15.54 GB; file 2 of 2 is the ISTA n-gram table Q8_0, a symlink here) on Avalon fb78456b1.
+# Measured (results/20261206-qwen4-*): decode 118.7 / 112.2 tok/s and prefill 2,318 / 2,173 tok/s at 33K / 259K,
+# GSM8K 48/48, needles 16/16 (2K-228K), 0/8 refusals, 3.5-4.4 GiB VRAM free at 262K. KV q8_0/q8_0 kept over q8_0/q4_0
+# (no decode gain, published KLD cost). MTP head is embedded; n=2 (Avalon maintainer: ~10% faster than its default 4).
+# Sampling: Qwen4 card (temp 1.0, top_p 0.95, top_k 20); top_p is the binary default so it stays unset; min_p 0.0.
+# Requests that turn thinking off need chat_template_kwargs.enable_thinking=false (Avalon rejects reasoning_effort alone).
+[models.qwen4-sc117-avalon]
+gguf = "Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf"
+backend = "avalon"
+mtp = true
+
+[models.qwen4-sc117-avalon.sampling]
+temp = 1.0
+top_k = 20
+min_p = 0.0
+
+[models.qwen4-sc117-avalon.profiles."262k"]
+context = 262144
+kv = ["q8_0", "q8_0"]
+spec_n_max = 2
 
 # ---------------------------------------------------------------------------
 # Qwen3.8-27B GSQ-RCO IQ3_S-mtp, stock ISTA-DASLab quant (native NextN head): the measured reference,

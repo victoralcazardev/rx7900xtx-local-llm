@@ -56,6 +56,9 @@ and read-only sysfs `check_power_cap()`.
 `--timing-mode` fixes one rate source for the whole run; never compare arms measured with
 different sources. Every output row carries `timing_source`.
 
+`--instruction` replaces the request appended after the filler (default: continue the documentation
+in prose). A coding request measures MTP acceptance on code instead of prose.
+
 | Mode | Rates from |
 |---|---|
 | `timings` (default) | the server's `timings` (`prompt_per_second`, `predicted_per_second`; llama.cpp family) |
