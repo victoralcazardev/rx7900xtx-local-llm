@@ -232,3 +232,34 @@ The bandwidth rows feed [`ceilings.md`](measurements/ceilings.md#reference-what-
 | One RX 7900 XTX, llama.cpp ROCm `f9f09f02c`, batch 1: Qwen3.8-27B Q4_K_XL 632.5 GB/s (65.9% of 960), Qwen2.5-7B Q8_0 776.4 GB/s (80.9%); read kernel 920.5 GB/s, lm_head GEMV 935 GB/s, per-layer GEMVs ~724 GB/s | [llama.cpp #28863](https://github.com/ggml-org/llama.cpp/issues/28863) | 2026-09-13 / 2026-11-19 | source-checked | Our read kernel: 902.3 GB/s ([ceilings](measurements/ceilings.md)) |
 | An RDNA3 fork keeping the 4-bit multiply in the integer domain lifted a 27B Q4 decode from 39.58 to 48.08 tok/s | same issue (comment) | 2026-11 | hypothesis (fork not checked) | Kernel-level headroom, not a flag |
 
+## Qwen4-35B-A3B release (2026-12-05)
+
+Owner of the model facts: [`models/qwen4.md`](models/qwen4.md). Rows were fetched on 2026-12-05.
+
+| Claim | Source | Date | Status | Own test |
+|---|---|---|---|---|
+| `Qwen/Qwen4-35B-A3B` and `-FP8` exist; 35B / 3B active MoE + 20B n-gram + 2B MTP, 1,048,576 native context, card sampling and `reasoning_effort` levels | [HF API `author=Qwen&search=Qwen4`](https://huggingface.co/api/models?author=Qwen&search=Qwen4), [card](https://huggingface.co/Qwen/Qwen4-35B-A3B) | 2026-12-03 | source-checked | Not run |
+| llama.cpp support: PR #33626 merged 2026-12-03 (`74e7f44`, first release b12969), touches only conversion, `src/models/qwen4exp.cpp`, vocab, template and parser; MTP fix #33778 merged 2026-12-05 | [#33626](https://github.com/ggml-org/llama.cpp/pull/33626), [#33778](https://github.com/ggml-org/llama.cpp/pull/33778) | 2026-12-03 / 2026-12-05 | source-checked | Not built |
+| "Start with 4-bit UD-IQ4_XS on ... a 24 GB GPU such as ... AMD Radeon RX 7900 XTX"; engram read from SSD with `--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU`; `--spec-draft-n-max 2` default, depth 3 and 4 slower; MTP acceptance 0.89 / 0.68 / 0.48-0.51 | [Unsloth Qwen4 guide](https://unsloth.ai/docs/models/qwen4), [unsloth GGUF tree](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) | 2026-12-03 | source-checked (NVIDIA and Mac numbers) | Not run on gfx1100 |
+| MTP at 3 draft tokens gave +22% generation on an M5 with Q4 | [HF blog](https://huggingface.co/blog/qwen4) | 2026-12-03 | source-checked (Apple only) | Conflicts with Unsloth's depth 2; measure both |
+| ggml-org GGUF: the PLE n-gram table is lazy-loaded from disk under the default `--lazy-mode auto`; Q8_0 / Q4_K_M without imatrix | [ggml-org GGUF card](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) | 2026-12-04 | source-checked | — |
+| vLLM ~330 tok/s and SGLang ~260 tok/s single request, with nvfp4 KV / flashinfer | [HF blog](https://huggingface.co/blog/qwen4) | 2026-12-03 | source-checked | not applicable (NVIDIA-only options) |
+| Strata packs: Compact 11.49 GB, Balanced 22.64 GB, Ultra 28.08 GB, plus an 11.52 GB n-gram table | [strata-engine/Qwen4-35B-A3B-Strata](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata) | 2026-12-04 | source-checked (card) | Fallback only ([strata SOP](sop/strata.md)) |
+| DFlash2 draft for Qwen4 exists for SGLang (NVFP4 target); llama.cpp DFlash2 support is PR #33695 (open) | [RadixArk/Qwen4-35B-A3B-Dflash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2), [#33695](https://github.com/ggml-org/llama.cpp/pull/33695) | 2026-12-03 / 2026-12-04 | source-checked | Waits on the PR |
+
+## Qwen4 quants and engines (2026-12-06)
+
+Owner of the model facts: [`models/qwen4.md`](models/qwen4.md). Rows were read on 2026-12-06 unless marked field.
+
+| Claim | Source | Date | Status | Own test |
+|---|---|---|---|---|
+| `Qwen4-35B-A3B-GSQ-RCO-GGUF`: IQ2_S / Q2_K_XL / IQ3_XXS / IQ3_S (IQ3_S 16.61 GB, 15.11 GB on GPU once the 1.02 GB token embedding and the 0.49 GB MTP layer stay off it; 99.1% of BF16 on the task average), plus a separate `ngram/` table at BF16 40.96 GB or Q8_0 21.76 GB | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) | 2026-12-05 | source-checked | Not run |
+| The uncensored GSQ-RCO folder carries a projective control vector (`qwen4-35b-a3b-cvec-nht.gguf`, 3 directions/layer, layers 1-39) that only the CUDA-only alesha-pro/Strata fork applies; llama.cpp `--control-vector` is additive, so it does not | [alesha-pro/Qwen4-35B-A3B-GSQ-RCO-Uncensored-GGUF](https://huggingface.co/alesha-pro/Qwen4-35B-A3B-GSQ-RCO-Uncensored-GGUF) | 2026-12-05 | source-checked (scout read) | Not run |
+| Abliterated Qwen4: per-layer directional ablation on the Unsloth UD recipes, n-gram IQ4_NL 11.52 GB; refusals 98.1% → 1.0% on 104 prompts at Q8_0, KL 0.058 against the base; no capability benchmark | [lavendercomputing/Qwen4-35B-A3B-abliterated-GGUF](https://huggingface.co/lavendercomputing/Qwen4-35B-A3B-abliterated-GGUF) | 2026-12-05 | source-checked | Not run |
+| Avalon `qwen4-fixes-2026-12-05` adds Qwen4 on gfx1100: RX 7900 XT at 256K, median of 3, 122 / 147 / 137 / 123 tok/s, prefill 5,245 → 4,952 tok/s; #107 measured 184.9 tok/s and 4,613 prefill at 262K (AtomicChat AD-IQ3_S, q8_0/q4_0, repetitive probe, MTP acceptance 1.0); #99 was a CachyOS `hip-runtime-amd` 10.1-2.1 SIGSEGV, fixed by Arch's runtime | [Avalon release](https://github.com/freriadoc/Avalon/releases/tag/qwen4-fixes-2026-12-05), [#107](https://github.com/freriadoc/Avalon/issues/107), [#99](https://github.com/freriadoc/Avalon/issues/99) | 2026-12-05 | source-checked | Not run |
+| Strata v0.2.28 runs Qwen4 on AMD Linux (`strata-q4-lite` 0.1.74.1): RX 7900 XT, a 16K prompt in 8.9 s vs. 16.9 s, decode with draft x1.09; the GGUF path accepts only Unsloth UD quants | [Strata v0.2.28](https://github.com/Niko1221/Strata/releases/tag/v0.2.28) | 2026-12-05 | source-checked | Not run |
+| Unofficial `strata-qwen4` (base `781d7d55a`): UD-IQ3_XXS 140-176 tok/s and ~3,400 prefill at 38K on a 20 GB RX 7900 XT, against 88-91 tok/s and ~1,040 prefill for official Strata in the same report | [jordan01236/strata-qwen4](https://github.com/jordan01236/strata-qwen4) | 2026-12-05 | hypothesis (self-reported) | Not run |
+| PolyStrata v0.2.20-poly.11: Qwen4 through `strata-poly` with Unsloth GGUFs; README says "AMD HIP source-portable, hardware run pending", an rdna3 prebuilt exists | [simplexai-labs/PolyStrata](https://github.com/simplexai-labs/PolyStrata) | 2026-12-05 | source-checked (no gfx1100 run yet) | Not run |
+| Basalt is Blackwell-only ("NVIDIA Blackwell GPU (compute capability 12.0)", CUDA 13) and added Qwen4 in 0.7.0; the 0.7.0 long-prompt tail loss is #1575, fixed on main `97c10413a`, workaround `--prefill 512` | [jesdga95/basalt](https://github.com/jesdga95/basalt), [#1575](https://github.com/jesdga95/basalt/issues/1575) | 2026-12-06 | source-checked | Not run |
+| llama.cpp v1.1.1 / b12977 is the first stable with #33626; the MTP fixes #33702 and #33778 are in b13004+ | [llama.cpp #33702](https://github.com/ggml-org/llama.cpp/pull/33702) | 2026-12-06 | hypothesis (scout read, not built) | Not run |
+

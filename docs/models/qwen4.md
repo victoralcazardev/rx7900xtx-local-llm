@@ -1,22 +1,109 @@
 # Qwen4 27B and Qwen4 Flash: compatibility notes
 
 Release status of the Qwen4 line, the names that look like it, what may carry over from the Qwen3.8
-predecessors as a *hypothesis to re-check*, and the day-one procedure. Nothing here is an adopted
-setting; steps are owned by [`../sop/new-model.md`](../sop/new-model.md#qwen4-day-one-checklist).
+predecessors as a *hypothesis to re-check*, what fits 24 GB, which engines claim it, and the day-one
+procedure. Nothing here is an adopted setting; steps are owned by
+[`../sop/new-model.md`](../sop/new-model.md#qwen4-day-one-checklist).
 
-## Status (2026-11-29): not released
+## Status (2026-12-06): Qwen4-35B-A3B released, not yet run here
 
-- The Hugging Face query `curl -s 'https://huggingface.co/api/models?author=Qwen&search=Qwen4'` returns
-  `[]` (run 2026-11-29; same result on 2026-10-23). No repository of the `Qwen` author matches `Qwen4`.
-- Newest Qwen **text** repositories by creation date: `Qwen/Qwen3.8-27B` (2026-08-05) and
-  `Qwen/Qwen3.8-Flash-Next` (2026-08-24). Read `createdAt`: `lastModified` is a bulk metadata touch
-  (2026-11-07), not a release date.
-- The Flash-Next card calls the model "this experimental preview of the architecture that will underpin
-  Qwen4", so the architecture is public while the next model is not.
-- `Qwen3.8-Flash` (without `-Next`) has no open weights: the card calls it "the official version based on
-  Qwen3.8-Flash-Next", served by Qwen Cloud with 1M context.
-- **Evidence gap**: `qwen.ai/blog` is JavaScript-rendered and could not be read on 2026-11-29, so a vendor
-  announcement there is not ruled out. This status covers the open-weight repository list only.
+- `Qwen/Qwen4-35B-A3B` and `Qwen/Qwen4-35B-A3B-FP8` were created 2026-12-03 (HF `createdAt`). It is
+  neither the 27B nor the Flash class this doc prepared for: a 35B MoE, 3B active. No Qwen4 27B or
+  Flash open weights exist yet. Sources: [`SOURCES-upstream.md`](../SOURCES-upstream.md#qwen4-35b-a3b-release-2026-12-05).
+- **Card facts** (read 2026-12-05): 35B with 3B active, "plus 20B n-gram embedding and 2B MTP"; 40
+  layers as `10 × (3 × (Gated DeltaNet → MoE) → 1 × (Qwen Sparse Attention → MoE))`; QSA 16 Q / 2 KV
+  heads, head dim 256, indexer budget 2048 tokens; 256 experts, 8 routed + 1 shared; MTP 1 layer;
+  native context 1,048,576; vision encoder. Sampling, thinking mode: `temperature=1.0`, `top_p=0.95`,
+  `top_k=20`, `min_p=0.0`, `presence_penalty=0.0`; non-thinking: `temperature=0.7`, `top_p=0.80`,
+  `top_k=20`, `min_p=0.0`, `presence_penalty=1.5`. Thinking via `reasoning_effort`
+  (`xhigh`/`high`/`low`/`off`, default `high`); `enable_thinking=False` equals `off`.
+- **Engine**: llama.cpp PR #33626 (merged 2026-12-03, `74e7f44`, first release b12969) adds Qwen4 on
+  the existing `qwen4exp` graph, no new backend kernels; the MTP fix #33778 landed later, so start
+  from the newest release (b13007 on 2026-12-05). HIP on gfx1100 is unmeasured, including QSA.
+  vLLM/SGLang recipes use NVIDIA-only options (nvfp4 KV, flashinfer) and BF16 does not fit 24 GB.
+- **Quant candidate (2026-12-06)**: `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` (created 2026-12-05)
+  `IQ3_S`: file 16.61 GB, 15.11 GB on GPU (card: without the 1.02 GB token embedding and the 0.49 GB MTP
+  layer, which llama.cpp keeps off-GPU / loads only for drafting); task average 99.1% of BF16 (AIME25
+  94.33, GPQA-D 86.20, LCBv6 72.19). Other files: `IQ3_XXS` 15.54 / 14.03 GB on GPU (99.6%), `Q2_K_XL`
+  14.46 / 12.96 (97.7%), `IQ2_S` 13.39 / 11.88 (96.8%); the n-gram table is separate in `ngram/`, at
+  BF16 40.96 GB (card-recommended) or Q8_0 21.76 GB, linked as `…-00002-of-00002.gguf`. Standard GGUF,
+  needs llama.cpp with #33626; no mmproj.
+- **Fallback (Unsloth)**: `unsloth/Qwen4-35B-A3B-GGUF` `UD-IQ4_XS` (Unsloth names it for the RX 7900 XTX):
+  body shard 19.11 GiB (19.1 GiB on GPU), n-gram ("engram") shard 10.73 GiB read from disk with
+  `--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU`. Other files: `UD-Q3_K_XL` 18.03 GiB,
+  `UD-IQ4_NL` 20.10 GiB. MTP is embedded; Unsloth measured `--spec-draft-n-max 2` fastest
+  (acceptance 0.89 / 0.68 / 0.48-0.51 at n = 1 / 2 / 3).
+- **Uncensored**: `alesha-pro/Qwen4-35B-A3B-GSQ-RCO-Uncensored-GGUF` ships the identical ISTA blobs plus a
+  projective control vector (`qwen4-35b-a3b-cvec-nht.gguf`, 3 directions/layer, layers 1–39) applied only
+  by the CUDA-only alesha-pro/Strata fork; llama.cpp `--control-vector` is additive, so it does not apply.
+  The llama.cpp-compatible option is `lavendercomputing/Qwen4-35B-A3B-abliterated-GGUF` (per-layer
+  directional ablation, Unsloth UD recipes, n-gram `IQ4_NL` 11.52 GB; refusals 98.1% → 1.0% on 104
+  prompts at Q8_0, KL 0.058; no capability benchmark). huihui-ai has no Qwen4 repo (2026-12-06).
+- **Plan (user, 2026-12-05)**: wait for ISTA-DASLab Qwen4 quants and newer llama.cpp / Strata, then
+  compare quant, context size and quality, speed and engine in one round, plus a Pi harness adapter if
+  one exists ([`DECISIONS.md`](../DECISIONS.md)); triggers in [`upstream-watch.md`](../sop/upstream-watch.md).
+  The wait condition (ISTA quants, newer llama.cpp and Strata) was met on 2026-12-06; engine candidates below.
+- Before 2026-12-03 the query `author=Qwen&search=Qwen4` returned `[]` (2026-10-23 to 2026-12-02).
+
+## Fit on 24 GB (estimate, 2026-12-06)
+
+From the official `config.json`: 10 full-attention layers × 2 KV heads × head_dim 256, plus 1 MTP
+full-attention layer; the indexer (1 KV head × 128) is counted f16 uncompressed as an upper bound; the 30
+Gated DeltaNet layers hold a fixed state, not a KV cache. Estimate only: measure with `--fit` (checklist
+step 4). It supersedes the 2026-12-05 estimate of ~3 GB at 262K `q8_0`, which counted neither the MTP
+layer nor the indexer.
+
+| KV (`-ctk` / `-ctv`) | Per token | 262K | 1M |
+|---|---|---|---|
+| f16 / f16 | 24.5 KiB | 6.12 GiB | 24.5 GiB |
+| q8_0 / q8_0 | 14.2 KiB | 3.55 GiB | 14.2 GiB |
+| q8_0 / q4_0 | 11.4 KiB | 2.86 GiB | 11.4 GiB |
+| q4_0 / q4_0 | 8.7 KiB | 2.17 GiB | 8.7 GiB |
+
+Calibration: Avalon measured ~11 KiB/token with `q8_0`/`q4_0` on gfx1100
+([freriadoc/Avalon#107](https://github.com/freriadoc/Avalon/issues/107)), ~6% under this estimate.
+
+Max context with 23.0 GiB usable, 1.5 GiB of compute buffers (assumed, confirm with `--fit`) and the
+0.46 GiB Q8_0 MTP draft on the GPU:
+
+| File | Weights on GPU | KV budget | f16 / f16 | q8_0 / q8_0 | q8_0 / q4_0 |
+|---|---|---|---|---|---|
+| ISTA `IQ3_XXS` | 13.07 GiB | 7.98 GiB | 333K | 575K | 714K |
+| ISTA `IQ3_S` | 14.07 GiB | 6.97 GiB | 291K | 503K | 624K |
+| Unsloth `UD-IQ4_XS` | 19.09 GiB | 1.95 GiB | 81K | 140K | 174K |
+
+Field check of the buffer assumption: `UD-IQ4_XS` runs 262K at `q8_0` in 23.3 GB on Vulkan
+(qze1ov/rdna3-local-llm-notes), so 1.5 GiB of buffers is pessimistic.
+
+Placement for `IQ3_S` at 262K `q8_0`: GPU ~19.1 GiB (weights 14.07 + MTP 0.46 + KV 3.55 + buffers ~1.5),
+~4 GiB free. RAM: `token_embd` 1.02 GB plus the memory-mapped n-gram table; with ~21 GiB of page cache
+available on this 31.25 GiB desktop the Q8_0 table (21.76 GB) fits only partly and the BF16 one (40.96 GB)
+does not. The NVMe (`models_root` in `local.toml`; 333 GB free on 2026-12-06 against 60 GB on the home
+partition) holds every file and serves the n-gram pages that miss the cache, never the HDD. Strata's Ultra
+pack (28.08 GB) would not fit the GPU and brings back expert streaming. Unverified until measured.
+
+## Engines for Qwen4 on gfx1100 (desk review, 2026-12-06)
+
+What the sources claim; nothing below was run on this card ([sources](../SOURCES-upstream.md#qwen4-quants-and-engines-2026-12-06)).
+
+| Engine | Qwen4 | gfx1100 | GSQ-RCO | 7900-class number |
+|---|---|---|---|---|
+| [Avalon](https://github.com/freriadoc/Avalon) (`qwen4-fixes-2026-12-05`, llama.cpp fork) | yes | 7900 XT and XTX users | unverified | RX 7900 XT, 256K, median of 3: 122 / 147 / 137 / 123 tok/s at short / 32K / 131K / 250K, prefill 5,245 → 4,952 tok/s. [#107](https://github.com/freriadoc/Avalon/issues/107) single run, AtomicChat AD-IQ3_S, `-ctk q8_0 -ctv q4_0`, repetitive probe (MTP acceptance 1.0, best case): 184.9 tok/s, 4,613 prefill at 262K. Known: hangs at warm-up without an MTP draft; a BF16 MTP draft aborts (use Q8_0); the [#99](https://github.com/freriadoc/Avalon/issues/99) SIGSEGV came from CachyOS `hip-runtime-amd` 10.1-2.1, fixed by Arch's runtime via `LD_LIBRARY_PATH` or 10.2-1 |
+| llama.cpp mainline (v1.1.1 / b12977 the first stable with #33626; MTP fixes #33702, #33778 in b13004+) | yes | HIP sparse FA exists only for GCN ([PR #30370](https://github.com/ggml-org/llama.cpp/pull/30370)), so RDNA3 runs QSA dense with a mask (inference, not measured) | yes (card) | 7900 XT, Vulkan + MTP: 98.2 / 93.1 / 80.8 tok/s at 65K / 131K / 262K, prefill 437-459 (Avalon#99 field). Open: #33882 garbled output on gfx1152, #30884 HIP WMMA FA garbage (field) |
+| [Strata](https://github.com/Niko1221/Strata) v0.2.28 (`strata-q4-lite` 0.1.74.1, AMD Linux) | yes | release numbers | no: the GGUF path is pinned to Unsloth UD quants (`qwen4_family.py`) and there is no Q1_0 dot kernel | RX 7900 XT: a 16K prompt takes 8.9 s vs. 16.9 s, decode with draft ×1.09. KV int8 / fp16 / k8v4 / q4_0 (fp8 is CUDA-only); DFlash2 refuses the Qwen4 geometry |
+| [jordan01236/strata-qwen4](https://github.com/jordan01236/strata-qwen4) (unofficial, base `781d7d55a`) | yes | 7900 XT, 20 GB | unreported | `UD-IQ3_XXS`: 140-176 tok/s and ~3,400 prefill at 38K, against 88-91 tok/s and ~1,040 for official Strata in the same report (self-reported); int8 KV stable to 192K; needs `STRATA_HIP_FAST_DEC=0` |
+| [PolyStrata](https://github.com/simplexai-labs/PolyStrata) v0.2.20-poly.11 | yes, via `strata-poly` | README: "AMD HIP source-portable, hardware run pending"; an rdna3 prebuilt exists | Unsloth GGUFs only | none yet |
+
+Set aside, no gfx1100 Qwen4 path: [Nib](https://github.com/Chromadera/nib) and
+[maya](https://github.com/mw00/project-maya) (Inkling only, no Qwen4 activity); Tintero (Qwen4 is an
+"experimental native CUDA text backend", HIP is Inkling-only); alesha-pro/Strata (CUDA sm_86 only);
+[Basalt](https://github.com/jesdga95/basalt) ("NVIDIA Blackwell GPU (compute capability 12.0)", CUDA 13;
+Qwen4 arrived in 0.7.0, and the 0.7.0 long-prompt tail loss is #1540 on BF16 hyper-connection packs, with
+`--prefill 512` as the workaround, fixed on main `97c10413a`; the commit `84cc024c` is a main commit still
+stamped 0.6.2, while the v0.6.2 tag is `9085245e` — field, scout-checked).
+
+Next: one comparison round — GSQ-RCO `IQ3_S` on Avalon and on llama.cpp mainline, Strata v0.2.28 with
+`UD-IQ3_XXS` as the speed reference (queue Q9).
 
 ## Names that are not Qwen4
 
