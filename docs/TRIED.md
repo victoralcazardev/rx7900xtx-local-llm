@@ -41,6 +41,7 @@ Reasoning and dates: [`DECISIONS.md`](DECISIONS.md); current state: [`STATUS.md`
 | Tintero PR #60 (`v0.3.0`, DFlash2 + RDNA3) | 141.7 tok/s at 7.8K, loses to Nib at 33K–259K (60–111 vs. 116), pp 2.6–2.9x slower (1,103–1,218 vs. 3,192–3,391). | [round](../results/20261201-huihui-gsqrco-tintero-nib/README.md) |
 | Abiray Unbound v3.1 GSQ-RCO IQ3_S (as published) | 16.28 GiB VRAM, but 259K decode 66.8 vs. NVFP4 graft 112.4 (-39%/step); graft adopted instead. | [round](../results/20261129-inkling-engines/README.md#unbound-v31-gsq-rco-abiray-on-nib-80d96d0-2026-11-30) |
 | Qwen4 engines without a gfx1100 path (desk review) | Basalt (Blackwell sm_120 only), Tintero Qwen4 (CUDA only), alesha-pro/Strata (CUDA sm_86), Nib and maya (Inkling only). Not run. | [models/qwen4.md](models/qwen4.md#engines-for-qwen4-on-gfx1100-desk-review-2026-12-06) |
+| llama.cpp b13029 for Qwen4-35B-A3B (IQ3_S, q8_0 KV, MTP n=2, 262K) | Avalon `fb78456b1` decodes 116–109 vs. 79–35 tok/s at 7.8K–259K, pp 2,186 vs. 924 at 259K, 2.8 vs. 0.6 GiB free. | [results](../results/20261206-qwen4-engine-screen/README.md) |
 
 ## Models, quantization and speculative alternatives
 

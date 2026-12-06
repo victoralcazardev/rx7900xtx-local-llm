@@ -83,7 +83,7 @@ NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 def inside(path: str, folder: pathlib.Path) -> bool:
     """`path` lies in `folder` once both are resolved (ldd prints the real path, the engine
-    folder may be reached through a symlinked root such as ~/IA -> /mnt/kioxia/IA)."""
+    folder may be reached through a symlinked root)."""
     # Resolve the parent only: the library itself is the libamdhip64 symlink that points outside.
     p = pathlib.Path(path)
     return pathlib.Path(os.path.realpath(p.parent), p.name).is_relative_to(os.path.realpath(folder))

@@ -5,7 +5,7 @@ predecessors as a *hypothesis to re-check*, what fits 24 GB, which engines claim
 procedure. Nothing here is an adopted setting; steps are owned by
 [`../sop/new-model.md`](../sop/new-model.md#qwen4-day-one-checklist).
 
-## Status (2026-12-06): Qwen4-35B-A3B released, not yet run here
+## Status (2026-12-06): Qwen4-35B-A3B released, comparison round running ([measured](#measured-on-gfx1100-2026-12-06))
 
 - `Qwen/Qwen4-35B-A3B` and `Qwen/Qwen4-35B-A3B-FP8` were created 2026-12-03 (HF `createdAt`). It is
   neither the 27B nor the Flash class this doc prepared for: a 35B MoE, 3B active. No Qwen4 27B or
@@ -44,6 +44,27 @@ procedure. Nothing here is an adopted setting; steps are owned by
   one exists ([`DECISIONS.md`](../DECISIONS.md)); triggers in [`upstream-watch.md`](../sop/upstream-watch.md).
   The wait condition (ISTA quants, newer llama.cpp and Strata) was met on 2026-12-06; engine candidates below.
 - Before 2026-12-03 the query `author=Qwen&search=Qwen4` returned `[]` (2026-10-23 to 2026-12-02).
+
+## Measured on gfx1100 (2026-12-06)
+
+Reference config: ISTA GSQ-RCO `IQ3_S` (sha256 `8f6eca99…`), n-gram table `Q8_0` as file 2 of 2
+(mmapped from the NVMe, lazy, 20,752 MiB on the CPU), KV `q8_0/q8_0`, `-c 262144`, embedded MTP
+layer `--spec-draft-n-max 2`, card sampling. Both engines load the embedded MTP layer and the split
+n-gram file without extra flags (no `--ple`).
+
+| Stage | Arm | tg / pp tok/s at 7.8K · 33K · 138K · 259K | VRAM free at 259K | Quality | Verdict |
+|---|---|---|---|---|---|
+| 1 Engine | Avalon `fb78456b1` | 116.0/2,625 · 111.7/2,471 · 112.7/2,252 · 108.9/2,186 | 2.8 GiB | needles 16/16 | **kept** |
+| 1 Engine | llama.cpp b13029 | 78.9/2,494 · 77.5/2,260 · 48.7/1,352 · 35.3/924 | 0.6 GiB | needles 16/16 | killed |
+
+Evidence: [`results/20261206-qwen4-engine-screen`](../../results/20261206-qwen4-engine-screen/README.md).
+
+- Avalon needs `chat_template_kwargs: {"enable_thinking": false}` next to `reasoning_effort: off`
+  (otherwise HTTP 500, "Conflicting thinking settings").
+- Defaults that differ: Avalon `--spec-draft-n-max 4`, `--fit-target 400`; b13029 3 and 1024. Both
+  apply the GGUF sampling (temp 1.0, top_k 20, top_p 0.95) but keep `min_p 0.05`, so `--min-p 0.0`
+  stays a flag.
+- The fit math above was low: b13029 used 23,071 MiB against 20,585 projected.
 
 ## Fit on 24 GB (estimate, 2026-12-06)
 
