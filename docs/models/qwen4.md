@@ -58,8 +58,10 @@ n-gram file without extra flags (no `--ple`).
 | 1 Engine | llama.cpp b13029 | 78.9/2,494 · 77.5/2,260 · 48.7/1,352 · 35.3/924 | 0.6 GiB | needles 16/16 | killed |
 | 2 Quant | **SC117 abliterated IQ3_XXS** | — · 118.7/2,318 · — · 112.2/2,173 | 4.4 GiB | GSM8K 48/48, needles 16/16, 0/8 refusals | **kept** |
 | 2 Quant | ISTA IQ3_S (reference) | — · 116.7/2,316 · — · 105.5/2,128 | 3.4 GiB | GSM8K 48/48, needles 16/16, 1/8 refusals | reference |
+| 3 KV | **q8_0/q8_0** (SC117) | — · 116.6/2,291 · — · 106.2/2,118 | 3.5 GiB, KV 3,474 MiB | needles 16/16 | **kept** |
+| 3 KV | q8_0/q4_0 | — · 117.7/2,449 · — · 95.3/2,330 | KV 2,834 MiB | needles 16/16; k8v4 KLD +0.0043 published | dropped |
 
-Evidence: [stage 1](../../results/20261206-qwen4-engine-screen/README.md), [stage 2](../../results/20261206-qwen4-quant-gate/README.md).
+Evidence: [stage 1](../../results/20261206-qwen4-engine-screen/README.md), [stage 2](../../results/20261206-qwen4-quant-gate/README.md), [stage 3](../../results/20261206-qwen4-kv/README.md).
 
 - Avalon needs `chat_template_kwargs: {"enable_thinking": false}` next to `reasoning_effort: off`
   (otherwise HTTP 500, "Conflicting thinking settings").

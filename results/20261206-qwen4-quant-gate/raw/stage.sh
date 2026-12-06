@@ -1,17 +1,19 @@
 #!/bin/bash
 # usage: stage.sh <label> <model.gguf> <outdir> <phases> [server args...]
 #   phases: comma list of speed,needles,gsm,refusal (in that order when present)
-# Env (all defaulted): ENGINE, DEPTHS, REPS, GSM_N.
+# Env: ENGINE (required), REPO (default: the git checkout holding this script), DEPTHS, REPS, GSM_N.
 # Keeps the first nonzero phase status, kills the server on any exit, one server on 127.0.0.1:8080.
 set -u
 label=$1; model=$2; out=$3; phases=$4; shift 4
-REPO=/mnt/kioxia/IA/rx7900xtx-local-llm
+REPO=${REPO:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel)}
 RAW=$REPO/results/20261206-qwen4-engine-screen/raw
-ENGINE=${ENGINE:-/home/victor/IA/Motores/avalon-fb78456b1-linux-rocm-gfx1100}
+ENGINE=${ENGINE:?set ENGINE to the Avalon build folder}
 DEPTHS=${DEPTHS:-"26938 209951"}   # 33K / 259K prompt tokens (stage-1 calibration, chars-per-token 3.4)
 REPS=${REPS:-2}; GSM_N=${GSM_N:-48}
 SAMP='{"temperature":1.0,"top_p":0.95,"top_k":20,"min_p":0.0,"chat_template_kwargs":{"enable_thinking":false}}'
 VRAM=/sys/class/drm/card1/device/mem_info_vram_used
+for ph in ${phases//,/ }; do case $ph in speed|needles|gsm|refusal) ;; *) echo "unknown phase: $ph"; exit 2;; esac; done
+[ -z "${phases//,/}" ] && { echo "no phases"; exit 2; }
 mkdir -p "$out"
 pgrep -x llama-server >/dev/null && { echo "a llama-server is already running"; exit 3; }
 pid=""; mon=""
