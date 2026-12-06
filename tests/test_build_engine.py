@@ -148,7 +148,7 @@ class TestDryRun(BuildEngineFixture):
         self.assertIn("-DCMAKE_INSTALL_RPATH=$ORIGIN", out)
         self.assertIn("-DGGML_CPU_ALL_VARIANTS=ON", out)
         self.assertIn("-DGPU_TARGETS=gfx1100", out)
-        self.assertIn("-DGGML_CUDA_FA_QUANTS=f16-f16;bf16-bf16;q8_0-q8_0;q8_0-q5_1;q8_0-q4_1;q4_0-q4_0", out)
+        self.assertIn("-DGGML_CUDA_FA_QUANTS=f16-f16;bf16-bf16;q8_0-q8_0;q8_0-q5_1;q8_0-q4_1;q8_0-q4_0;q4_0-q4_0", out)
         self.assertIn(
             "--target llama-server llama-bench llama-perplexity test-backend-ops", out
         )
@@ -237,3 +237,18 @@ class TestPatchFailure(BuildEngineFixture):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InsideTests(unittest.TestCase):
+    def test_symlinked_engine_root_counts_as_inside(self):
+        with tempfile.TemporaryDirectory() as d:
+            real = pathlib.Path(d) / "real" / "engine"
+            real.mkdir(parents=True)
+            runtime = pathlib.Path(d) / "rocm" / "libamdhip64.so.7.16"
+            runtime.parent.mkdir()
+            runtime.touch()
+            (real / "libamdhip64.so.7").symlink_to(runtime)  # the workaround link points outside
+            link = pathlib.Path(d) / "link"
+            link.symlink_to(pathlib.Path(d) / "real")
+            self.assertTrue(build_engine.inside(str(real / "libamdhip64.so.7"), link / "engine"))
+            self.assertFalse(build_engine.inside("/usr/lib/libamdhip64.so.7", link / "engine"))

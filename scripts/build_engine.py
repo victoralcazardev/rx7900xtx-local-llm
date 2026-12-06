@@ -66,7 +66,7 @@ CONFIGURE_FLAGS = (
     "-DGPU_TARGETS=gfx1100",
     "-DGGML_HIP=ON",
     "-DHIP_PLATFORM=amd",
-    "-DGGML_CUDA_FA_QUANTS=f16-f16;bf16-bf16;q8_0-q8_0;q8_0-q5_1;q8_0-q4_1;q4_0-q4_0",
+    "-DGGML_CUDA_FA_QUANTS=f16-f16;bf16-bf16;q8_0-q8_0;q8_0-q5_1;q8_0-q4_1;q8_0-q4_0;q4_0-q4_0",
 )
 BUILD_TARGETS = ("llama-server", "llama-bench", "llama-perplexity", "test-backend-ops")
 
@@ -79,6 +79,14 @@ FA_FILTER = "hsk=256.*type_K=q8_0"
 FA_PASSED_RE = re.compile(r"(\d+)/(\d+) tests passed")
 FA_FAILED_RE = re.compile(r"(\d+) tests failed")
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
+def inside(path: str, folder: pathlib.Path) -> bool:
+    """`path` lies in `folder` once both are resolved (ldd prints the real path, the engine
+    folder may be reached through a symlinked root such as ~/IA -> /mnt/kioxia/IA)."""
+    # Resolve the parent only: the library itself is the libamdhip64 symlink that points outside.
+    p = pathlib.Path(path)
+    return pathlib.Path(os.path.realpath(p.parent), p.name).is_relative_to(os.path.realpath(folder))
 
 
 class BuildError(Exception):
@@ -445,7 +453,7 @@ def check_engine(build: Build, cfg: BuildConfig, runner: Runner, facts: Facts) -
                 line.split("=>", 1)[1].split(" (", 1)[0].strip() if "=>" in line else line.strip()
             )
             facts.amdhip = resolved
-            if cfg.hip_runtime_lib and not resolved.startswith(str(engine)):
+            if cfg.hip_runtime_lib and not inside(resolved, engine):
                 facts.problems.append(
                     f"libamdhip64 resolves outside the engine folder ({resolved}): check the "
                     f"{HIP_LINK} symlink to {cfg.hip_runtime_lib}"
