@@ -9,8 +9,8 @@
 # job already holding it. Lock file: $GPU_QUEUE_LOCK, else
 # ${XDG_RUNTIME_DIR:-/tmp}/rx7900xtx-gpu-$UID.lock.
 # Before running, the queue refuses when a server is already up (`pgrep -x
-# "llama-server|maya-ik2|nib"`, exact names only); --allow-running skips that check, e.g. for
-# a job that attaches to a running server on purpose.
+# "llama-server|maya-ik2|maya-qwen4moe|nib|strata|strata-q4-lite"`, exact names only);
+# --allow-running skips that check, e.g. for a job that attaches to a running server on purpose.
 # Stopping a job: send SIGINT (Ctrl-C) and let it drain. maya-ik2 can take up to 60 s to finish
 # a prefill; never SIGKILL a server mid-prefill (it can leave the GPU in a bad state).
 # Logs a start/end timestamp and the exit code on stderr; exits with the job's exit code.
@@ -34,7 +34,7 @@ exec 9>"$lock"
 echo "gpu_queue: waiting for $lock" >&2
 flock 9
 
-if [[ $allow_running -eq 0 ]] && pgrep -x "llama-server|maya-ik2|nib" >/dev/null; then
+if [[ $allow_running -eq 0 ]] && pgrep -x "llama-server|maya-ik2|maya-qwen4moe|nib|strata|strata-q4-lite" >/dev/null; then
   echo "gpu_queue: a server is already running (pgrep -x); stop it or pass --allow-running" >&2
   exit 3
 fi

@@ -53,6 +53,55 @@ class TestGpuQueue(unittest.TestCase):
         self.assertEqual(job.returncode, 1)
         self.assertEqual(log.read_text().split(), ["ctl", "cand"])
 
+    def test_refuses_all_six_server_binaries(self):
+        expected = {
+            "llama-server",
+            "maya-ik2",
+            "maya-qwen4moe",
+            "nib",
+            "strata",
+            "strata-q4-lite",
+        }
+        shim_dir = self.dir / "bin"
+        shim_dir.mkdir()
+        captured = self.dir / "pgrep_pattern.txt"
+        pgrep_shim = shim_dir / "pgrep"
+        pgrep_shim.write_text(
+            "#!/bin/sh\n"
+            f'printf "%s\\n" "$2" > "{captured}"\n'
+            'for n in $(printf "%s" "$2" | tr "|" " "); do\n'
+            '  [ "$n" = "$FAKE_RUNNING_BIN" ] && exit 0\n'
+            "done\n"
+            "exit 1\n"
+        )
+        pgrep_shim.chmod(0o755)
+        base_env = dict(self.env, PATH=f"{shim_dir}:{self.env.get('PATH', '')}")
+
+        for binary in sorted(expected):
+            env = dict(base_env, FAKE_RUNNING_BIN=binary)
+            res = subprocess.run(
+                [str(QUEUE), "--", "true"],
+                env=env,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(res.returncode, 3, f"{binary} did not trigger exit 3")
+            self.assertIn("already running", res.stderr)
+
+        pattern = captured.read_text().strip()
+        self.assertEqual(set(pattern.split("|")), expected)
+
+        env = dict(base_env, FAKE_RUNNING_BIN="unrelated-binary")
+        res = subprocess.run(
+            [str(QUEUE), "--", "true"],
+            env=env,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
