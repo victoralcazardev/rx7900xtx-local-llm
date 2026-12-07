@@ -14,15 +14,14 @@ default since 2026-12-06. The previous default, `inkling2-mini-huihui-nib` / `26
 
 ### Qwen4-35B-A3B SC117 abliterated on Avalon (`qwen4-sc117-avalon` / `262k`, default)
 
-- **Model**: `SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF`
-  `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf` (sha256 `2904df73…`, 15.54 GB; rank-2
-  abliteration of 78 residual writers in layers 8-33, MTP layer kept). File 2 of 2 is the ISTA n-gram
-  table Q8_0 (sha256 `537fac73…`, 21.76 GB), memory-mapped from the NVMe ([owner](models/qwen4.md)).
+- **Model**: `SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF` `IQ3_XXS` shard 1 (sha256 `2904df73…`, 15.54 GB;
+  rank-2 abliteration, MTP kept) + ISTA n-gram table `Q8_0` shard 2 (sha256 `537fac73…`, 21.76 GB, NVMe
+  mmapped; [owner](models/qwen4.md)).
 - **Engine**: `avalon` = [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `fb78456b1`
   (0.8.0-dev build 12437, Qwen4 on the `qwen4exp` graph), own build with `scripts/build_engine.py`, Arch
   HIP runtime, FLASH_ATTN_EXT 22/22. [`ENGINES.md`](ENGINES.md).
-- **Not measured on it**: coding suite and 240K retrieval (stage 5 skipped); `-ub` and MTP n sweeps
-  (stage 4 stopped) — [stage 4-6 status](models/qwen4.md#stage-4-6-status-2026-12-06).
+- **Not measured on it**: coding suite and 240K Spanish RULER retrieval (stage 5 open) —
+  [stage 4-6 status](models/qwen4.md#stage-4-6-status-2026-12-06).
 - Turning thinking off needs `chat_template_kwargs: {"enable_thinking": false}` in the request; without it
   Avalon answers HTTP 500 ("Conflicting thinking settings").
 
@@ -68,11 +67,11 @@ python3 scripts/launch.py            # default above; add --dry-run to print the
 ## Headline numbers
 
 Default `qwen4-sc117-avalon` / `262k` on Avalon `fb78456b1`, 272 W cap
-([stage 2](../results/20261206-qwen4-quant-gate/README.md)):
+([stage 4 clean](../results/20261206-qwen4-flags-clean/README.md), [stage 2](../results/20261206-qwen4-quant-gate/README.md)):
 
-- decode **118.7 / 112.2 tok/s**, prefill **2,318 / 2,173 tok/s** at 33K / 259K prompt tokens;
-- GSM8K **48/48**, needles **16/16** (2K-228K), **0/8** refusals;
-- **19.6–20.5 GiB** card-wide at 262K, **3.5–4.4 GiB free**; KV `q8_0`/`q8_0` is 3,474 MiB
+- decode **125.3 / 110.9 tok/s** prose (**134–138 / 119 tok/s** novel code), prefill **4,207 / 3,786 tok/s** (+73% / +80% over `-ub 512`) at 33K / 260K prompt tokens;
+- GSM8K **48/48**, needles **16/16** (2K-228K), **0/8** refusals; prompt cache restores 99.7% in 0.32 s;
+- **21.0–21.5 GiB** card-wide at 262K (**2.5–3.1 GiB free**, `vram_gib = 20.6`); KV `q8_0`/`q8_0` is 3,474 MiB
   ([stage 3](../results/20261206-qwen4-kv/README.md)).
 
 ## Flags and why
@@ -83,39 +82,30 @@ Settings of the default `262k` profile ([`models.toml`](../models.toml); the oth
 | Setting | Why |
 |---|---|
 | `-c 262144` | Matches the `local-262k` harness provider; deepest measured depth 259K |
-| `-ctk q8_0 -ctv q8_0` | KV 3,474 MiB at 262K, ~3.5 GiB free; `q8_0`/`q4_0` saves 640 MiB, decodes no faster, carries a published KLD cost ([stage 3](../results/20261206-qwen4-kv/README.md)) |
-| `--spec-type draft-mtp --spec-draft-n-max 2` | MTP layer embedded in the file; n=2 is the maintainer's value (~10% over the engine default 4, [Avalon #93](https://github.com/freriadoc/Avalon/issues/93)); the local n sweep stopped with stage 4 |
+| `-ctk q8_0 -ctv q8_0` | KV 3,474 MiB at 262K; `q8_0`/`q4_0` saves 640 MiB with no decode gain and published KLD cost ([stage 3](../results/20261206-qwen4-kv/README.md)) |
+| `--spec-type draft-mtp --spec-draft-n-max 2` | Embedded MTP; `n=2` beats `n=3/4` (-10..-24%) with identical greedy output; n-gram stacking not adopted ([stage 4](../results/20261206-qwen4-flags-clean/README.md)) |
+| `--cache-ram 6144` | Overrides auto-disable (34.7 GiB > 31.3 GiB RAM): restores 99.7% of 180K in 0.32 s vs. 84.4 s cold, 4.2 GiB `RssAnon`, 0 VRAM ([stage 4](../results/20261206-qwen4-flags-clean/README.md)) |
+| `-b 4096 -ub 4096` | Overrides `-b 2048 -ub 512`: prefill +73% / +80% (`4,207 / 3,786 tok/s`), 16/16 needles, 3.0 GiB free ([stage 4](../results/20261206-qwen4-flags-clean/README.md)) |
 | `--temp 1.0 --top-k 20 --min-p 0.0` | Qwen4 card: temp 1.0, top_k 20, top_p 0.95 (the engine default, so unset); `min_p 0.0` overrides the engine's 0.05 |
 | `-fa on -np 1 -ngl all --ctx-checkpoints 10 --metrics` | `[defaults].flags`: FlashAttention on, one slot (requests queue), all layers on the GPU, 10 checkpoints for post-compaction prefill, metrics for session audits |
 | `LD_LIBRARY_PATH` (Arch HIP) | Avoids the CachyOS `libamdhip64` startup SIGSEGV ([install](sop/install.md#known-errors)) |
 
 ## Open questions
 
-- **Clean `-ub` sweep**: the 2026-12-06 one ran under a VAAPI video job and is not adoptable; rerun at the
-  default `-b` on an idle host — [flags](../results/20261206-qwen4-flags/README.md).
-- **MTP n on Qwen4** (1 / 2 / 3 / off, on a coding instruction): same stopped stage, n=2 stands on
-  maintainer evidence — [qwen4.md](models/qwen4.md#stage-4-6-status-2026-12-06).
-- **Coding suite and 240K retrieval on Qwen4**: stage 5 was skipped, so quality parity with the 27B
-  (baseline 6/6) is unmeasured — [qwen4.md](models/qwen4.md#stage-4-6-status-2026-12-06).
-- **Inkling quality beyond GSM8K**: coding suite (6 tasks) and 68-case 240K retrieval still not run —
-  [`models/inkling-2-mini.md`](models/inkling-2-mini.md#comparison-plan-open).
-- **Compaction threshold and presence penalty**: A/B waits on fixed coding-suite runs; checkpoints settled
-  at 10 — [agent-traffic.md](measurements/agent-traffic.md#open-ab-tests).
-- **KVMem**: not adopted until a real agent run —
-  [kvmem.md](measurements/kvmem.md#kvmem-trial-round-2-and-final-round-2026-09-30-not-adopted).
+- **Coding suite and 240K retrieval on Qwen4**: stage 5 still unmeasured vs. 27B baseline (6/6) — [qwen4.md](models/qwen4.md#stage-4-6-status-2026-12-06).
+- **Qwen4 CPU vision, guarded 524K, and ROCm 10.2.0 Avalon release**: queued after stage 5 — [qwen4.md](models/qwen4.md#stage-4-6-status-2026-12-06).
+- **Inkling quality beyond GSM8K**: coding suite (6 tasks) and 68-case 240K retrieval still not run — [`models/inkling-2-mini.md`](models/inkling-2-mini.md#comparison-plan-open).
+- **Compaction threshold and presence penalty**: A/B waits on fixed coding-suite runs; checkpoints settled at 10 — [agent-traffic.md](measurements/agent-traffic.md#open-ab-tests).
+- **KVMem**: not adopted until a real agent run — [kvmem.md](measurements/kvmem.md#kvmem-trial-round-2-and-final-round-2026-09-30-not-adopted).
 
 ## Next steps
 
 Execution order: [ENGINES-EXPERIMENTS.md](ENGINES-EXPERIMENTS.md).
 
-1. Rerun the Qwen4 flag sweeps on an idle host: `-ub` at the default `-b`, then MTP n.
-2. Run the coding suite and the 240K retrieval set on `qwen4-sc117-avalon`.
-3. Confirm harness compaction in the next real session —
-   [agent-traffic.md](measurements/agent-traffic.md#root-cause-speculative-compaction-on-the-local-slot-2026-10-03).
-4. Confirm `think-cap` in the next real agent session on `262k-nib`; the bisect report to nib#1 waits for
-   user OK — [cap](../results/20261125-nib-reasoning-budget/README.md).
-5. 27B flag tuning stays paused; the engine queue resumes after the Qwen4 gates
-   ([queue](ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29)).
+1. Run coding suite and 240K Spanish RULER on `qwen4-sc117-avalon`, then CPU vision, guarded 524K, and ROCm 10.2.0 Avalon release.
+2. Confirm harness compaction in the next real session — [agent-traffic.md](measurements/agent-traffic.md#root-cause-speculative-compaction-on-the-local-slot-2026-10-03).
+3. Confirm `think-cap` in the next real session on `262k-nib`; bisect report to nib#1 waits on user OK — [cap](../results/20261125-nib-reasoning-budget/README.md).
+4. 27B tuning stays paused; engine queue resumes after Qwen4 gates ([queue](ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29)).
 
 ## Current profile
 

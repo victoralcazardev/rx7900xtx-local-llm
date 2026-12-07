@@ -11,17 +11,18 @@ and reproducible benchmark evidence for one card, one server. Not a multi-GPU, C
 
 | Model | Quant | Engine | Context | Headline numbers |
 |---|---|---|---|---|
-| Qwen4-35B-A3B abliterated, SC117 | GSQ-RCO `IQ3_XXS` (15.54 GB) | [Avalon](https://github.com/freriadoc/Avalon) `fb78456b1` | 262,144, KV `q8_0`/`q8_0`, MTP n=2 | **118.7 / 112.2 tok/s** decode, **2,318 / 2,173 tok/s** prefill at 33K / 259K; GSM8K 48/48; needles 16/16 (2K-228K); 0/8 refusals; **3.5–4.4 GiB VRAM free** at 262K |
+| Qwen4-35B-A3B abliterated, SC117 | GSQ-RCO `IQ3_XXS` (15.54 GB) | [Avalon](https://github.com/freriadoc/Avalon) `fb78456b1` | 262,144, KV `q8_0`/`q8_0`, MTP `n=2`, `-b/-ub 4096`, `--cache-ram 6144` | **125.3 / 110.9 tok/s** decode prose (**134–138 / 119** code), **4,207 / 3,786 tok/s** prefill at 33K / 260K; GSM8K 48/48; needles 16/16; 0/8 refusals; **2.5–3.1 GiB VRAM free** |
 
 ```bash
 python3 scripts/launch.py          # serves the default on http://127.0.0.1:8080, OpenAI-compatible
 python3 scripts/launch.py --dry-run  # print the command instead of running it
 ```
 
-Measured in three stages on this card (engine screen, quant gate, KV):
+Measured in four stages on this card (engine screen, quant gate, KV, clean flags):
 [stage 1](results/20261206-qwen4-engine-screen/README.md) ·
 [stage 2](results/20261206-qwen4-quant-gate/README.md) ·
-[stage 3](results/20261206-qwen4-kv/README.md). Full flags and open questions:
+[stage 3](results/20261206-qwen4-kv/README.md) ·
+[stage 4](results/20261206-qwen4-flags-clean/README.md). Full flags and open questions:
 [`docs/STATUS.md`](docs/STATUS.md), [`docs/models/qwen4.md`](docs/models/qwen4.md).
 
 ## Setups

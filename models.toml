@@ -34,9 +34,14 @@ default_profile = "262k"
 # ---------------------------------------------------------------------------
 # DEFAULT since 2026-12-06. Qwen4-35B-A3B abliterated GSQ-RCO IQ3_XXS (SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF,
 # sha256 2904df73..., 15.54 GB; file 2 of 2 is the ISTA n-gram table Q8_0, a symlink here) on Avalon fb78456b1.
-# Measured (results/20261206-qwen4-*): decode 118.7 / 112.2 tok/s and prefill 2,318 / 2,173 tok/s at 33K / 259K,
-# GSM8K 48/48, needles 16/16 (2K-228K), 0/8 refusals, 3.5-4.4 GiB VRAM free at 262K. KV q8_0/q8_0 kept over q8_0/q4_0
-# (no decode gain, published KLD cost). MTP head is embedded; n=2 (Avalon maintainer: ~10% faster than its default 4).
+# Measured (results/20261206-qwen4-flags-clean/, 272 W, idle host): prefill 4,207 / 3,786 tok/s (+73% / +80% over default -ub 512)
+# and decode 125.3 / 110.9 tok/s prose (134-138 / 119 tok/s novel code) at 33K / 260K; GSM8K 48/48, needles 16/16 (2K-228K),
+# 0/8 refusals; process peak 20.1-20.6 GiB (card-wide 21.0-21.5 GiB, 2.5-3.1 GiB free at 262K).
+# KV q8_0/q8_0 kept over q8_0/q4_0 (no decode gain, published KLD cost). Embedded MTP n=2 verified over n=3/4 (-10..-24%);
+# n-gram stacking (+96% verbatim 260K copy, -5.4..-5.7% raw median 260K novel code) not adopted.
+# `--cache-ram 6144` overrides Avalon's auto-disable (model 34.7 GiB > 31.3 GiB RAM): restores 179,494/180,010 tokens (99.7%)
+# in 0.32 s (1.37 s wall) vs. 84.4 s cold after a 20K side request, peak RssAnon 4.20 GiB, 0 VRAM delta.
+# `-b 4096 -ub 4096` overrides Avalon's defaults (-b 2048, -ub 512).
 # Sampling: Qwen4 card (temp 1.0, top_p 0.95, top_k 20); top_p is the binary default so it stays unset; min_p 0.0.
 # Requests that turn thinking off need chat_template_kwargs.enable_thinking=false (Avalon rejects reasoning_effort alone).
 [models.qwen4-sc117-avalon]
@@ -53,6 +58,8 @@ min_p = 0.0
 context = 262144
 kv = ["q8_0", "q8_0"]
 spec_n_max = 2
+vram_gib = 20.6
+flags = ["--cache-ram", "6144", "-b", "4096", "-ub", "4096"]
 
 # ---------------------------------------------------------------------------
 # Qwen3.8-27B GSQ-RCO IQ3_S-mtp, stock ISTA-DASLab quant (native NextN head): the measured reference,

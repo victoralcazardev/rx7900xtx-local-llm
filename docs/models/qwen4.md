@@ -12,9 +12,9 @@ Qwen4 line, the names that look like it, what may carry over from the Qwen3.8 pr
 - **Default since 2026-12-06**: `qwen4-sc117-avalon` / `262k` = `SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF`
   `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf` (sha256 `2904df73…`, 15,537,914,144
   bytes; file 2 of 2 is the ISTA n-gram table Q8_0, sha256 `537fac73…`) on **Avalon `fb78456b1`**, 262,144
-  context, KV `q8_0`/`q8_0`, embedded MTP `--spec-draft-n-max 2`, card sampling (`temp 1.0`, `top_k 20`,
-  `min_p 0.0`; `top_p 0.95` is the binary default). Rollback: `inkling2-mini-huihui-nib` / `262k-nib`,
-  still configured in `models.toml`.
+  context, KV `q8_0`/`q8_0`, embedded MTP `--spec-draft-n-max 2`, `--cache-ram 6144`, `-b 4096 -ub 4096`,
+  `vram_gib = 20.6`, card sampling (`temp 1.0`, `top_k 20`, `min_p 0.0`; `top_p 0.95` is the binary
+  default). Rollback: `inkling2-mini-huihui-nib` / `262k-nib`, still configured in `models.toml`.
   Launch: `python3 scripts/launch.py` (alias `qwen4-sc117-avalon`, profile `262k`).
 - `Qwen/Qwen4-35B-A3B` and `Qwen/Qwen4-35B-A3B-FP8` were created 2026-12-03 (HF `createdAt`). It is
   neither the 27B nor the Flash class this doc prepared for: a 35B MoE, 3B active. No Qwen4 27B or
@@ -70,8 +70,9 @@ n-gram file without extra flags (no `--ple`).
 | 2 Quant | ISTA IQ3_S (reference) | — · 116.7/2,316 · — · 105.5/2,128 | 3.4 GiB | GSM8K 48/48, needles 16/16, 1/8 refusals | reference |
 | 3 KV | **q8_0/q8_0** (SC117) | — · 116.6/2,291 · — · 106.2/2,118 | 3.5 GiB, KV 3,474 MiB | needles 16/16 | **kept** |
 | 3 KV | q8_0/q4_0 | — · 117.7/2,449 · — · 95.3/2,330 | KV 2,834 MiB | needles 16/16; k8v4 KLD +0.0043 published | dropped |
+| 4 Flags | **`-b 4096 -ub 4096 --cache-ram 6144`**, MTP `n=2` | — · 125.3/4,207 (code 134–138) · — · 110.9/3,786 (code 119) | 3.0 GiB (peak 21.0 GiB) | needles 16/16; 99.7% cache restore in 0.32 s | **adopted** |
 
-Evidence: [stage 1](../../results/20261206-qwen4-engine-screen/README.md), [stage 2](../../results/20261206-qwen4-quant-gate/README.md), [stage 3](../../results/20261206-qwen4-kv/README.md).
+Evidence: [stage 1](../../results/20261206-qwen4-engine-screen/README.md), [stage 2](../../results/20261206-qwen4-quant-gate/README.md), [stage 3](../../results/20261206-qwen4-kv/README.md), [stage 4 clean](../../results/20261206-qwen4-flags-clean/README.md).
 
 - Avalon needs `chat_template_kwargs: {"enable_thinking": false}` next to `reasoning_effort: off`
   (otherwise HTTP 500, "Conflicting thinking settings").
@@ -84,12 +85,11 @@ Evidence: [stage 1](../../results/20261206-qwen4-engine-screen/README.md), [stag
 
 | Stage | State | Evidence |
 |---|---|---|
-| 4 Flags (`-ub`, MTP n, n-gram table, `fit`/`fit-target`, reasoning budget) | **Stopped.** The `-ub` sweep ran under a concurrent VAAPI video job and is not adoptable; nothing from it entered the profile. MTP `--spec-draft-n-max 2` is kept on maintainer evidence ([Avalon #93](https://github.com/freriadoc/Avalon/issues/93): n=2 ~10% faster than the engine default 4). n-gram table, `fit` and reasoning budget were not run | [flags](../../results/20261206-qwen4-flags/README.md) |
-| 5 Coding suite + 240K retrieval set | **Skipped by the user.** The stage 1-3 gates stand in: GSM8K 48/48, needles 16/16 at 2K-228K, 0/8 refusals | — |
-| 6 Alias, profile, default | **Wired:** `qwen4-sc117-avalon` / `262k` with backend `avalon` in `models.toml`, and the launcher default since 2026-12-06 (user-approved). The Inkling `262k-nib` setup stays configured as rollback | [`../STATUS.md`](../STATUS.md), [`../DECISIONS.md`](../DECISIONS.md) |
+| 4 Flags (`--cache-ram`, startup, `-ub`/`-b`, MTP `n`, n-gram) | **Clean rerun measured and adopted** (supersedes the VAAPI-contended [2026-12-06 sweep](../../results/20261206-qwen4-flags/README.md)). `--cache-ram 6144` restores 179,494/180,010 tokens (99.71%) in 0.32 s (1.37 s wall) vs. 84.4 s cold at 4.20 GiB `RssAnon` and 0 VRAM delta. `-b 4096 -ub 4096` raises prefill +72.6% / +80.3% (`4,207 / 3,786 tok/s` at 33K / 260K), decode `125.3 / 110.9 tok/s` prose (`134–138 / 119` novel code), 16/16 needles, 3.0 GiB free. MTP `n=2` beats `n=3/4` (-10..-24%) with byte-identical greedy output. `--no-warmup`/`-lm mmap` (56–57 s vs. 56–64 s) and n-gram stacking (+96–97% verbatim 260K copy, -5.4..-5.7% raw median 260K novel code) not adopted | [flags clean](../../results/20261206-qwen4-flags-clean/README.md) |
+| 5 Coding suite + 240K retrieval set | **Open.** The stage 1-4 gates stand in: GSM8K 48/48, needles 16/16 at 2K-228K, 0/8 refusals | — |
+| 6 Alias, profile, default | **Wired:** `qwen4-sc117-avalon` / `262k` with backend `avalon`, `vram_gib = 20.6`, and winning stage-4 flags in `models.toml` (default since 2026-12-06). The Inkling `262k-nib` setup stays configured as rollback | [`../STATUS.md`](../STATUS.md), [`../DECISIONS.md`](../DECISIONS.md) |
 
-Open: a clean `-ub` sweep at the default `-b` on an idle host, then MTP n (1 / 2 / 3 / off) on a coding
-instruction; the coding suite on Qwen4 (27B baseline 6/6) is the quality gate that has not run.
+Open: stage 5 quality gates on `qwen4-sc117-avalon` (coding suite vs. 27B baseline 6/6, and 240K Spanish RULER retrieval), optional 0-VRAM CPU vision (`mmproj` + `--no-mmproj-offload`), guarded `524k` trial, and ROCm 10.2.0 Avalon rebuild + release.
 
 ## Setup audit (2026-12-06 evening)
 
@@ -232,6 +232,8 @@ min_p = 0.0                                      # reasoned exception: llama.cpp
 context = 262144
 kv = ["q8_0", "q8_0"]
 spec_n_max = 2
+vram_gib = 20.6
+flags = ["--cache-ram", "6144", "-b", "4096", "-ub", "4096"]
 ```
 
 ## How to re-check

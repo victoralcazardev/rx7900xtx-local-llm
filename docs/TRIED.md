@@ -8,7 +8,9 @@ Reasoning and dates: [`DECISIONS.md`](DECISIONS.md); current state: [`STATUS.md`
 | Item | Key numbers | Evidence |
 |---|---|---|
 | `-ub 1024` / `2048` (27B) | No gain at depth. 1024: +590 MiB VRAM. 2048: +1.8 GiB, pp -1.7%, code tg -3.6% (128K). `-ub 256` adopted at 262K. | [speculative.md](measurements/speculative.md#-ub-and-mtp-screening-at-128k-fill-272-w-2026-09-25), [memory.md](measurements/memory.md) |
-| `-ub` 512 / 2048 / 4096 on Qwen4 (stopped, not a result) | The 2026-12-06 sweep ran under a VAAPI video job: decode spans 66–123 tok/s between arms against 95–119 in the clean stage-2/3 sessions, and the later arms are the least contended ones. The profile passes no `-b`/`-ub`; a clean rerun at the default `-b` is open. | [flags](../results/20261206-qwen4-flags/README.md) |
+| `-ub` 512 / 2048 / 4096 on Qwen4 (contended run) | Ran under VAAPI video job (66–123 tok/s); superseded by clean rerun adopting `-b 4096 -ub 4096`. | [flags](../results/20261206-qwen4-flags/README.md), [clean](../results/20261206-qwen4-flags-clean/README.md) |
+| Qwen4 `--no-warmup` / `-lm mmap` (Avalon) | Load time 56.2 / 57.4 s vs. 56.4–63.6 s default (no ≥30 s gain). Default kept. | [clean](../results/20261206-qwen4-flags-clean/README.md) |
+| Qwen4 MTP `n=3` / `n=4` & n-gram stacking (Avalon) | `n=3/4` lose 10–24% vs. `n=2`. `map-k4v` / `ngram-simple` hit 259–260 tok/s (+96%) on 260K copy, but -5.4..-5.7% raw median on 260K novel code. | [clean](../results/20261206-qwen4-flags-clean/README.md) |
 | `--spec-draft-n-max 4` (and 5) | 240K: 21.4 tok/s (66% accept) vs. n=3 23.3 (71%, -8%); native TILE engine: -9.5..-22.7%. | [speculative.md](measurements/speculative.md#n4-checked-again-at-240k-exact-adopted-flags--ub-256-2026-09-26), [results](../results/20261023-mtp-n4-240k-pr30792q51/README.md) |
 | `--spec-draft-p-min` 0.3 / 0.6 / 0.75 / 0.8 | 0.3 (128K): noise. 0.8 (190K): speed flat. 0.60/0.75 (empty): 68.9 -> 66.2/59.8 tok/s. | [speculative.md](measurements/speculative.md) |
 | `-ctkd q8_0 -ctvd q8_0` (draft KV) | Draft KV -480 MiB, compute buffer +1,036 MiB: net +426 MiB VRAM. Kept f16. | [memory.md](measurements/memory.md) |
