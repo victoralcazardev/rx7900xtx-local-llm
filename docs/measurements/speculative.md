@@ -28,13 +28,21 @@ Headline numbers and the adopted flags: [`../STATUS.md`](../STATUS.md).
 - **DFlash2 does not beat MTP** once measured at depth (190K): slower on two of three task types,
   ties on the third, and costs more VRAM. A third-party claim that DFlash2 wins at all depths on a
   different GPU (RTX 3090) does not reproduce here.
-- **`--spec-type draft-mtp,ngram-map-k4v` adopted (2026-10-03)**: at 240K (b11371, temperature
+- **`--spec-type draft-mtp,ngram-map-k4v` adopted on 27B (2026-10-03)**: at 240K (b11371, temperature
   0, median of 3) copy 43.85 vs. 27.03 tok/s (+62%; first rep +43%), essay -0.2%, code -0.5%, output
   SHA identical to MTP-only, peak VRAM 22,634 MiB; empty context (temperature 1) agent +55%, editing
   +36%, extraction +5%, code 0%, reasoning -2%, spanish -1%. `ngram-mod` not adopted: its pool is
   shared across requests (b11160 `common/speculative.cpp:1870`), which inflates repeated-prompt
   benches, and it loses on editing —
   [`results/20261003-ngram-mtp-stacking/`](../../results/20261003-ngram-mtp-stacking/README.md).
+- **Qwen4-35B-A3B on Avalon differs from 27B (2026-12-06)**: `draft-mtp` **`n=2`** beats `n=3` (-13..-20%
+  code/copy) and `n=4` (-10..-24%) across 33K and 260K because each extra draft reads the 248K-vocab
+  `output.weight` + MTP layer (~0.90 GB/draft). Stacking `ngram-map-k4v` or `ngram-simple` with `n=2`
+  doubles verbatim 260K copy (`259–260` vs. `132.3 tok/s`, 0 idle VRAM delta, byte-identical greedy
+  output across all 8 arms), but misfires on non-matching 33K copy (`map-k4v`: 365 drafted, 38.9% accept,
+  19.8 vs. 16.0 ms/step, -11.7%) and reads -5.4..-5.7% raw median on temperature-1.0 260K novel code
+  (per-step time flat 17.93 vs. 18.12 ms/step), failing the ≤2% novel gate — not adopted on Qwen4 —
+  [`results/20261206-qwen4-flags-clean/`](../../results/20261206-qwen4-flags-clean/README.md).
 - **llama.cpp b11371 (`99b9548`) is speed/VRAM-neutral vs. b11160** (same tokens at a fixed seed;
   72.2 vs. 72.4 tok/s empty; 24.64/27.03/18.71 vs. 24.55/26.92/18.71 at 240K; peak 22,631 MiB).
   Its `--spec-draft-sampling probabilistic` (PR #27694) loses 5% median at empty context

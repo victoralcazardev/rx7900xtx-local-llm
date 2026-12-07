@@ -35,10 +35,20 @@
   (`--cache-ram`); the rest is context checkpoints and HIP host buffers. This is bounded and
   expected. Lower `--cache-ram` only if host RAM is tight — see "Host RAM footprint" below. The
   profile now sets `--cache-ram 12288` (next bullet): up to ~4 GiB more host RAM than that reading.
-- **`--cache-ram 12288` adopted (2026-10-03)**: the 8192 default cannot hold a ~180K state plus any
+- **`--cache-ram 12288` adopted on 27B (2026-10-03)**: the 8192 default cannot hold a ~180K state plus any
   other entry (one 20K side request evicted the 7,672.7 MiB main entry; 412 s re-prefill); 12288
   restored 179,749 cached tokens in 1.8 s. An entry is ~43.6 KB per token (240K ~10 GiB, 262K
   ~11.2 GiB) — see "Host prompt-cache eviction" below.
+- **Split mmapped models silently disable prompt cache & Qwen4 `-b/-ub 4096` (2026-12-06)**: on
+  Qwen4-35B-A3B (`qwen4-sc117-avalon`), shard 1 + mmapped n-gram shard 2 (34.7 GiB) exceeds 31.3 GiB
+  host RAM, so Avalon auto-sets `--cache-ram 0` (`prompt cache disabled`) despite >23 GiB free host RAM;
+  forcing `--cache-ram 6144` restores 179,494/180,010 tokens (99.71%) in 0.32 s (1.37 s wall) vs. 84.4 s
+  cold at 4.20 GiB peak `RssAnon`, 0 swap, and 0 VRAM delta (note: at default `-lv 3`, Avalon logs no
+  affirmative "enabled" line — absence of `prompt cache disabled` plus `cache_n` confirms it). Unlike
+  dense 27B (`-ub 256`), MoE Qwen4 scales strongly with `-b 4096 -ub 4096`: +72.6% / +80.3% prefill
+  (`4,207 / 3,786` vs. `2,438 / 2,100 tok/s` at 33K / 260K) for ~1.3 GiB extra compute buffer, leaving
+  3.0 GiB free (`vram_gib = 20.6`) —
+  [`results/20261206-qwen4-flags-clean/`](../../results/20261206-qwen4-flags-clean/README.md).
 - **Prompt checkpoints with llama.cpp PR #29509 (2026-10-04, local trial)**: on b11371 each
   checkpoint also stores the MTP draft KV, so it grows as ~149.6 MiB + ~4,120 B per token
   (194.756 MiB at 11,486 tokens; ~869 MiB at 183K by extrapolation). With the patch every

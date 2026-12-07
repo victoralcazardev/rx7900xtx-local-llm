@@ -88,6 +88,9 @@ mid-prefill.
 
 `depth_bench.py`, `spec_depth_bench.py`, `concurrency_bench.py`, and `longctx_quality.py` accept
 `--extra "<flags>"` (shlex-split, appended to `llama-server`, recorded in `command.json`).
+On Avalon, `longctx_quality.py` must be invoked with `--variants q8q8-mtp1 --mtp-n <N>` (its default
+variants include `q8q51` and `mtp0`, which hangs Avalon at warmup), and `--extra` rejects flags that
+collide with the script's hardcoded args (`--spec-type`, `--spec-draft-n-max`, `--ctx-checkpoints`).
 
 ```bash
 # Speculative / engine A/B at 240K
