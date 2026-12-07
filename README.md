@@ -27,26 +27,27 @@ Measured in four stages on this card (engine screen, quant gate, KV, clean flags
 
 ## Setups
 
-| Setup | Alias | Role |
+| Setup | Alias / profile | Role |
 |---|---|---|
-| Inkling-2-Mini abliterated (huihui-ai) on Nib | `inkling2-mini-huihui-nib` / `262k-nib` | rollback (the previous default): 98–114 tok/s, 16.6 GiB with vision, GSM8K 47/48 ([owner](docs/models/inkling-2-mini.md)) |
-| Inkling-2-Mini Unbound v3.1 (NVFP4-Mixed) on Nib | `inkling2-mini-unbound-nib` / `262k-nib` | optional max speed: 116–121 tok/s, ~0.5–1.4 GiB free ([owner](docs/models/inkling-2-mini.md)) |
-| Inkling-2-Mini uncensored (Abiray) on `maya-ik2` | `inkling2-mini-unc-q8d` / `262k-maya` | 106 / 90 / 69 / 54 tok/s at 512–262K, GSM8K 187/192 ([owner](docs/models/inkling-2-mini.md)) |
-| Qwen3.8-27B abliterated (huihui-ai) on `hip-kvmix` | `huihui-iq3s-mtp` / `262k-q8q51-mtp` | previous model line, 22.12 GiB peak at 262K ([owner](docs/models/qwen38-27b.md)) |
-| Qwen3.8-Flash-Next on Strata | — | parked: no set installed; experts spill to the SSD on a 32 GiB host ([owner](docs/models/strata-qwen-flash-next.md)) |
+| Qwen4-35B-A3B abliterated (SC117) on Avalon | `qwen4-sc117-avalon` / `262k` | **default**: 111–125 tok/s prose, 119–138 code, 3,786–4,207 pp, 2.5–3.1 GiB free ([owner](docs/models/qwen4.md)) |
+| Inkling-2-Mini abliterated (huihui-ai) on Nib | `inkling2-mini-huihui-nib` / `262k-nib` | rollback: 98–114 tok/s, 16.6 GiB with vision, GSM8K 47/48 ([owner](docs/models/inkling-2-mini.md)) |
 
-`python3 scripts/launch.py <alias> --profile <profile>`. One engine serves `:8080` at a time; the harness
-side (one `local-262k` provider) is in [`docs/STATUS.md`](docs/STATUS.md).
+Launch with `python3 scripts/launch.py <alias> --profile <profile>` (one engine serves `:8080`, wired to
+`local-262k`). Older configured aliases (Inkling NVFP4 / `maya-ik2`, Qwen3.8-27B on `hip-kvmix`, and
+parked Qwen3.8-Flash-Next notes) remain documented in [`docs/STATUS.md`](docs/STATUS.md) and
+[`docs/models/`](docs/models/).
 
 ## Key findings
 
 - **ROCm/HIP, not Vulkan:** generation is 2-3.5x faster here ([engines.md](docs/measurements/engines.md)).
-- **262K fits in 24 GB** with quantized KV: `q8_0`/`q8_0` on Qwen4 (KV 3,474 MiB, 3.5–4.4 GiB free), Q8_0 +
-  Quest sparse on Nib, paged E4M3 on `maya-ik2`, K `q8_0` + V `q5_1` on llama.cpp
-  ([kv-quality.md](docs/measurements/kv-quality.md)).
+- **262K fits comfortably in 24 GB** with quantized KV: `q8_0`/`q8_0` on Qwen4 takes 3,474 MiB of KV and
+  leaves 2.5–3.1 GiB free at `-b 4096 -ub 4096`, while `--cache-ram 6144` restores 99.7% of a 180K prompt
+  after a side request in 0.32 s ([stage 4](results/20261206-qwen4-flags-clean/README.md),
+  [memory.md](docs/measurements/memory.md)).
 - **A vendor-port engine can double mainline:** on Qwen4-35B-A3B, Avalon decodes 116–109 tok/s where
   llama.cpp b13029 manages 79–35 at 7.8K–259K, with 2.8 vs. 0.6 GiB of VRAM left
-  ([results](results/20261206-qwen4-engine-screen/README.md)).
+  ([stage 1](results/20261206-qwen4-engine-screen/README.md)); `-b 4096 -ub 4096` pushes prefill +73–80%
+  to 3,786–4,207 tok/s.
 - **272 W cap:** ~6% prefill cost, hotspot 7-8 °C cooler ([thermals-power.md](docs/measurements/thermals-power.md)).
 
 ## Quick start
@@ -106,7 +107,7 @@ loaded; more in [launch-model.md](docs/sop/launch-model.md).
 | GPU | AMD Radeon RX 7900 XTX, 24 GB (RDNA3, gfx1100), 272 W cap |
 | CPU / RAM | Ryzen 7 5700X (8C/16T), 32 GiB |
 | OS / runtime | CachyOS (Arch-based), Arch `hip-runtime-amd` 10.1 for HIP engines |
-| Engines | Avalon `fb78456b1` (default), Nib `1b74907`, `maya-ik2` `f472e94`, llama.cpp v0.9.0 + TILE patch ([`ENGINES.md`](docs/ENGINES.md)) |
+| Engines | Avalon `fb78456b1` (default); Nib `1b74907` (rollback); older engines in [`ENGINES.md`](docs/ENGINES.md) |
 
 Every layer runs on the GPU, so CPU and RAM barely matter ([`hardware/`](docs/hardware/gpu-7900xtx.md)).
 
@@ -116,15 +117,14 @@ Every layer runs on the GPU, so CPU and RAM barely matter ([`hardware/`](docs/ha
 |---|---|---|
 | freriadoc | [Avalon](https://github.com/freriadoc/Avalon) | Qwen4-35B-A3B engine of the default setup |
 | SC117 | [Qwen4 abliterated GSQ-RCO](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF) | Abliterated `IQ3_XXS` of the default setup |
-| Chromadera | [nib](https://github.com/Chromadera/nib) | Inkling-only HIP engine (`1b74907` + PR #20), Quest sparse, DSpark, vision |
-| ggml-org llama.cpp | [llama.cpp](https://github.com/ggml-org/llama.cpp) | `hip*` builds; FA quant pairs; PR #30792 `q8_0` KV kernel (Woody-Hu) |
-| Project Maya & alesha-pro | [project-maya](https://github.com/mw00/project-maya), [maya-inkling-mini](https://github.com/alesha-pro/maya-inkling-mini) | `maya-ik2` engine family and CUDA original |
-| GodGMN | [`maya-ik2` port](https://github.com/GodGMN/tintero) | gfx1100 `maya-ik2` HIP port (`hip-port` `f472e94`) |
-| Niko1221 | [Strata](https://github.com/Niko1221/Strata) | Flash-Next MoE engine |
-| ISTA-DASLab | [Qwen4](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF), [Qwen3.8-27B](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF), [Inkling](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF) | GSQ-RCO quants and the Qwen4 n-gram table |
-| degenmeowster, nokeepai, Abiray | [Nib-Pack](https://huggingface.co/degenmeowster/Inkling-2-Mini-Nib-Pack), [Unbound](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound-GGUF), [Uncensored](https://huggingface.co/Abiray/Inkling-2-Mini-Uncensored-GGUF) | NVFP4 pack + `mmproj`, Unbound v3.1 edit, uncensored `IQ4_NL` |
-| Thinking Machines, Qwen, huihui-ai | [Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini), [Qwen4](https://huggingface.co/Qwen/Qwen4-35B-A3B), [huihui-ai](https://huggingface.co/huihui-ai) | Base models, DSpark `mtp.safetensors`, abliterated GSQ-RCO quants |
+| ISTA-DASLab | [Qwen4 GSQ-RCO](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) | GSQ-RCO quants and the Qwen4 `Q8_0` n-gram table |
+| Qwen | [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) | Base model |
+| ggml-org llama.cpp | [llama.cpp](https://github.com/ggml-org/llama.cpp) | Upstream engine base and `hip*` builds |
+| Chromadera, huihui-ai | [nib](https://github.com/Chromadera/nib), [huihui-ai](https://huggingface.co/huihui-ai) | Inkling-2-Mini rollback engine and abliterated GSQ-RCO quant |
 | AMD ROCm | [TheRock](https://github.com/ROCm/TheRock) | ROCm 10 build toolchain |
+
+Credits for archived setups (`maya-ik2`, Strata, older Inkling/Qwen3.8 builds) live in
+[`docs/ENGINES.md`](docs/ENGINES.md) and [`docs/SOURCES.md`](docs/SOURCES.md).
 
 ## Contributing
 
