@@ -1,0 +1,3 @@
+desktop_vram_MiB=918 spec_type=draft-mtp,ngram-map-k4v spec_n=2
+ready_s=57 idle_vram_MiB=20807
+peak_vram_MiB=21555 free_MiB=3005

@@ -1,0 +1,147 @@
+=== 2026-12-06T23:09:39+00:00 step2-cram6144 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 939
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,5Gi       4,5Gi        31Mi        21Gi        25Gi
+Inter:          31Gi       2,0Gi        29Gi
+=== 2026-12-06T23:13:28+00:00 step3-startup ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 926
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,7Gi       8,7Gi        31Mi        17Gi        25Gi
+Inter:          31Gi       2,0Gi        29Gi
+=== 2026-12-06T23:18:05+00:00 step4-warmup ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 931 (baseline 931)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       7,1Gi        12Gi        95Mi        12Gi        24Gi
+Inter:          31Gi       2,1Gi        29Gi
+=== 2026-12-06T23:18:11+00:00 step4-warmup ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 920 (baseline 920)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       7,0Gi        12Gi        97Mi        12Gi        24Gi
+Inter:          31Gi       2,1Gi        29Gi
+=== 2026-12-06T23:19:29+00:00 step4-ub512-p1 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 917 (baseline 920)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       6,7Gi        12Gi        92Mi        12Gi        24Gi
+Inter:          31Gi       2,1Gi        29Gi
+=== 2026-12-06T23:25:27+00:00 step4-ub1024-p1 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 921 (baseline 920)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,2Gi        12Gi       198Mi        14Gi        26Gi
+Inter:          31Gi       2,4Gi        28Gi
+=== 2026-12-06T23:30:21+00:00 step4-ub2048-p1 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 921 (baseline 920)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,9Gi        18Gi       161Mi       8,7Gi        26Gi
+Inter:          31Gi       2,6Gi        28Gi
+=== 2026-12-06T23:34:20+00:00 step4-ub4096-p1 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 921 (baseline 920)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,8Gi        18Gi        57Mi       8,3Gi        26Gi
+Inter:          31Gi       2,7Gi        28Gi
+=== 2026-12-06T23:38:03+00:00 step4-ub4096-p2 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 933 (baseline 920)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,1Gi        17Gi        25Mi       8,7Gi        26Gi
+Inter:          31Gi       2,7Gi        28Gi
+=== 2026-12-06T23:41:45+00:00 step4-ub2048-p2 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 925 (baseline 920)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,8Gi        19Gi       8,5Mi       7,9Gi        26Gi
+Inter:          31Gi       2,7Gi        28Gi
+=== 2026-12-06T23:45:44+00:00 step4-ub1024-p2 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 922 (baseline 920)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,7Gi        19Gi       8,4Mi       7,6Gi        26Gi
+Inter:          31Gi       2,8Gi        28Gi
+=== 2026-12-06T23:50:25+00:00 step4-ub512-p2 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 920 (baseline 920)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,4Gi        19Gi        16Mi       7,5Gi        26Gi
+Inter:          31Gi       2,5Gi        28Gi
+=== 2026-12-06T23:56:19+00:00 step4-ub4096-needles ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 920
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,4Gi        19Gi        16Mi       7,5Gi        26Gi
+Inter:          31Gi       2,5Gi        28Gi
+=== 2026-12-06T23:59:07+00:00 step5-mtp-n2-1 (spec_type=draft-mtp n=2) ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 944
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,4Gi        19Gi        16Mi       8,0Gi        26Gi
+Inter:          31Gi       2,5Gi        28Gi
+=== 2026-12-07T00:05:38+00:00 step5-mtp-n3 (spec_type=draft-mtp n=3) ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 938
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,4Gi        20Gi        15Mi       7,3Gi        26Gi
+Inter:          31Gi       2,5Gi        28Gi
+=== 2026-12-07T00:12:10+00:00 step5-mtp-n4 (spec_type=draft-mtp n=4) ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 915
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,4Gi        20Gi        14Mi       7,2Gi        26Gi
+Inter:          31Gi       2,5Gi        28Gi
+=== 2026-12-07T00:18:43+00:00 step5-mtp-n2-2 (spec_type=draft-mtp n=2) ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 919
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,3Gi        20Gi       7,1Mi       6,6Gi        26Gi
+Inter:          31Gi       2,6Gi        28Gi
+=== 2026-12-07T00:25:25+00:00 step5-ngram-ctl-1 (spec_type=draft-mtp n=2) ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 920
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,4Gi        20Gi       7,8Mi       6,9Gi        26Gi
+Inter:          31Gi       2,6Gi        28Gi
+=== 2026-12-07T00:31:59+00:00 step5-ngram-mtp-mapk4v (spec_type=draft-mtp,ngram-map-k4v n=2) ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 918
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,5Gi        17Gi       6,6Mi       9,4Gi        26Gi
+Inter:          31Gi       2,6Gi        28Gi
+=== 2026-12-07T00:38:28+00:00 step5-ngram-simple-mtp (spec_type=ngram-simple,draft-mtp n=2) ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 943
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,4Gi        16Gi       9,5Mi        11Gi        26Gi
+Inter:          31Gi       2,6Gi        28Gi
+=== 2026-12-07T00:44:58+00:00 step5-ngram-ctl-2 (spec_type=draft-mtp n=2) ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 912
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,4Gi        17Gi        27Mi        10Gi        26Gi
+Inter:          31Gi       2,4Gi        28Gi

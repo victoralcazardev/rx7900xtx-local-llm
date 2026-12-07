@@ -1,0 +1,5 @@
+desktop_vram_MiB=922
+args: -c 262144 -fa on -np 1 --ctx-checkpoints 10 -ngl all --metrics -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2 --temp 1.0 --top-k 20 --min-p 0.0 --cache-ram 6144 -b 2048 -ub 1024
+ready_s=57 idle_vram_MiB=20273
+23:50:24 phase rc=0: python3 <repo>/bench/depth_http.py 8080
+peak_vram_MiB=20439 free_MiB=4121 rc=0
