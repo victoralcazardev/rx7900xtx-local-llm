@@ -1,12 +1,15 @@
-# Python
+# Python & test tooling
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
 .venv/
 venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
+htmlcov/
 _tmp/
 
 # Local machine config (copy from local.example.toml)
@@ -19,15 +22,46 @@ local*.toml
 telemetry.jsonl
 request.json
 warm-request.json
-*.gguf
-*.safetensors
 bench/res/
 
-# Engine source checkouts and builds (live outside the repo; never vendor them here)
+# Model weights, drafters, vision projectors, packs, patches and partial downloads
+*.gguf
+*.safetensors
+*.bin
+*.pack
+*.npz
+*.npy
+*.strata
+*.basalt
+*.kestrel
+*.incomplete
+*.part
+*.tmp
+*.bak
+
+# Compiled binaries, libraries, engine builds and release archives (published via GitHub Releases)
 build/
 build-*/
+dist/
+release/
+releases/
+*.so
+*.so.*
+*.a
+*.o
+*.obj
+*.dll
+*.dylib
+*.exe
+*.tar.gz
+*.tgz
+*.tar.xz
+*.tar.zst
+*.zip
+*.7z
+*.sha256
 
-# Secrets
+# Secrets & credentials
 .env
 .env.*
 *.token
@@ -35,18 +69,27 @@ hf_token*
 *.pem
 *.key
 
-# Per-user agent/editor state (settings, sessions, caches)
+# Per-user agent, editor and OS state
 .agents/
 .atl/
 .claude/
 .codegraph/
-.omp/
 .codex/
+.cursor/
+.gemini/
+.gentle-shell/
+.omp/
 .opencode/
+.windsurf/
+.aider*
 .vscode/
 .idea/
 *.swp
+*.swo
+*~
 .DS_Store
+Thumbs.db
+Desktop.ini
 
-# Private ODD working notes (never published)
+# Private ODD working notes and plans (never published)
 odd/
