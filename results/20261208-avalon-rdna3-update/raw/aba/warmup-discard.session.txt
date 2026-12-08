@@ -1,0 +1,3 @@
+desktop_vram_MiB=1100 mode=warmup engine=avalon-bd30fae5f-rocm102-linux-rocm-gfx1100 env=none
+ready_s=57 idle_vram_MiB=20608 majflt_ready=3062266
+peak_vram_MiB=20990 free_MiB=3570 majflt_end=3062280

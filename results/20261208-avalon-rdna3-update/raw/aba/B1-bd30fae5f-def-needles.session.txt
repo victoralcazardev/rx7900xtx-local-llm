@@ -1,0 +1,3 @@
+desktop_vram_MiB=1112 mode=needles engine=avalon-bd30fae5f-rocm102-linux-rocm-gfx1100 env=none
+ready_s=56 idle_vram_MiB=20655 majflt_ready=3062044
+peak_vram_MiB=21148 free_MiB=3412 majflt_end=3064505

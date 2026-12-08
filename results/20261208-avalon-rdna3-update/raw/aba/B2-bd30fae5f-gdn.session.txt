@@ -1,0 +1,3 @@
+desktop_vram_MiB=1141 mode=aba engine=avalon-bd30fae5f-rocm102-linux-rocm-gfx1100 env=gdn
+ready_s=56 idle_vram_MiB=20650 majflt_ready=3062038
+peak_vram_MiB=21078 free_MiB=3482 majflt_end=3062068

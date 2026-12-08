@@ -1,0 +1,2 @@
+{"label": "A2-2526ed9b4-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4485.9, "tg": 163.6, "gen": [256, 256], "tg_all": [167.61, 159.59], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "A2-2526ed9b4-code", "depth": 207500, "prompt_tokens": 259065, "pp": 4080.5, "tg": 125.2, "gen": [256, 256], "tg_all": [127.87, 122.52], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

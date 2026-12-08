@@ -1,0 +1,2 @@
+{"label": "B1-bd30fae5f-def-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4778.4, "tg": 130.56, "gen": [256, 256], "tg_all": [136.01, 125.11], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "B1-bd30fae5f-def-prose", "depth": 207500, "prompt_tokens": 259042, "pp": 4267.7, "tg": 121.72, "gen": [256, 256], "tg_all": [130.83, 112.6], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

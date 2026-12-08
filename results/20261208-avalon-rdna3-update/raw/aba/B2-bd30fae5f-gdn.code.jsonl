@@ -1,0 +1,2 @@
+{"label": "B2-bd30fae5f-gdn-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4753.4, "tg": 137.04, "gen": [256, 256], "tg_all": [152.61, 121.47], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "B2-bd30fae5f-gdn-code", "depth": 207500, "prompt_tokens": 259065, "pp": 4331.9, "tg": 119.42, "gen": [256, 256], "tg_all": [122.09, 116.74], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

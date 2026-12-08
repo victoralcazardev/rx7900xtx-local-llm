@@ -1,0 +1,61 @@
+=== 2026-12-08T14:01:44+00:00 warmup-discard ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1100 (baseline: 1100)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       7,7Gi        10Gi        82Mi        14Gi        23Gi
+Inter:          31Gi       1,6Gi        29Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 1,6G  100
+majflt[warmup-discard]: ready=3062266 end=3062280 peak_vram_MiB=20990 free_MiB=3570
+=== 2026-12-08T14:02:52+00:00 A1-2526ed9b4 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1066 (baseline: 1100)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       6,8Gi        10Gi        77Mi        13Gi        24Gi
+Inter:          31Gi       1,8Gi        29Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 1,8G  100
+majflt[A1-2526ed9b4]: ready=3062256 end=3066886 peak_vram_MiB=21137 free_MiB=3423
+=== 2026-12-08T14:08:58+00:00 B1-bd30fae5f-def ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1048 (baseline: 1100)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       6,1Gi        16Gi        39Mi       9,7Gi        25Gi
+Inter:          31Gi       2,4Gi        28Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 2,4G  100
+majflt[B1-bd30fae5f-def]: ready=3062319 end=3062497 peak_vram_MiB=21127 free_MiB=3433
+=== 2026-12-08T14:14:55+00:00 B2-bd30fae5f-gdn ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1141 (baseline: 1100)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       6,0Gi        16Gi        39Mi       8,9Gi        25Gi
+Inter:          31Gi       2,6Gi        28Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 2,6G  100
+majflt[B2-bd30fae5f-gdn]: ready=3062038 end=3062068 peak_vram_MiB=21078 free_MiB=3482
+=== 2026-12-08T14:20:46+00:00 A2-2526ed9b4 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1116 (baseline: 1100)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,8Gi        18Gi        30Mi       7,8Gi        25Gi
+Inter:          31Gi       2,9Gi        28Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 2,9G  100
+majflt[A2-2526ed9b4]: ready=3062254 end=3062288 peak_vram_MiB=21204 free_MiB=3356
+SELECTED_NEEDLES_ARM=B1-bd30fae5f-def
+=== 2026-12-08T14:26:49+00:00 B1-bd30fae5f-def-needles ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1112 (baseline: 1100)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,7Gi        18Gi        35Mi       7,8Gi        25Gi
+Inter:          31Gi       3,1Gi        28Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 3,1G  100
+majflt[B1-bd30fae5f-def-needles]: ready=3062044 end=3064505 peak_vram_MiB=21148 free_MiB=3412

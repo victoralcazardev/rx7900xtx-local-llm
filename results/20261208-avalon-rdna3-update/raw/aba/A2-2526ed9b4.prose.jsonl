@@ -1,0 +1,2 @@
+{"label": "A2-2526ed9b4-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4494.3, "tg": 124.51, "gen": [256, 256], "tg_all": [122.48, 126.54], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "A2-2526ed9b4-prose", "depth": 207500, "prompt_tokens": 259042, "pp": 4164.6, "tg": 113.24, "gen": [256, 256], "tg_all": [115.02, 111.47], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
