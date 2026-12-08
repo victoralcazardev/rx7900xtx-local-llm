@@ -4,7 +4,7 @@ Live plan, open trials and upstream items being monitored. Nothing here is adopt
 use, with pinned versions and SHA256, are in [`ENGINES.md`](ENGINES.md), and tried-and-not-adopted results are
 in [`TRIED.md`](TRIED.md). Proposed experiments below are not local results unless explicitly marked as run.
 Finished, superseded or rejected write-ups (PR #29509 trial, the 2026-10-03 queue, the quality plan, the
-hypothesis review, fork vs. upstream, dated version checks, and the closed queue rows Q1-Q5, Q7 and Q8) are in
+hypothesis review, fork vs. upstream, dated version checks, and the closed queue rows Q1-Q5, Q7, Q8 and Q11) are in
 [`archive/engines-experiments-2026.md`](archive/engines-experiments-2026.md); headings below that point there
 keep older links working.
 
@@ -24,13 +24,14 @@ sampling).
 | Q6b | Coding suite (6 tasks) + 68-case 240K retrieval on the default `qwen4-sc117-avalon` / `262k` (STATUS open question 3; the 27B baseline is 6/6) | `bench/coding_suite.py`, [design](#coding-suite-design-b1a-2026-10-18) | 3 1 2 3 | Records quality parity or a gap vs. the 27B; gates every quality-affecting change below | **open**: stage 5 of the Qwen4 round was skipped by the user (2026-12-06), so the gate has not run |
 | Q6c | archmag3 self-distilled DSpark `mtp.safetensors` (rev `016bfa29`, sha256 `426bfcfa…`, 636 MB) drop-in on the production arm | `raw/run.sh nibmain-sd` vs. `nibmain`, same session | 2 1 1 2 | Author: tokens/step 2.90 -> 3.20, speed +1.3% median on NVIDIA. On nib the time per drafter step is ~constant (57-62 tok/s per step, [round](../results/20261129-inkling-engines/README.md)), so tokens/step should carry into tok/s: adopt with tok/s up at >= 3 depths and GSM8K >= 186 (losslessness untested upstream) | **done 2026-11-29, not adopted**: tokens/step and tok/s within noise ([round](../results/20261129-inkling-engines/README.md#self-distilled-dspark-drafter-archmag3-queue-q6c-2026-11-29-2348-0000)) |
 | Q9 | Qwen4 day one: `Qwen4-35B-A3B` (released 2026-12-03; no 27B or Flash yet) | [new-model SOP](sop/new-model.md#qwen4-day-one-checklist), [compatibility notes](models/qwen4.md) | 3 1 2 3 | C1 gate below | **done 2026-12-06**: `qwen4-sc117-avalon` / `262k` on Avalon `fb78456b1` is the launcher default; stages 1-3 measured, stage 4 (`-ub`, MTP n) stopped on GPU contention, stage 5 (coding suite + 240K retrieval) skipped — see Q6b ([DECISIONS](DECISIONS.md), [qwen4.md](models/qwen4.md#stage-4-6-status-2026-12-06)) |
-| Q10 | llama.cpp engine refresh for the Qwen 27B profile (b12847+ with the `q5_1` V TILE patch rebased) | 240K pair per [update-engine SOP](sop/update-engine.md) | 1 1 2 2 | 240K pair within noise or better, FA tests pass | after Q9 decides the Qwen model |
-| Q11 | Strata: no set installed; next release with gfx1100 Inkling or a Qwen4 Flash set | [strata SOP](sop/strata.md) | 1 1 3 1 | Reads files from the NVMe; beats the production Inkling arm or adds a model that does not fit VRAM | waits on upstream |
+| Q10 | llama.cpp engine refresh for the Qwen 27B profile (b12847+ with the `q5_1` V TILE patch rebased) | 240K pair per [update-engine SOP](sop/update-engine.md) | 1 1 2 2 | 240K pair within noise or better, FA tests pass | **moot 2026-12-09**: Q9 adopted Qwen4, so the 27B is a measured reference, not a profile to refresh |
 
 Rows Q1-Q5, Q7 and Q8 closed between 2026-11-29 and 2026-12-01 (nib prefill and adoption, the HIP runtime
 under nib, Project Maya, tintero PR #60, `--ubatch 1024`, nib PR #18 above 262K, and Unbound v3's user
 decision) are in
 [`archive/engines-experiments-2026.md`](archive/engines-experiments-2026.md#experiment-queue-rows-closed-2026-11-29-to-2026-12-01-moved-2026-12-08).
+Q11 closed on 2026-12-09, when Strata left the setup; its row is in
+[`archive/engines-experiments-2026.md`](archive/engines-experiments-2026.md#experiment-queue-rows-closed-2026-12-09-moved-2026-12-09).
 
 Not to re-propose (lost here, [TRIED](TRIED.md)): `-ub 1024/2048` and `-np > 1` on llama.cpp, `--spec-draft-n-max 4`,
 quantized MTP draft KV, Vulkan, `GGML_CUDA_GRAPH_OPT=1`, LTO, KV `q4_0/q4_0`, `IK2_KV=fp4-global`/`fp8-global`, nib
@@ -214,7 +215,7 @@ no new build, no measurement. The measured baseline it is judged against is the 
 | [unslothai/llama.cpp PR #386](https://github.com/unslothai/llama.cpp/pull/386) (banded FA + 3 fused kernels) | Fixes quantized KV on Inkling (8-bit KV otherwise used *more* VRAM than f16) | Fork-only and CUDA-benchmarked; not in b12633. Relevant only when the model returns | Not applicable yet |
 | [phoenixhaxor/exllamav3-rocm](https://github.com/phoenixhaxor/exllamav3-rocm) (+ TabbyAPI) | EXL3 at 4.00 bpw measured at 71.6 tok/s after a 51K prompt by a third party on a 7900 XTX | Stale since 2026-09-26, with the RDNA3 work moved to [`SelfRef/exllamav3-rdna`](https://github.com/SelfRef/exllamav3-rdna); Q8 KV caps around 192-196K, so it cannot serve the single 262K provider; EXL3 leaves less VRAM headroom. The user's pointer, [issue #2](https://github.com/phoenixhaxor/exllamav3-rocm/issues/2), was not re-read for this review; the facts above are repository state | Not adopted (deprioritized 2026-09-26) |
 | `ik_llama.cpp`, `mistral.rs` | Different quant/attention stack | Neither has gfx1100 validation; `ik_llama.cpp` documents unofficial ROCm support only | Not pursued |
-| Strata `strata-engine` 0.1.65 | Pack-based engine, now with RDNA3 Flash-Next gains (prefill 1.44-2.10x, decode +17-22%) | A different runtime with its own packs and a RAM-bound install; kept as the optional second engine, not a llama.cpp replacement ([review](models/strata-qwen-flash-next.md#review-2026-11-22-v0218-and-v0219)) | Parked with Strata |
+| Strata `strata-engine` 0.1.65 | Pack-based engine, now with RDNA3 Flash-Next gains (prefill 1.44-2.10x, decode +17-22%) | A different runtime with its own packs and a RAM-bound install; was the optional second engine, not a llama.cpp replacement ([review](archive/strata-2026.md#review-2026-11-22-v0218-and-v0219)) | Retired 2026-12-09 |
 
 **Conclusion.** The own build still earns its place: one measured 18-27% decode gain at 240K comes
 from a kernel pair that no prebuilt binary and no merged upstream PR provides, and the maintenance

@@ -49,7 +49,7 @@ reference).
 - Include a flag only if it changes the default of **the exact binary you run**; verify `--help` before copying flags across builds.
 - Thinking: keep `--reasoning-format` at `auto`; add `--reasoning-budget` only after observing empty `content` with `finish_reason: length`.
 - Match `-c` to the harness window (verify fit with `--fit on --fit-target <N>`). Quantized KV is the default policy; verify parity against `f16` per backend.
-- Real inference validates a config, not model load. Strata reads weights from NVMe only (`docs/sop/strata.md`). Measure `--mlock` before enabling it (host-freeze risk under RAM pressure).
+- Real inference validates a config, not model load. Measure `--mlock` before enabling it (host-freeze risk under RAM pressure).
 
 ## Official GitHub release (new default model or engine)
 

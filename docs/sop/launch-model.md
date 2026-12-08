@@ -5,7 +5,7 @@ the manifest yet, use `docs/sop/new-model.md` first.
 
 ## Qwen3.8-27B setup (`huihui-iq3s-mtp`; the stock `qwen38-iq3s-mtp` reference takes the same steps)
 
-`models.toml` carries several setups side by side and recommends none of them
+`models.toml` carries this setup next to the Qwen4 default, which `launch.py` starts when no alias is given
 ([`docs/STATUS.md`](../STATUS.md)). This one, from `docs/DECISIONS.md` 2026-09-26, with its 240K numbers
 measured on the stock GSQ-RCO quant:
 
@@ -17,24 +17,10 @@ measured on the stock GSQ-RCO quant:
 full VRAM has been observed to hang the machine on resume (see `docs/measurements/coexistence.md`).
 It also warns if free VRAM doesn't cover the profile's `vram_gib` + 0.5 GiB margin.
 
-### Inkling-2-Mini uncensored on `maya` (`inkling2-mini-unc-q8d`, fallback)
+### Removed setups (`inkling2-mini-unbound-nib`, `inkling2-mini-unc-q8d` on `maya`)
 
-The Abiray IQ4_NL file re-typed to Q8_0 dense; `--profile` is required. Text only, no vision. The llama.cpp fork
-profile `inkling2-mini-unc` / `262k-q8q8` (57.6 / 44.5 / 37.8 tok/s) was removed with its file on 2026-11-27.
-
-| Profile | Engine | Decode at 512 / 128K / 262K (tok/s, 272 W) | Use |
-|---|---|---|---|
-| `inkling2-mini-unc-q8d` / `315k-maya` | `maya` (GodGMN `maya-inkling-mini` HIP port, not llama.cpp) | 106.1 / 68.9 at 512 / 128K | Faster on this card; 315K context |
-
-```
-python3 scripts/launch.py inkling2-mini-unc-q8d --profile 315k-maya --background --wait   # returns once /health answers
-python3 scripts/smoke.py inkling2-mini-unc-q8d --profile 315k-maya     # automated check, starts and stops its own server
-python3 scripts/launch.py --stop                                     # stop any model server, wait until the VRAM is free
-```
-
-Both serve the `local-262k` harness provider on `:8080`. Evidence:
-[maya vs. fork](../../results/20261122-inkling-maya-vs-fork/README.md); engine setup and updates:
-[ENGINES.md](../ENGINES.md#maya-inkling-mini-hip-maya-ik2-experimental-inkling-2-mini-only).
+Both were removed from `models.toml` on 2026-12-08; their numbers, pitfalls and the `maya-ik2` procedure are in
+[`archive/inkling-2026.md`](../archive/inkling-2026.md).
 
 ### Optional shortcut
 
@@ -102,8 +88,8 @@ shorthand for the `launch.py` invocation below.
    `<alias> --profile <profile>` (see the tables above) to load a different setup than the fallback.
 
 4. **In your coding-agent harness (if any), select the provider printed in step 2**
-   (`local-262k`, or `local-315k` for a 315K profile). A harness doesn't know the model alias, only the `:8080` endpoint — see
-   `AGENTS.md`.
+   (`local-262k`; every configured profile is at most 262,144). A harness doesn't know the model alias, only the
+   `:8080` endpoint — see `AGENTS.md`.
 
 ## How to verify
 
@@ -135,9 +121,9 @@ shorthand for the `launch.py` invocation below.
 - **`WARNING: less than 0.5 GiB of margin`**: something else is using VRAM (another llama-server, a
   game, a browser with many tabs/video). See `docs/measurements/coexistence.md`.
 - **Another GPU job starts while the server is up** (`ring comp_… timeout`, `Starting comp_… ring reset`,
-  `Failed to pin framebuffer: -ENOMEM` in `journalctl -k`; the desktop reports a GPU reset). The optional
-  NVFP4 `262k-nib` alias holds ~21.5 GiB of the 24 GiB (the default Qwen4 profile peaks at ~19.6 GiB card-wide,
-  ~4.4 GiB free; the Huihui IQ3_S rollback ~16.6 GiB, ~6.9 GiB free), so a large second model can still exhaust VRAM: on 2026-11-25 `whisper-cli`
+  `Failed to pin framebuffer: -ENOMEM` in `journalctl -k`; the desktop reports a GPU reset). The default Qwen4
+  profile peaks at ~19.6 GiB card-wide (~4.4 GiB free; the Huihui IQ3_S rollback ~16.6 GiB, ~6.9 GiB free), so a
+  large second model can still exhaust VRAM: on 2026-11-25 `whisper-cli`
   large-v3 (Vulkan) next to Nib got its compute queue reset three times and the display could not pin
   framebuffers. Fix: `python3 scripts/launch.py --stop` before a transcription or another GPU model, relaunch
   after; or run that job on the CPU. `launch.py` checks free VRAM only at start, not later arrivals.

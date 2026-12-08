@@ -66,6 +66,10 @@ From `python3 scripts/ceiling.py results/20261202-hw-ceilings-272w/raw/profiles/
 byte split per profile is in
 [`raw/profiles/*.json`](../../results/20261202-hw-ceilings-272w/raw/profiles/).
 
+The `inkling2-mini-unbound-nib` and `inkling2-mini-unc-q8d` rows in both tables are kept as measured evidence, not as
+setups to launch: those aliases were removed, with their `models.toml` entries, on 2026-12-08 and their record is in
+[`archive/inkling-2026.md`](../archive/inkling-2026.md).
+
 | Setup | Depth | Ceiling tok/s `[cons, opt]` | Actual tok/s | % of ceiling |
 |---|---:|---:|---:|---:|
 | `inkling2-mini-huihui-nib` | 7,800 | [220.8, 392.8] | 114.1 | 29.0-51.7 |

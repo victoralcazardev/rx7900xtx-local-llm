@@ -11,7 +11,8 @@ planned engine trials: [`ENGINES-EXPERIMENTS.md`](ENGINES-EXPERIMENTS.md).
 
 `scripts/launch.py` starts `qwen4-sc117-avalon` / `262k` (262,144 context) when called with no alias
 (default since 2026-12-06, updated 2026-12-08). Previous default `inkling2-mini-huihui-nib` / `262k-nib`
-stays as rollback ([`DECISIONS.md`](DECISIONS.md)).
+stays as rollback ([`DECISIONS.md`](DECISIONS.md)); the optional `inkling2-mini-unbound-nib` and the `maya`
+`inkling2-mini-unc-q8d` aliases were removed on 2026-12-08 ([numbers](archive/inkling-2026.md)).
 
 ### Qwen4-35B-A3B SC117 abliterated on Avalon (`qwen4-sc117-avalon` / `262k`, default)
 
@@ -32,8 +33,7 @@ python3 scripts/launch.py            # default above; add --dry-run to print the
 ### Inkling-2-Mini Huihui GSQ-RCO on Nib (`inkling2-mini-huihui-nib` / `262k-nib`, rollback)
 
 - **Model**: `huihui-ai/Huihui-Inkling-2-Mini-abliterated-GGUF` `GSQ-RCO` `IQ3_S` (rev `6d8e0e40`, sha256
-  `2c687e58…`, 11.43 GB), vision via `mmproj-Inkling-2-Mini-Q8_0.gguf`. Optional max-speed alias
-  `inkling2-mini-unbound-nib` uses Unbound v3.1 attention on NVFP4-Mixed (17.63 GB, ~0.5–1.4 GiB free).
+  `2c687e58…`, 11.43 GB), vision via `mmproj-Inkling-2-Mini-Q8_0.gguf`; the only Inkling alias left.
 - **Engine**: `nib` = [Chromadera/nib](https://github.com/Chromadera/nib) `main` `1b74907` + PR #20
   `a533343` + thinking-cap patch
   ([`engine-patches/nib-reasoning-budget-80d96d0.patch`](../engine-patches/nib-reasoning-budget-80d96d0.patch)),
@@ -50,17 +50,13 @@ python3 scripts/launch.py            # default above; add --dry-run to print the
 
 | Setup | Alias / profile | State |
 |---|---|---|
-| Inkling-2-Mini Unbound v3.1 (NVFP4-Mixed) | `inkling2-mini-unbound-nib` / `262k-nib` | opt-in max speed: 121.2 / 115.9 / 115.6 / 116.4 tok/s, pp 3,391–4,150, GSM8K 48/48 ([owner](models/inkling-2-mini.md)) |
-| Inkling-2-Mini uncensored (Abiray, Q8_0 dense) | `inkling2-mini-unc-q8d` / `262k-maya`, `315k-maya` | `maya` `hip-port` `f472e94`, paged E4M3 KV: 106.1–53.6 tok/s (512–262K), GSM8K 187/192 ([owner](models/inkling-2-mini.md)) |
 | Qwen3.8-27B abliterated (huihui) | `huihui-iq3s-mtp` / `262k-q8q51-mtp` | `hip-kvmix` = llama.cpp v0.9.0 + `q8_0`/`q5_1` TILE patch; 22.12 GiB peak; 240K/coding refs from `qwen38-iq3s-mtp` ([owner](models/qwen38-27b.md)) |
-| Qwen3.8-Flash-Next | — | parked: no set installed; cold experts on SSD at 2.6–12.8 tok/s ([SOP](sop/strata.md), [owner](models/strata-qwen-flash-next.md#current-state-2026-11-05)) |
 
 ### Shared host & harness policy
 
 - **Power**: 272 W permanent cap (driver minimum; stock 303 W) — [`sop/power-cap.md`](sop/power-cap.md).
-- **Harness**: one `local-262k` provider on `:8080` at 262,144 (plus optional window-named entries, e.g.
-  `local-315k`), exposed via `tailscale serve` without a key ([`DECISIONS.md`](DECISIONS.md), 2026-10-23).
-  `check-sync.py` checks provider, port and window.
+- **Harness**: one `local-262k` provider on `:8080` at 262,144, exposed via `tailscale serve` without a key
+  ([`DECISIONS.md`](DECISIONS.md), 2026-10-23). `check-sync.py` checks provider, port and window.
 
 ## Headline numbers
 

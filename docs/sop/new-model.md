@@ -79,7 +79,8 @@ the [2026-10-18 plan](../ENGINES-EXPERIMENTS.md#current-plan-2026-10-18) still a
    --extra "-ub 256"`; add `n4-map` only if acceptance at n=3 is above ~0.85.
 7. **A MoE that does not fit in 24 GB** (e.g. a Flash size): first `-ngl all --n-cpu-moe N` on
    llama.cpp with N from `--fit on`, then the same plus `--moe-cache-mib` (b11718+: a GPU cache for the
-   experts kept on the CPU, default 0) as the A/B arm; Strata only after that, per [`strata.md`](strata.md).
+   experts kept on the CPU, default 0) as the A/B arm. Strata, the third rung of that ladder, was retired on
+   2026-12-09 ([`../archive/strata-2026.md`](../archive/strata-2026.md)).
 8. **Ceilings and gates before adopting**: bytes per group (`scripts/gguf_bytes.py --alias`), a
    `scripts/ceiling.py` profile, the draft LM-head check and the six gates — step 7 above and
    [`optimize-setup.md`](optimize-setup.md).

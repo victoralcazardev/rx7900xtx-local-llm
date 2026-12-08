@@ -812,3 +812,16 @@ only the runtime one was a launcher fix; the two Inkling-engine challengers (Pro
 both lost to nib on speed and prefill; nib PR #18 above 262K reset the GPU at 524K `q4_1`, so anything above
 the 262K default stays parked until upstream ships a fix.
 
+## Experiment queue rows closed 2026-12-09 (moved 2026-12-09)
+
+Row Q11 of the [2026-11-29 queue](../ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29), moved here when Strata was
+retired from the setup, so the live file keeps only open rows. Text is verbatim from that move except the state cell
+and the link re-based for this folder.
+
+| # | Experiment (one variable) | Arm / command | I R E U | Gate to adopt | State |
+|---|---|---|---|---|---|
+| Q11 | Strata: no set installed; next release with gfx1100 Inkling or a Qwen4 Flash set | [strata SOP](../sop/strata.md) | 1 1 3 1 | Reads files from the NVMe; beats the production Inkling arm or adds a model that does not fit VRAM | **closed 2026-12-09**: Strata left the setup with `scripts/strata.py` and its bench adapter, and no set reproduced above the 15 tok/s floor ([record](strata-2026.md)) |
+
+**Lesson.** The row waited on an upstream release for two months and closed without a local win: the engine that
+needed its own pack format, its own install gate (free disk, page-cache fit) and its own NVMe rule never beat the
+production arm, so the cost of keeping a second runtime was the deciding factor, not one more measurement.

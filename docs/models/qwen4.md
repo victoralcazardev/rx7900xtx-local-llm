@@ -242,8 +242,8 @@ the FA shape check first (checklist step 3).
 and 4B MTP" (card, 2026-11-29). It did not fit this 32 GiB host: its 39.4 GiB of experts exceeded GPU
 caches plus page cache, so requests read the drive (2.6-12.8 tok/s) except the one set that fit RAM
 ([`strata-qwen-flash-next.md`](strata-qwen-flash-next.md)). A Qwen4 Flash of similar size meets the same
-wall, in this order: llama.cpp `--n-cpu-moe`, then `--moe-cache-mib`, then Strata (checklist step 7), with
-every model file on the NVMe.
+wall, in this order: llama.cpp `--n-cpu-moe`, then `--moe-cache-mib` (checklist step 7), with every model file
+on the NVMe; Strata, the third rung, was retired on 2026-12-09 ([`../archive/strata-2026.md`](../archive/strata-2026.md)).
 
 ## Day one
 

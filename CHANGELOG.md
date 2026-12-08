@@ -30,3 +30,11 @@ frozen in [`docs/archive/changelog-2026.md`](docs/archive/changelog-2026.md).
 - `bench/depth_http.py --timing-mode {auto,timings,sse}` fixes one timing source per run and flags looping generations (`loop`, `loops`, `timing_source`); `bench/gpu_queue.sh` serializes GPU jobs with `flock` and runs `ctl -> cand -> ctl` arms back to back ([`bench/README.md`](bench/README.md)).
 - `scripts/gguf_bytes.py` (exact tensor bytes per GGUF group, stdlib only) and `scripts/ceiling.py` (versioned profile JSON) give `[conservative, optimistic]` decode and prefill ceilings, built on a measured RX 7900 XTX 272 W baseline — 902.3 GB/s read-only, 117.2 TFLOPS FP16, 2.54 µs dispatch ([`docs/measurements/ceilings.md`](docs/measurements/ceilings.md), [`results/20261202-hw-ceilings-272w/README.md`](results/20261202-hw-ceilings-272w/README.md)).
 - Reusable hill-climb procedure for any engine, model, quant, drafter or flag: ceilings first, lever order, A-B-A controls through the GPU queue, plateau stop rule and six adoption gates ([`docs/sop/optimize-setup.md`](docs/sop/optimize-setup.md)).
+
+### Removed
+
+- **Obsolete setups pruned** (2026-12-09): Strata retired — `scripts/strata.py`, its test and its bench adapter deleted, `docs/sop/strata.md` and `docs/models/strata-qwen-flash-next.md` cut to retired stubs; Qwen3.8-27B owner docs archived, both aliases kept in `models.toml` as the measured reference; the Inkling aliases `inkling2-mini-unbound-nib` and `inkling2-mini-unc-q8d` (profiles `262k-maya`, `315k-maya`) removed, leaving `inkling2-mini-huihui-nib` / `262k-nib` as the only Inkling rollback; pre-Qwen4 engine and measurement history moved out of the live docs ([`docs/archive/strata-2026.md`](docs/archive/strata-2026.md), [`docs/archive/qwen38-27b-2026.md`](docs/archive/qwen38-27b-2026.md), [`docs/archive/inkling-2026.md`](docs/archive/inkling-2026.md), [`docs/DECISIONS.md`](docs/DECISIONS.md)).
+
+### Fixed
+
+- `scripts/check-repo.py` now scans raw `.txt`, `.diff`, `.patch`, `.csv`, `.yml`, `.err` and `.hip` files like every other tracked text file, which flagged the `results/` session logs that had leaked a machine mount path ([`scripts/check-repo.py`](scripts/check-repo.py), [`tests/test_check_repo.py`](tests/test_check_repo.py)).

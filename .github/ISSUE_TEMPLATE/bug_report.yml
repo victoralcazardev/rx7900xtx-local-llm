@@ -27,8 +27,8 @@ body:
     attributes:
       label: Environment
       description: >
-        GPU model/VRAM/board, power cap, OS/kernel, ROCm runtime, engine (nib / maya / llama.cpp /
-        Strata) + commit/build, model alias/profile, Python version.
+        GPU model/VRAM/board, power cap, OS/kernel, ROCm runtime, engine (avalon / nib / maya /
+        llama.cpp) + commit/build, model alias/profile, Python version.
       placeholder: |
         GPU: AMD Radeon RX 7900 XTX, 24 GB
         Power cap: 272 W

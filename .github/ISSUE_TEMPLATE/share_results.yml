@@ -20,7 +20,7 @@ body:
       label: Environment
       description: >
         GPU model/VRAM/board, power cap, OS/kernel, ROCm runtime + compiler,
-        engine (nib / maya / llama.cpp / Strata) commit and build flags, model file name and SHA256.
+        engine (avalon / nib / maya / llama.cpp) commit and build flags, model file name and SHA256.
     validations:
       required: true
   - type: textarea
