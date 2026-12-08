@@ -22,8 +22,8 @@
    another engine; use `hip-kvmix` for asymmetric-KV profiles that need its additional
    FlashAttention kernels.
 
-4. **Find the real max context** with `--fit` (don't guess, don't copy from
-   `docs/models/qwen38-27b-quants.md` §3, which is unmeasured arithmetic):
+4. **Find the real max context** with `--fit` (don't guess, don't copy from the archived Qwen3.8-27B
+   inventory, `docs/archive/qwen38-27b-2026.md` §3, which is unmeasured arithmetic):
    ```
    <engine>/llama-server -m <gguf> --port 8080 -ctk q8_0 -ctv q8_0 -fa on --fit on --fit-target 400
    ```
@@ -36,8 +36,9 @@
    ```
 
 6. **Harness wiring**: providers are named by context window, never by model: `local-262k` for
-   `context = 262144`, and an optional `local-<N>k` for a larger profile (`local-315k` = 315392; see
-   `AGENTS.md`). Do not add a provider for another model at the same window.
+   `context = 262144`, and an optional `local-<N>k` when you add a profile with a larger context (name = that
+   context in thousands, at most the largest profile in `models.toml`; see `AGENTS.md`). Do not add a provider
+   for another model at the same window.
    `scripts/launch.py` prints the entry for the profile's context and none below 262144. Only touch harness config if the family uses a thinking format
    other than `<think>`/channels already covered (check `tokenizer.chat_template` with
    `gguf_info.py`) — document it in `AGENTS.md` before changing anything.
@@ -95,7 +96,7 @@ the [2026-10-18 plan](../ENGINES-EXPERIMENTS.md#current-plan-2026-10-18) still a
 - **`context < 131072`**: this batch is long-context only; a profile below 128K is rejected unless
   it's an explicit test manifest with a low-context override — never in `models.toml`.
 - **`general.file_type` doesn't match the filename**: happens with GSQ-RCO (each tensor has its own
-  quantization type, see `docs/models/qwen38-27b-quants.md` §1). Not a script bug — the card and the
+  quantization type, see `docs/archive/qwen38-27b-2026.md` §1). Not a script bug — the card and the
   filename are the correct source.
 - **MTP not available**: only GGUFs with `nextn_predict_layers` in metadata can use
   `--spec-type draft-mtp` (`mtp = true` in the TOML). Check with `gguf_info.py` before setting

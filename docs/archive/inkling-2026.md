@@ -1,6 +1,70 @@
 # Inkling-2-Mini archive (2026-11)
 
-Historical quant surveys, engine/variant reviews, parked triggers and plans moved from [`docs/models/inkling-2-mini.md`](../models/inkling-2-mini.md) on 2026-12-01. Frozen.
+Historical quant surveys, engine/variant reviews, parked triggers and plans moved from [`docs/models/inkling-2-mini.md`](../models/inkling-2-mini.md) on 2026-12-01. The blocks for the aliases
+removed on 2026-12-08 (`inkling2-mini-unbound-nib`, and `inkling2-mini-unc-q8d` with its `262k-maya` / `315k-maya`
+profiles) followed: the 2026-11-22 wired state, the GGUF format table, the engine x quant compatibility table and
+the 2026-11-30 round note, plus that alias's sampling note. Frozen: verbatim from the original except relative
+links re-based for this folder.
+
+## Current state (2026-11-22, wired on the GodGMN fork)
+
+- **In use since 2026-11-23: `inkling2-mini-unc-q8d` / `315k-maya`** (315,392 context, [run](../../results/20261123-inkling-315k/README.md)) — the Abiray file with its head and
+  non-expert attention/conv matrices re-typed to Q8_0 (experts byte-identical), so `maya-ik2` takes its planar Q8
+  decode path: decode 106.1 / 98.2 / 90.0 / 68.9 tok/s at 512 / 8K / 32K / 128K (+7-11%), 1.3 GiB more VRAM,
+  GSM8K 187/192 vs. 188/192. Engine `hip-port` `f472e94` since 2026-11-23. DSpark loads with rocBLAS's gfx1100 device
+  pack but decodes 4-17% slower, not wired ([round 3](../../results/20261123-inkling-round/README.md#dspark-drafter-the-hiperrorinvalidimage-cause-fixed-slower-on-this-card)). Launch:
+  `python3 scripts/launch.py inkling2-mini-unc-q8d --profile 262k-maya`
+  ([round](../../results/20261123-inkling-round/README.md)). To rebuild the file from a new Abiray release:
+  `python3 -I results/20261123-inkling-round/raw/retype_q8.py --src <Abiray.gguf> --dst <models_root>/Inkling-2-Mini-Uncensored-Abiray-q8dense/Inkling-2-Mini-Uncensored-IQ4_NL-q8dense.gguf` (the path `models.toml` reads).
+- **Two profiles since 2026-11-22 (second pass)**: `262k-maya` on the `maya` backend (GodGMN's `maya-ik2` HIP
+  port of `alesha-pro/maya-inkling-mini`) is the faster one: decode 95 / 63.6 / 51.1 tok/s and prefill
+  1,894 / 1,292 at 512 / 128K / 262K, GSM8K 95/96, 262K retrieval 3/3, tool calls and prefix reuse working
+  ([run](../../results/20261122-inkling-maya-vs-fork/README.md)). Launch:
+  `python3 scripts/launch.py inkling2-mini-unc-q8d --profile 315k-maya` ([SOP](../sop/launch-model.md)); the IQ4_NL
+  file's own `262k-maya` profile was removed on 2026-11-24 in favor of the faster q8d re-type. The llama.cpp fork profile
+  `inkling2-mini-unc` / `262k-q8q8` (44.1 tok/s `smoke.py`, the only llama.cpp path that holds 262K here) was removed
+  with its untyped file on 2026-11-27 ([`DECISIONS.md`](../DECISIONS.md)).
+- **Sampling**: vendor `generation_config.json` sets only `temperature 1.0` (re-read 2026-11-22), so
+  `top_p`/`top_k` stay at the engine default; the `top-p 1.0, top-k 0` of the Unsloth guide below is
+  not the vendor's. Vendor warning: limit output tokens and agent turns (reasoning loops).
+- **Why `q8_0`/`q8_0` and not the repo's `q8_0`/`q5_1`**: on this fork q8/q8 is faster (42.0 vs. 41.2
+  tok/s), still leaves ~1.9 GiB of margin, and the fork's own tests do not cover `q8_0`/`q5_1`. KV
+  parity against `f16` on this fork is not measured.
+- **Fit, measured**: **upstream b12633 cannot run 262K on this card.** `--fit` projects 31,855 MiB
+  against 24,358 MiB free, and 12,765 MiB of that is the **compute buffer** for the dense
+  relative-bias attention mask, not KV (`q8_0`/`q5_1` is only 3,810 MiB). With all MoE moved to the
+  CPU it still needs 1,799 MiB more, so `--fit` ends at 25/49 layer parts on the GPU: 4.5 tok/s
+  generation, 10.0 tok/s prefill.
+- **The GodGMN fork fits 262K**: `GodGMN/llama.cpp` branch `inkling-rdna3` (`cb0e46960`, tag `b12600`
+  + 6 commits) computes the bias inside the FA kernel and runs 262K at 42.0 tok/s
+  (`q8_0`/`q8_0`, 22,423 MiB) and 41.2 tok/s (`q8_0`/`q5_1`, 21,750 MiB); 64K `f16` 48.2 → 46.3
+  tok/s at 19,022 MiB against upstream's 26.5 tok/s at 22,270 MiB
+  ([results](../../results/20261122-inkling-uncensored-ad-q4k/README.md)).
+- **Smoke only**: one 33-token prompt, two turns per arm, temperature 0, one run per arm. No long
+  fill, no retrieval, no refusal check, no coding suite, no `models.toml` entry. `llama-bench` on the fork (q8_0/q8_0): tg128 50.1 / 45.5 / 26.2 tok/s at depth 0 / 65,536 / 196,608 (upstream b12633 f16 depth 0: 26.7).
+- **Uncensored, unmeasured**: the measured file is AtomicChat's uncensored AD-Q4_K; the third-party
+  refusal and quality numbers in the survey below were not reproduced here.
+- **File: Abiray uncensored IQ4_NL since 2026-11-22** (13.90 GB, sha256 `e6680ab9…`, the OpenUncensored edit),
+  replacing AtomicChat AD-Q4_K: decode 61.1 / 52.1 / 43.1 tok/s at depth 0 / 64K / 192K (AtomicChat 50.1 / 45.5 /
+  26.2), 21,305 MiB at 262K, 0/8 keyword refusals, `smoke.py` 59.1 tok/s
+  ([results](../../results/20261122-inkling-abiray-iq4nl/README.md)). Its IQ4_NL experts also load in `maya-ik2`.
+  The AtomicChat file and its mmproj were deleted on 2026-11-22 (user confirmed); sha256 kept in the
+  [earlier results](../../results/20261122-inkling-uncensored-ad-q4k/README.md).
+- **Next**: the DSpark drafter loads on the port once rocBLAS gets its gfx1100 device pack, but decodes
+  4-17% slower, so it stays out of the profile; n-gram speculation on the port is untested. Ranked path in
+  [Engine and variant review](#engine-and-variant-review-2026-11-22-second-pass).
+- **Decision**: the port profile is the setup in use since 2026-11-23 and the launcher's no-alias
+  fallback; no setup is recommended ([`DECISIONS.md`](../DECISIONS.md)). Wiring history and the former
+  park triggers stay in [Status](#status-parked-2026-11-22-resume-triggers) and [History](../archive/inkling-2026.md#history).
+- **Strata became an option (desk review, not installed)**: v0.2.19 ships `strata-inkling` 0.1.65
+  and three SQ packs, of which **SQ-20 is 18.02 GiB "for 24 GiB+ GPUs"**. It would fit this card with
+  little room left for KV, no latency number exists for gfx1100, and no Flash-Next or Inkling set is
+  installed here ([review](../models/strata-qwen-flash-next.md#review-2026-11-22-v0218-and-v0219)).
+- **Inkling-2-Small**: still not a candidate: 594B total / 17B active, smallest GGUF ~150 GB
+  (peasantsmith) against ~55 GiB of VRAM + RAM.
+- **Next session**: [resume checklist](../archive/inkling-2026.md#resume-checklist).
+- Unbound v2.1 card (re-read 2026-11-25): "Recommended settings: thinking on, `--temp 0.6 --top-p 0.95`, and a
+  thinking cap"; "No DRY or other repetition samplers". `262k-nib` follows it since 2026-11-25.
 
 ## Quant survey (2026-11-22)
 
@@ -53,6 +117,26 @@ other**; every header in the "format" column was read directly by HTTP range on 
   lower on `tg` and are a different file, KV type and runtime; treat the fork's figures as its
   author's, not as ours ([BUILD.md](../../results/20261122-inkling-rdna3-fork/BUILD.md)).
 
+
+## GGUF formats and engine support
+
+| File | `general.architecture` (`block_count`) | `*exps.scale` tensors | Loads on |
+|---|---|---|---|
+| AtomicChat Uncensored AD-Q4_K (**measured**) | `inkling2_loop` (24) | 0 | upstream b12591+; measured on b12633 |
+| nokeepai Unbound v2, yanauto/kelsey1337 heretic, mudler APEX, abenzerps GSQ-RCO | `inkling2_loop` (24) | 0 | upstream, by header; not run |
+| ggml-org IQ4_NL | `inkling2_loop` (24) | 0 | upstream |
+| Unsloth UD-Q4_K_XL (root and `Shard_Rewrite/`) | `inkling2` (48) | 40 | Unsloth fork only |
+| Kujira CHiPS UD-Q4_K_XL | not recorded | 40, NVFP4 | nowhere here: NVFP4 weights |
+| Harsha001 ROCmFPX | `inkling2` (48), custom type 100 | 169 `.scale` | that fork only |
+
+- Upstream support: [PR #32694](https://github.com/ggml-org/llama.cpp/pull/32694), merged 2026-11-20
+  22:01 UTC (`29b52d3`); first release b12591. [#32704](https://github.com/ggml-org/llama.cpp/pull/32704)
+  (re-share the loop pass slots after the per-expert scale pass) merged 2026-11-21 and is in b12633,
+  so the scale-tensor question is settled upstream; the files that carry them still need a layout the
+  upstream loader accepts, which was not retested here.
+- `inkling2_loop` files need no patch, which is why the chosen file runs on stock b12633 at all.
+- Open: NVFP4 kernels on HIP/gfx1100 (RDNA3 has no FP4 hardware) — untouched by this run, and the
+  reason the NVFP4-backed quants stay unusable.
 
 ## Engine and variant review (2026-11-22, second pass)
 
@@ -325,6 +409,47 @@ Read by scouts from the primary repos; author numbers, not re-measured here unle
 - **Round 3 (2026-11-23)**: `hip-port` `f472e94` adopted (same speed and GSM8K, the loop guard recovers instead of
   cutting); `IK2_KV=fp4-global` needs `IK2_PAGED_KV=0` and loses 34% decode at 128K ([round 3](../../results/20261123-inkling-round/README.md#round-3-2026-11-23-evening-hip-port-f472e94-dspark-loads-ik2_kvfp4-global)).
 
+### Engine x quant compatibility (2026-11-30)
+
+Read from each engine's own source on 2026-11-30 (read-only). "Native" means the tensor type reaches that engine's
+GPU expert kernels instead of a decode-to-FP16 step. `nib` is the `9c32475` checkout (its `main` had moved to
+`80d96d0`, five prefill commits, not re-read); `maya-ik2` is `~/IA/Motores/src/project-maya-v1.1.86`; `tintero` is
+the `v0.2.1` checkout, whose `src/ik2` descends from GodGMN's `hip-port` (`f472e94`).
+
+| Engine (checkout) | Expert types its GPU kernels take natively | Uniform across gate/up/down | Dense weights | KV |
+|---|---|---|---|---|
+| `nib` `9c32475` | NVFP4, Q8_0 and the GSQ-RCO IQ set its IQ kernels instantiate: Q2_0, IQ4_NL, IQ1_S, IQ1_M, IQ2_XXS, IQ2_XS, IQ2_S, IQ3_XXS, IQ3_S. K-quant experts and anything else outside that set are refused at load (`unsupported MoE expert quant pair`) | NVFP4 and Q8_0 need gate_up and down of that one type; a pair of IQ types may differ per tensor | Q8_0, BF16, Q4_K, Q5_K, Q6_K and IQ4_XS are repacked to Q8_0; any other dense type is refused | q8_0, q4_1, q4_0; the sparse path caps `-c` at 263,680 tokens, dense attention goes above it |
+| `maya-ik2` `v1.1.86` | On the RDNA3 expert path NVFP4 and Q8_0, plus IQ2_XXS, IQ2_XS, IQ1_S and IQ1_M (the Inkling-2-Small types). Its other decodable types (every K-quant, IQ4_NL, IQ3_S) run on the generic per-block expert kernels, not the matrix cores; Q2_0 is refused at load | NVFP4/Q8_0: gate = up = down; with an IQ type gate and up match and down may be its own | decoded to FP16 | f16, fp8 |
+| `tintero` `v0.2.1`, and the `hip-port` `f472e94` it descends from | NVFP4, IQ4_NL, Q8_0; Q5_K, Q6_K, IQ3_XXS and IQ4_XS are also decoded, every other type (Q4_K, IQ2_*, IQ1_*, Q2_0) is refused at load | gate = up = down for the tile path (`IK2_PREFILL_WMMA`); the generic decode kernels take gate and up types separately | decoded to FP16 | `f472e94`: f16, fp8, fp8-global, fp4-global; `v0.2.1` adds fp4 |
+
+Where each cell comes from: `nib` — `src/gguf_loader.cpp:871-878` (expert pair gate), `include/iq_types.h:16-48`
+(type set), `src/gguf_loader.cpp:128-141` (the dense types it repacks to Q8_0), `src/engine.cpp:207-222` with
+`include/sparse_global.h:52-56` (263,680-token sparse cap), `include/inkling_engine.h:162-166` (KV). `maya-ik2` —
+`src/ik2/ik2_rdna.inc:540-573` (expert gate and the kernel's type switch), `src/ik2/ik2_kernels.cu:8521-8534`
+(the block types its loader accepts and its generic kernels decode), `src/ik2/ik2_main.cu:9222-9226` (`IK2_KV`). `tintero` —
+`src/ik2/ik2_rdna3.hip:1170-1178` (expert GEMM dispatch), `src/ik2/ik2_prefill.cu:877` (tile gate, same three
+types), `src/ik2/ik2_main.cu:1430` (load gate: a type outside the block list is refused) and `src/ik2/ik2_main.cu:920-933`
+(`IK2_KV`); in `hip-port` `f472e94` the same are `src/ik2/ik2_rdna3.hip:439-445`, `src/ik2/ik2_main.cu:3229` and
+`src/ik2/ik2_main.cu:4430-4438`. `maya-ik2`'s generic expert path is `src/ik2/ik2_kernels.cu:8707-8714` with the
+block types of `src/ik2/ik2_kernels.cu:8521-8534`.
+
+Consequence: a standard K-quant file — Unsloth `UD-Q4_K_*`, nokeepai or bartowski `Q4_K_M` — reaches no engine's
+fast expert path here: `nib` refuses the pair at load, `tintero` refuses `Q4_K` at load (`type Q4_K not decoded here`),
+and `maya-ik2` runs those experts on its generic per-block kernels instead of the RDNA3 matrix cores. nokeepai
+Unbound v3.1 `Q4_K_M` (17.78 GB, sha256 `8234fa1a…`, downloaded 2026-11-30) is therefore not usable as an
+uncensored drop-in here ([sources](../SOURCES-upstream.md#inkling-engines-and-files-2026-11-30)). The
+2026-11-30 scout summary said `maya-ik2` also ran IQ4_NL experts natively; at `v1.1.86` its RDNA3 kernel has no
+IQ4_NL instantiation, so that part is corrected here and stays unverified for this engine.
+
+### Round note (2026-11-30)
+
+- **The user switched to Unbound v3.1 on 2026-11-30**: `262k-nib` now runs the Nib-Pack with the 120 v3.1 attention
+  tensors grafted from Abiray's GSQ-RCO IQ3_S, on nib `80d96d0` (`v0.4.1` code) with `--ubatch 1024` and `top_p 1.0`.
+  Faster at 33K and beyond than both the published Abiray file and the v2.1 graft, level with the v2.1 graft at
+  7.8K; numbers, caveats and rollback in the
+  [round](../../results/20261129-inkling-engines/README.md#unbound-v31-gsq-rco-abiray-on-nib-80d96d0-2026-11-30),
+  which supersedes the earlier 2026-11-30 call to keep optimizing the base model.
+
 ### Ranked path
 
 1. **`maya-ik2` HIP port: done (2026-11-22)**, on Abiray IQ4_NL with our ROCm 10 build (no container needed).
@@ -354,7 +479,7 @@ Read by scouts from the primary repos; author numbers, not re-measured here unle
 
 ## Status: parked (2026-11-22, resume triggers)
 
-Superseded the same day: the model was wired on the fork (see [Current state](../models/inkling-2-mini.md#current-state-2026-11-22-wired-on-the-godgmn-fork)).
+Superseded the same day: the model was wired on the fork (see [Current state](#current-state-2026-11-22-wired-on-the-godgmn-fork)).
 The triggers below are now the re-check list for [upstream](../models/inkling-2-mini.md#comparison-plan-open).
 
 Parked without a config: the model needs a third-party fork for the one thing that matters here
@@ -403,7 +528,7 @@ Superseded 2026-11-22 by the measurements above; kept as recorded.
 - **Fit (arithmetic, unmeasured)**: a 16.4 GiB 4-bit file plus 262K context with KV `q8_0/q5_1` is about
   21.5 GiB; the full 1M context does not fit with an acceptable KV type ([fit](../models/inkling-2-mini.md#kv-and-fit-arithmetic)).
 - **Runnable today on upstream without a fork**: only `ggml-org/Inkling-2-Mini-GGUF` IQ4_NL
-  ([formats](../models/inkling-2-mini.md#gguf-formats-and-engine-support)).
+  ([formats](#gguf-formats-and-engine-support)).
 - **Strata**: not supported (Strata v0.2.11 knows Qwen3.8-Flash-Next, Qwen3.6-35B-A3B and DeepSeekV4.1-Flash
   only), and not needed: the model fits in VRAM.
 - **Uncensored**: none with weights yet ([quants](#published-quants-2026-11-20)).
