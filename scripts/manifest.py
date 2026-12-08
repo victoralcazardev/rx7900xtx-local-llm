@@ -466,7 +466,7 @@ def running_servers() -> list[int] | None:
 def port_in_use(port: int) -> bool:
     """True if something already accepts connections on 127.0.0.1:<port>.
 
-    Catches servers that running_servers() cannot name (Strata, maya's Python server).
+    Catches servers that running_servers() cannot name (maya's Python server).
     """
     try:
         with socket.create_connection(("127.0.0.1", port), timeout=1):

@@ -8,12 +8,11 @@ Two independent checks:
   2. If your local machine config has a `[harness]` table with `targets`, each
      config file is checked for EXACTLY the local provider (local-262k) with
      the right port and contextWindow (262144, or the target's optional
-     `context_window`, up to the largest profile context in models.toml), optionally local-flash-262k (Strata,
-     same port, docs/sop/strata.md) and window-named entries for larger profiles
-     (local-315k = contextWindow 315392: the name is the window in thousands, at most
-     the largest profile context), and no other provider pointing at
-     127.0.0.1 (an orphan from an earlier setup). This check is off by
-     default -- see local.example.toml.
+     `context_window`, up to the largest profile context in models.toml), and
+     window-named entries for larger profiles (local-315k = contextWindow 315392:
+     the name is the window in thousands, at most the largest profile context),
+     and no other provider pointing at 127.0.0.1 (an orphan from an earlier
+     setup). This check is off by default -- see local.example.toml.
 
 Usage: python3 scripts/check-sync.py
 Exit: 0 = all OK (pending-engine warnings don't count) - 1 = problems found.
@@ -32,10 +31,6 @@ from manifest import (LOCAL_262K_CONTEXT, ManifestError, backend_for, load, loca
 
 EXPECTED_ENTRIES = {
     "local-262k": LOCAL_262K_CONTEXT,
-}
-# Allowed but not required: the Strata Flash-Next Coder setup (docs/sop/strata.md) on the same port.
-OPTIONAL_ENTRIES = {
-    "local-flash-262k": LOCAL_262K_CONTEXT,
 }
 EXPECTED_PORT = 8080
 # Window-named entries for larger profiles: local-<N>k, N = contextWindow / 1000 rounded.
@@ -127,7 +122,7 @@ def validate_harness(name: str, entries, expected_port: int = EXPECTED_PORT,
     problems = []
     local = [e for e in entries if _is_local(e[3])]
     seen = {e[1] for e in local}
-    expected = {**EXPECTED_ENTRIES, **OPTIONAL_ENTRIES}
+    expected = dict(EXPECTED_ENTRIES)
     if context_window is not None:
         if type(context_window) is not int or context_window <= 0:
             problems.append(f"{name}: context_window must be a positive integer, got {context_window!r}.")

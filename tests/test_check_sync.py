@@ -145,21 +145,16 @@ class TestValidateHarness(unittest.TestCase):
         problems = check_sync.validate_harness("t", entries)
         self.assertTrue(any("expected exactly one" in problem for problem in problems))
 
-    def test_optional_strata_entry_is_accepted(self):
+    def test_retired_strata_provider_is_an_orphan(self):
+        # Strata was retired (docs/archive/strata-2026.md): local-flash-262k is no longer an
+        # accepted optional provider, so it is reported like any other orphaned local entry.
         entries = self._entries(
             ("p1", "local-262k", 262144, "http://127.0.0.1:8080/v1"),
             ("p2", "local-flash-262k", 262144, "http://127.0.0.1:8080/v1"),
         )
-        self.assertEqual(check_sync.validate_harness("t", entries), [])
-
-    def test_optional_strata_entry_wrong_context_reported(self):
-        entries = self._entries(
-            ("p1", "local-262k", 262144, "http://127.0.0.1:8080/v1"),
-            ("p2", "local-flash-262k", 131072, "http://127.0.0.1:8080/v1"),
-        )
         problems = check_sync.validate_harness("t", entries)
         self.assertEqual(len(problems), 1)
-        self.assertIn("contextWindow=131072, expected 262144", problems[0])
+        self.assertIn("orphaned local provider 'local-flash-262k'", problems[0])
 
     def test_window_named_entry_is_accepted_up_to_the_server_context(self):
         entries = self._entries(

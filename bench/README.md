@@ -12,7 +12,7 @@ VRAM hangs on resume):
 - `spec_depth_bench.py` (`--run`), `coding_suite.py` (`--run`, `--freeze-pack`): require
   `IA_BENCH_INHIBITED=1`. (`coding_suite.py --smoke/--verify-fixtures/--rescore/--compare` and
   `summarize.py` are offline.)
-- `strata_longctx_quality.py`, `compaction_replay.py`: attach to an already-running server on `:8080`.
+- `compaction_replay.py`: attaches to an already-running server on `:8080`.
 
 ## Configuration
 
@@ -21,7 +21,7 @@ VRAM hangs on resume):
 | `BENCH_SERVER` | path to the `llama-server` binary under test |
 | `BENCH_MODEL` | path to the GGUF under test |
 | `BENCH_WIKI` | path to a `wikitext-2-raw` `wiki.train.raw` corpus |
-| `BENCH_OUT` | output directory (default: `bench/res`; ignored by `longctx_quality.py`, `strata_longctx_quality.py`, `coding_suite.py`) |
+| `BENCH_OUT` | output directory (default: `bench/res`; ignored by `longctx_quality.py`, `coding_suite.py`) |
 | `BENCH_DFLASH_MODEL`, `BENCH_MODEL_NO_MTP` | DFlash draft GGUF & base model (`spec_depth_bench.py` `dfl3`/`dfl5`/`dfl7`) |
 | `BENCH_MAX_HOTSPOT_C` | `Monitor` hotspot abort threshold, default `104` °C ([thermals-power.md](../docs/measurements/thermals-power.md)) |
 | `BENCH_EXPECT_POWER_CAP_W` | expected GPU power cap (W); warns on stderr for ≥128K runs if sysfs `power1_cap` is higher |
@@ -38,13 +38,12 @@ and read-only sysfs `check_power_cap()`.
 | Script | Measures |
 |---|---|
 | `coding_suite.py` | Fixed 6-task coding agent suite (`bench/coding_suite_tasks/`, git worktrees, `--smoke`, `--verify-fixtures`, `--rescore`, `--compare`). Design: [`ENGINES-EXPERIMENTS.md`](../docs/ENGINES-EXPERIMENTS.md#coding-suite-design-b1a-2026-10-18). |
-| `depth_http.py` | Engine-agnostic decode/prefill depth sweep over `/v1/chat/completions` (works with `nib`, `maya`, `llama-server`, `Strata`); see [below](#depth_httppy-timing-modes-and-loop-detection). |
+| `depth_http.py` | Engine-agnostic decode/prefill depth sweep over `/v1/chat/completions` (works with `nib`, `maya`, `llama-server`); see [below](#depth_httppy-timing-modes-and-loop-detection). |
 | `gpu_queue.sh` | `flock`-serialized GPU job queue; see [below](#gpu_queuesh). |
 | `gsm8k_http.py` | Engine-agnostic greedy GSM8K accuracy runner over `/v1/chat/completions` (or `--raw` `/v1/completions`). |
 | `needle_http.py` | Engine-agnostic seeded multi-needle long-context retrieval over `/v1/chat/completions`. |
 | `spec_depth_bench.py` | Primary fixed-depth speed & speculative A/B sweep (`--depth`, `--variants`, `--kv`, `--extra`, `--temperature`). |
 | `longctx_quality.py` | Spanish RULER multi-needle retrieval across depths (32K/128K/240K) and KV/MTP variants (`--output`, `--ctx`, `--mtp-n`, `--extra`). Exits nonzero on incomplete streams. |
-| `strata_longctx_quality.py` | Adapter running `longctx_quality.py` retrieval against an already-running Strata server. |
 | `compaction_replay.py` | Deterministic compacting coding-agent replay for `--ctx-checkpoints` and `scripts/cache_misses.py`. |
 | `depth_bench.py` | Cold/warm KV depth matrix + shared `Monitor`/HTTP/sysfs helpers imported by the other scripts. |
 | `concurrency_bench.py` | Multi-slot (`-np N`) concurrent streaming throughput and VRAM/GTT benchmark. |

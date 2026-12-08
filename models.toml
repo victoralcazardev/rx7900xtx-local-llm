@@ -237,8 +237,3 @@ chunk = 2048
 env = { IK2_PAGED_KV = "1", ROCBLAS_TENSILE_LIBPATH = "/opt/rocm/lib/rocblas/library" }
 vision = false
 vram_gib = 22.4
-
-# ---------------------------------------------------------------------------
-# Strata (docs/sop/strata.md): its own engine, clone and run config, not launched by launch.py.
-# No Strata model is installed (2026-11-23); add a `[strata.<model>]` table per docs/sop/strata.md
-# when a model is installed again.
