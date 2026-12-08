@@ -60,7 +60,9 @@ Requires **Python 3.11+** (stdlib only) and the ROCm runtime.
 
 1. **Engine and model.** The default needs an Avalon `gfx1100` ROCm 10.2.0 build, the patched SC117 GGUF
    (file 1 of 2), the ISTA `Q8_0` n-gram table (file 2 of 2), and the BF16 `mmproj` for CPU vision — all
-   on NVMe:
+   on NVMe. Build it, or download the prebuilt
+   [`avalon-bd30fae5f-rocm10.2-gfx1100`](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases/tag/avalon-bd30fae5f-rocm10.2-gfx1100)
+   release:
 
 ```bash
 python3 scripts/build_engine.py --repo https://github.com/freriadoc/Avalon --ref bd30fae5f
