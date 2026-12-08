@@ -268,3 +268,18 @@ class TestCheckLinksIgnored(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TextExtensionCoverageTests(unittest.TestCase):
+    def test_tracked_raw_text_formats_are_scanned(self):
+        # Raw session dumps (*.txt) once leaked absolute machine paths because only
+        # .md/.py/.json* were content-scanned.
+        tracked = {".txt", ".diff", ".patch", ".csv", ".yml", ".err", ".hip"}
+        self.assertLessEqual(tracked, check_repo.TEXT_EXTENSIONS)
+
+    def test_systemd_unit_names_are_not_emails(self):
+        problems: dict[str, list[str]] = {}
+        check_repo.check_secrets("oom.txt", "user@1000.service app-x@ab12.scope", problems)
+        self.assertEqual(problems, {})
+        check_repo.check_secrets("oom.txt", "real@" + "company.org", problems)
+        self.assertEqual(len(problems["oom.txt"]), 1)

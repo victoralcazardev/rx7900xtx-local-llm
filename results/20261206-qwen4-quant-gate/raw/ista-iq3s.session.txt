@@ -1,6 +1,6 @@
 desktop_vram_MiB=883
 args: -c 262144 -fa on -np 1 -ngl all -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-max 2 --temp 1.0 --top-k 20 --min-p 0.0
 ready_s=63 idle_vram_MiB=20981
-16:42:11 phase rc=0: python3 /mnt/kioxia/IA/rx7900xtx-local-llm/bench/depth_http.py 8080
-16:45:02 phase rc=0: python3 /mnt/kioxia/IA/rx7900xtx-local-llm/results/20261206-qwen4-engine-screen/raw/coherence.py --port
+16:42:11 phase rc=0: python3 bench/depth_http.py 8080
+16:45:02 phase rc=0: python3 results/20261206-qwen4-engine-screen/raw/coherence.py --port
 peak_vram_MiB=21100 free_MiB=3460 rc=0

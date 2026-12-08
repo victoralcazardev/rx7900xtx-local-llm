@@ -20,7 +20,10 @@ MAX_FILE_BYTES = 1_048_576  # 1 MiB
 
 # Extensions (and extension-less dotfiles/LICENSE) scanned for content problems. Anything else
 # tracked (there is none today -- no GGUF, no images) only gets the size check.
-TEXT_EXTENSIONS = {".md", ".py", ".json", ".jsonl", ".toml", ".sh", ".service", ".timer", ""}
+TEXT_EXTENSIONS = {
+    ".md", ".py", ".json", ".jsonl", ".toml", ".sh", ".service", ".timer", "",
+    ".txt", ".diff", ".patch", ".csv", ".yml", ".err", ".hip",
+}
 
 # (?<!\w) keeps a URL path segment from matching: right before the leading "/" there must not
 # be a word character, as in "https://host.example/media/x" (a letter precedes "/media") or
@@ -49,6 +52,8 @@ EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 EMAIL_ALLOWLIST: set[str] = set()
 # RFC 2606 reserved example domains (safe synthetic addresses in docs and refusal-check raw logs).
 EXAMPLE_EMAIL_DOMAINS = (".example", "@example.com", "@example.net", "@example.org")
+# systemd unit instances (user@1000.service) match the email shape in raw kernel/journal logs.
+SYSTEMD_UNIT_SUFFIXES = (".service", ".scope", ".slice", ".socket", ".timer")
 
 # Common Spanish words this project's own writing tends to leak (see docs/STYLE.md §1/§4).
 SPANISH_WORDS = (
@@ -184,7 +189,7 @@ def check_secrets(rel: str, text: str, problems: dict[str, list[str]]) -> None:
             problems.setdefault(rel, []).append(f"line {line_of(text, m.start())}: looks like a {label}")
     for m in EMAIL_RE.finditer(text):
         addr = m.group(0)
-        if addr in EMAIL_ALLOWLIST or addr.lower().endswith(EXAMPLE_EMAIL_DOMAINS):
+        if addr in EMAIL_ALLOWLIST or addr.lower().endswith(EXAMPLE_EMAIL_DOMAINS + SYSTEMD_UNIT_SUFFIXES):
             continue
         problems.setdefault(rel, []).append(f"line {line_of(text, m.start())}: email address {addr!r}")
 
