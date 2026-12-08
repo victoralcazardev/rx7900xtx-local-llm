@@ -84,6 +84,12 @@ python3 bench/depth_http.py 8080 --depths 8192 258790 --timing-mode auto --out c
   mid-prefill.
 - Plateau rule: after three consecutive levers inside noise, stop, record them in
   [`TRIED.md`](../TRIED.md), and call the setup tuned.
+- Fail-fast rule for challengers and sub-sweeps: never let a losing engine or configuration run to
+  completion once early checkpoints (e.g. first headline depth or first arm) clearly lose to the
+  current default or a better measured arm (e.g., >10% slower on decode or prefill with no knob
+  able to close the margin, or failing a hard VRAM/quality gate). Stop it cleanly with `SIGINT`
+  immediately, skip remaining sub-tests and sweep arms, record the measured evidence and early-stop
+  reason in `results/` and [`TRIED.md`](../TRIED.md), and move on.
 
 ## 4. Six gates before adoption
 

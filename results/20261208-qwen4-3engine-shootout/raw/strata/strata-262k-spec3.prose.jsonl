@@ -1,0 +1,2 @@
+{"label": "strata-262k-spec3-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 2095.5, "tg": 102.6, "gen": [256, 256], "tg_all": [104.2, 101.0], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "strata-262k-spec3-prose", "depth": 209951, "prompt_tokens": 260654, "pp": 1755.2, "tg": 88.3, "gen": [256, 256], "tg_all": [85.4, 91.2], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

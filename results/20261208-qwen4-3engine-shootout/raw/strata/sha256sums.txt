@@ -1,0 +1,9 @@
+8c10000e08a4c97def0fdddf0aeda3bb9c801c832eb256d56aee03c0b5e4b4f3  ~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf
+3a80ab5c29961ece42feb7f2af9d7376acaf13263105174161f0f2c771bd32e9  ~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/strata-rt/trunk40.gguf
+2d2b771dcf90d3a9d56b0ebb4180717eade94adbf4392308dfe90782040a292c  ~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/strata-rt/expert-profile.bin
+cb512f573d974727a837ff88e91bc34069fe51882e778d8618a97375dea05bea  ~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/strata-rt/mtp-rt-blk40/dense.bin
+0783d54a4d1627f8e01e880b65478b6c354c9f4ebb361757ed5e4436f7164197  ~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/strata-rt/mtp-rt-blk40/dense.txt
+b1e1d3a7a9e4bf862dcd5923ce661fb59bbd07907e594df5cf86a62ac235cb91  ~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/strata-rt/mtp-rt-blk40/draft_vocab.bin
+c123e97c0b9d763cb3954f72882f55e6d3319ca54f586571283e834df0298f4b  ~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/strata-rt/mtp-rt-blk40/experts.bin
+88d7b3e5c3a0c240555d35623a8dbdea0e523dc6a2618a35d24580f389aadd86  ~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/strata-rt/mtp-rt-blk40/experts.txt
+537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e  ~/models/Qwen4-35B-A3B-GSQ-RCO/ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf

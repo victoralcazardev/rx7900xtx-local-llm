@@ -90,8 +90,11 @@ with no release forces every reader to rebuild it. Existing examples:
    readelf -d <engine>/libggml-hip.so | grep -E 'RPATH|RUNPATH'   # expect $ORIGIN-relative entries only
    strings <engine>/libllama-server-impl.so | grep -m1 "$HOME"    # expect no output
    ```
-   If a checkout path appears, rebuild with `-DCMAKE_SKIP_RPATH=ON` (the loader then needs
-   `LD_LIBRARY_PATH`, so say so in the release notes) and repeat the checks.
+   If a checkout path appears, either patch the staged shared libraries' `RUNPATH` to `$ORIGIN`
+   (`patchelf --set-rpath '$ORIGIN' <staged>/libggml-hip.so` — needed for side-by-side rootless
+   ROCm 10.2 builds whose CMake link line embeds the local ROCm library path) or rebuild with
+   `-DCMAKE_SKIP_RPATH=ON` (the loader then needs `LD_LIBRARY_PATH`, so say so in the release notes)
+   and repeat the checks.
 4. **Create the release**, with the notes file in the repository so they are reviewable:
    ```bash
    gh release create engine-v0.9.0-rocm10-gfx1100-kvmix \

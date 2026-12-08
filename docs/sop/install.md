@@ -82,5 +82,10 @@ full driver checklist.** Windows notes are in [`../hardware/windows.md`](../hard
   symlink once CachyOS ships a fixed build (upstream fix: ROCm/rocm-systems PR #16099). Sources: Strata
   issue #6513, CachyOS-PKGBUILDS #2143, ROCm/rocm-systems #14003. Seen here 2026-11-22
   ([DECISIONS](../DECISIONS.md)).
+- **Side-by-side ROCm 10.2 (`therock-dist`) breaks GPU init if `libamdhip64.so.7` is symlinked into the engine folder**:
+  `rocm-10.2/lib/libamdhip64.so.7` resolves `librocm_kpack.so.0` via `$ORIGIN`. Copying the ROCm 10.1
+  symlink workaround above into a ROCm 10.2 engine folder breaks GPU initialization and falls back to
+  CPU. Leave `libamdhip64.so.7` un-symlinked so `libggml-hip.so` loads the ROCm 10.2 runtime cleanly
+  (`FLASH_ATTN_EXT` 22/22 PASS, verified 2026-12-07).
 - **HIP builds without rocblas/hipblas DLLs**: check the PATH before assuming the whole config is
   broken.

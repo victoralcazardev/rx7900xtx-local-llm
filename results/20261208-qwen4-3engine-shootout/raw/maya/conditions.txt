@@ -1,0 +1,74 @@
+=== 2026-12-08T11:23:56+0000 T13-start ===
+pgrep: NONE
+power1_cap: 272000000
+card_vram_MiB: 779.0
+total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,4Gi       4,4Gi       105Mi        22Gi        25Gi
+Inter:          31Gi       2,9Mi        31Gi
+=== 2026-12-08T11:23:56+0000 ladder-131072 ===
+pgrep: NONE
+power1_cap: 272000000
+card_vram_MiB: 779.0
+total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,4Gi       4,4Gi       105Mi        22Gi        25Gi
+Inter:          31Gi       2,9Mi        31Gi
+=== 2026-12-08T11:23:59+0000 arm-maya-262k-emb-mtp-start ===
+pgrep: NONE
+power1_cap: 272000000
+card_vram_MiB: 781.1
+total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,4Gi       4,3Gi       105Mi        22Gi        25Gi
+Inter:          31Gi       2,9Mi        31Gi
+=== 2026-12-08T11:43:55+0000 arm-maya-262k-emb-mtp-end ===
+pgrep: NONE
+power1_cap: 272000000
+card_vram_MiB: 1559.6
+total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,8Gi        15Gi        59Mi        10Gi        25Gi
+Inter:          31Gi       804Mi        30Gi
+peak_mib=22126.0 free_mib=2434.0 majflt=0->1749215
+=== 2026-12-08T11:43:57+0000 arm-maya-262k-emb-on-start ===
+pgrep: NONE
+power1_cap: 272000000
+card_vram_MiB: 1559.6
+total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,8Gi        15Gi        59Mi        10Gi        25Gi
+Inter:          31Gi       804Mi        30Gi
+=== 2026-12-08T11:58:51+0000 arm-maya-262k-emb-on-end ===
+pgrep: NONE
+power1_cap: 272000000
+card_vram_MiB: 872.0
+total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,4Gi        18Gi        47Mi       7,4Gi        25Gi
+Inter:          31Gi       1,6Gi        29Gi
+peak_mib=21990.1 free_mib=2569.9 majflt=1577->73382
+=== 2026-12-08T11:58:53+0000 arm-maya-262k-emb-mtp-c4096-start ===
+pgrep: NONE
+power1_cap: 272000000
+card_vram_MiB: 872.0
+total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,4Gi        18Gi        47Mi       7,4Gi        25Gi
+Inter:          31Gi       1,6Gi        29Gi
+=== 2026-12-08T12:12:36+0000 arm-maya-262k-emb-mtp-c4096-end ===
+pgrep: NONE
+power1_cap: 272000000
+card_vram_MiB: 2118.8
+total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       6,6Gi        16Gi        68Mi       8,6Gi        24Gi
+Inter:          31Gi       1,6Gi        29Gi
+peak_mib=24303.2 free_mib=256.8 majflt=1870->426876
+=== 2026-12-08T12:12:38+0000 arm-maya-262k-ext-q8-mtp-start ===
+pgrep: NONE
+power1_cap: 272000000
+card_vram_MiB: 2118.4
+total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       6,6Gi        16Gi        68Mi       8,6Gi        24Gi
+Inter:          31Gi       1,6Gi        29Gi
+=== 2026-12-08T12:28:19+0000 arm-maya-262k-ext-q8-mtp-end ===
+pgrep: NONE
+power1_cap: 272000000
+card_vram_MiB: 2228.5
+total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       6,0Gi        18Gi        67Mi       6,8Gi        25Gi
+Inter:          31Gi       2,1Gi        29Gi
+peak_mib=23352.3 free_mib=1207.7 majflt=2086->77421

@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-08T12:34:00+0000",
+  "engine": "Niko1221/Strata 0.1.76 (strata GGUF binary, hip-rx7900, release v0.2.28; v0.2.29 0.1.77 is CUDA-only as of 2026-12-08)",
+  "probe_32k": {
+    "ctx": 32768,
+    "load_s": 39.0,
+    "desktop_mib": 1506.5,
+    "loaded_mib": 18207.3,
+    "free_mib": 6352.7,
+    "chat_tg": 141.3,
+    "reasoning_content": "17 * 23 = 391.",
+    "content": "391",
+    "tool_call_ok": true,
+    "tool_call_tg": 166.5
+  },
+  "ladder_131k": {
+    "ctx": 131072,
+    "ok": true,
+    "load_s": 34.0,
+    "peak_mib": 20101.0,
+    "free_mib": 4459.0
+  },
+  "arms": {
+    "strata-262k-spec3": {
+      "ctx": 262144,
+      "kv": "int8",
+      "prefill": 4096,
+      "spec": 3,
+      "spec_min_p": 0.5,
+      "load_s": 48.0,
+      "loaded_mib": 21766.0,
+      "free_mib": 2794.0,
+      "experts_in_vram": "10240/10240 (11.28 GiB)",
+      "host_rss_gib": 17.4,
+      "gpu_driver_pauses_ms": [15606, 35390, 7066, 2937, 2944],
+      "prose_33k": {"prompt_tokens": 32979, "pp": 2095.5, "tg": 102.6, "loops": 0},
+      "prose_260k": {"prompt_tokens": 260654, "pp": 1755.2, "tg": 88.3, "loops": 0},
+      "code_33k": {"prompt_tokens": 33002, "pp": 1607.5, "tg": 92.5, "loops": 0},
+      "code_260k": {"prompt_tokens": 260677, "pp": 2062.7, "tg": 109.7, "loops": 0},
+      "copy_33k": {"prompt_tokens": 33001, "pp": 2081.3, "tg": 117.35, "loops": 0},
+      "copy_260k": {"prompt_tokens": 260676, "pp": 2035.0, "tg": 138.75, "loops": 0},
+      "needles": "16/16 (4/4 at 2K, 30K, 120K, 240K)",
+      "early_stop": "Stopped cleanly via SIGINT during A->B->A cache phase and skipped --spec 2/4 per fail-fast rule (docs/sop/optimize-setup.md §3): primary recommended arm already trailed Avalon by -18..-34% decode and -49..-64% prefill while holding 17.4 GiB host RSS and triggering 15-35 s GPU memory-migration pauses."
+    }
+  }
+}

@@ -1,0 +1,21 @@
+=== 2026-12-08T12:34:32+0000 T14-start ===
+pgrep: NONE
+power1_cap: 272000000
+card_vram_MiB: 2277.5
+total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,8Gi        13Gi        97Mi        12Gi        25Gi
+Inter:          31Gi       2,6Gi        28Gi
+=== 2026-12-08T12:34:32+0000 ladder-131072 ===
+pgrep: NONE
+power1_cap: 272000000
+card_vram_MiB: 2277.5
+total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,8Gi        13Gi        97Mi        12Gi        25Gi
+Inter:          31Gi       2,6Gi        28Gi
+=== 2026-12-08T12:35:10+0000 arm-strata-262k-spec3-start ===
+pgrep: NONE
+power1_cap: 272000000
+card_vram_MiB: 2210.1
+total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,4Gi        19Gi        75Mi       6,4Gi        25Gi
+Inter:          31Gi       2,7Gi        28Gi

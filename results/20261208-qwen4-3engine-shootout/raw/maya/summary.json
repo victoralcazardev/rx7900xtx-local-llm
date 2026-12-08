@@ -1,0 +1,343 @@
+{
+  "date": "2026-12-08T11:23:56+0000",
+  "ladder": [
+    {
+      "ctx": 131072,
+      "ok": true,
+      "load_s": 3.01,
+      "desktop_mib": 779.0,
+      "loaded_mib": 19153.8,
+      "peak_mib": 19207.9,
+      "free_mib": 5352.1,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 26,
+        "prompt_ms": 193.5,
+        "prompt_per_token_ms": 7.442,
+        "prompt_per_second": 134.4,
+        "predicted_n": 13,
+        "predicted_ms": 162.6,
+        "predicted_per_token_ms": 12.508,
+        "predicted_per_second": 80.0,
+        "draft_n": 9,
+        "draft_n_accepted": 6
+      }
+    }
+  ],
+  "arms": {
+    "maya-262k-emb-mtp": {
+      "label": "maya-262k-emb-mtp",
+      "extra_args": [
+        "--drafting",
+        "mtp"
+      ],
+      "desktop_mib": 781.1,
+      "load_s": 3.0,
+      "loaded_mib": 20883.8,
+      "majflt_ready": 0,
+      "greedy_fib": {
+        "content": "```python\ndef fib(n):\n    if n <= 0:\n        return 0\n    elif n == 1:\n        return 1\n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n```",
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 29,
+          "prompt_ms": 189.0,
+          "prompt_per_token_ms": 6.517,
+          "prompt_per_second": 153.4,
+          "predicted_n": 76,
+          "predicted_ms": 528.2,
+          "predicted_per_token_ms": 6.95,
+          "predicted_per_second": 143.9,
+          "draft_n": 60,
+          "draft_n_accepted": 55
+        }
+      },
+      "depth_prose": {
+        "rc": 0,
+        "stdout": "{\"label\": \"maya-262k-emb-mtp-prose\", \"depth\": 26938, \"prompt_tokens\": 32979, \"pp\": 1840.2, \"tg\": 99.9, \"gen\": [256, 256], \"tg_all\": [104.5, 95.3], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n{\"label\": \"maya-262k-emb-mtp-prose\", \"depth\": 209951, \"prompt_tokens\": 260654, \"pp\": 2021.2, \"tg\": 95.2, \"gen\": [256, 256], \"tg_all\": [100.9, 89.5], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n",
+        "stderr": ""
+      },
+      "depth_code": {
+        "rc": 0,
+        "stdout": "{\"label\": \"maya-262k-emb-mtp-code\", \"depth\": 26938, \"prompt_tokens\": 33002, \"pp\": 2127.4, \"tg\": 131.8, \"gen\": [256, 256], \"tg_all\": [127.4, 136.2], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n{\"label\": \"maya-262k-emb-mtp-code\", \"depth\": 209951, \"prompt_tokens\": 260677, \"pp\": 2067.7, \"tg\": 104.2, \"gen\": [256, 256], \"tg_all\": [118.3, 90.1], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n",
+        "stderr": ""
+      },
+      "depth_copy": {
+        "rc": 0,
+        "stdout": "{\"label\": \"maya-262k-emb-mtp-copy\", \"depth\": 26938, \"prompt_tokens\": 33001, \"pp\": 1919.1, \"tg\": 121.9, \"gen\": [256, 254], \"tg_all\": [127.4, 116.4], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n{\"label\": \"maya-262k-emb-mtp-copy\", \"depth\": 209951, \"prompt_tokens\": 260676, \"pp\": 2068.3, \"tg\": 139.25, \"gen\": [256, 256], \"tg_all\": [142.4, 136.1], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n",
+        "stderr": ""
+      },
+      "needles": {
+        "rc": 0,
+        "stdout": "{\"label\": \"maya-262k-emb-mtp\", \"depth\": 2048, \"prompt_tokens\": 2055, \"needles_found\": 4, \"needles_of\": 4, \"finish_reason\": \"stop\", \"wall_s\": 8.3, \"draft_n\": 32, \"draft_n_accepted\": 32}\n{\"label\": \"maya-262k-emb-mtp\", \"depth\": 30720, \"prompt_tokens\": 28430, \"needles_found\": 4, \"needles_of\": 4, \"finish_reason\": \"stop\", \"wall_s\": 18.3, \"draft_n\": 32, \"draft_n_accepted\": 32}\n{\"label\": \"maya-262k-emb-mtp\", \"depth\": 122880, \"prompt_tokens\": 113879, \"needles_found\": 4, \"needles_of\": 4, \"finish_reason\": \"stop\", \"wall_s\": 52.4, \"draft_n\": 35, \"draft_n_accepted\": 32}\n{\"label\": \"maya-262k-emb-mtp\", \"depth\": 245760, \"prompt_tokens\": 228322, \"needles_found\": 3, \"needles_of\": 4, \"finish_reason\": \"stop\", \"wall_s\": 108.5, \"draft_n\": 34, \"draft_n_accepted\": 31}\nNEEDLES_SUMMARY maya-262k-emb-mtp: 15/16\n",
+        "stderr": ""
+      },
+      "cache_aba": {
+        "A_cold": {
+          "wall_s": 88.509,
+          "usage": {
+            "prompt_tokens": 186907,
+            "completion_tokens": 2,
+            "total_tokens": 186909,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 186894,
+            "prompt_ms": 88416.8,
+            "prompt_per_token_ms": 0.473,
+            "prompt_per_second": 2113.8,
+            "predicted_n": 2,
+            "predicted_ms": 25.8,
+            "predicted_per_token_ms": 12.9,
+            "predicted_per_second": 77.5,
+            "draft_n": 2,
+            "draft_n_accepted": 1
+          },
+          "content": "alpha"
+        },
+        "A_warm": {
+          "wall_s": 0.57,
+          "usage": {
+            "prompt_tokens": 186907,
+            "completion_tokens": 2,
+            "total_tokens": 186909,
+            "prompt_tokens_details": {
+              "cached_tokens": 186395
+            }
+          },
+          "timings": {
+            "cache_n": 186395,
+            "prompt_n": 512,
+            "prompt_ms": 491.7,
+            "prompt_per_token_ms": 0.96,
+            "prompt_per_second": 1041.3,
+            "predicted_n": 2,
+            "predicted_ms": 25.5,
+            "predicted_per_token_ms": 12.75,
+            "predicted_per_second": 78.4,
+            "draft_n": 2,
+            "draft_n_accepted": 1
+          },
+          "content": "beta"
+        },
+        "B_side": {
+          "wall_s": 13.722,
+          "usage": {
+            "prompt_tokens": 21388,
+            "completion_tokens": 2,
+            "total_tokens": 21390,
+            "prompt_tokens_details": {
+              "cached_tokens": 13
+            }
+          },
+          "timings": {
+            "cache_n": 13,
+            "prompt_n": 21375,
+            "prompt_ms": 13689.2,
+            "prompt_per_token_ms": 0.64,
+            "prompt_per_second": 1561.4,
+            "predicted_n": 2,
+            "predicted_ms": 23.0,
+            "predicted_per_token_ms": 11.5,
+            "predicted_per_second": 87.0,
+            "draft_n": 2,
+            "draft_n_accepted": 1
+          },
+          "content": "side"
+        },
+        "A_after_B": {
+          "wall_s": 3.044,
+          "usage": {
+            "prompt_tokens": 186907,
+            "completion_tokens": 2,
+            "total_tokens": 186909,
+            "prompt_tokens_details": {
+              "cached_tokens": 186395
+            }
+          },
+          "timings": {
+            "cache_n": 186395,
+            "prompt_n": 512,
+            "prompt_ms": 2954.1,
+            "prompt_per_token_ms": 5.77,
+            "prompt_per_second": 173.3,
+            "predicted_n": 2,
+            "predicted_ms": 25.4,
+            "predicted_per_token_ms": 12.7,
+            "predicted_per_second": 78.7,
+            "draft_n": 2,
+            "draft_n_accepted": 1
+          },
+          "content": "gamma"
+        }
+      },
+      "reasoning_smoke": {
+        "finish": "stop",
+        "reasoning_content": "19 * 27 = 513.",
+        "content": "**513**"
+      },
+      "tool_smoke": {
+        "finish": "tool_calls",
+        "tool_calls": [
+          {
+            "id": "call_e752a17be2c047e5b0a8ee78",
+            "type": "function",
+            "function": {
+              "name": "get_weather",
+              "arguments": "{\"city\":\"Bilbao\"}"
+            }
+          }
+        ],
+        "content": ""
+      },
+      "majflt_end": 1749215,
+      "ok": true,
+      "peak_mib": 22126.0,
+      "free_mib": 2434.0
+    },
+    "maya-262k-emb-on": {
+      "label": "maya-262k-emb-on",
+      "extra_args": [
+        "--drafting",
+        "on"
+      ],
+      "desktop_mib": 1559.6,
+      "load_s": 8.0,
+      "loaded_mib": 21666.4,
+      "majflt_ready": 1577,
+      "greedy_fib": {
+        "content": "```python\ndef fib(n):\n    if n <= 0:\n        return 0\n    elif n == 1:\n        return 1\n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n```",
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 29,
+          "prompt_ms": 186.3,
+          "prompt_per_token_ms": 6.424,
+          "prompt_per_second": 155.7,
+          "predicted_n": 76,
+          "predicted_ms": 478.0,
+          "predicted_per_token_ms": 6.289,
+          "predicted_per_second": 159.0,
+          "draft_n": 60,
+          "draft_n_accepted": 55
+        }
+      },
+      "depth_prose": {
+        "rc": 0,
+        "stdout": "{\"label\": \"maya-262k-emb-on-prose\", \"depth\": 26938, \"prompt_tokens\": 32979, \"pp\": 2268.1, \"tg\": 97.75, \"gen\": [256, 256], \"tg_all\": [100.9, 94.6], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n{\"label\": \"maya-262k-emb-on-prose\", \"depth\": 209951, \"prompt_tokens\": 260654, \"pp\": 2027.8, \"tg\": 89.8, \"gen\": [256, 256], \"tg_all\": [89.0, 90.6], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n",
+        "stderr": ""
+      },
+      "depth_code": {
+        "rc": 0,
+        "stdout": "{\"label\": \"maya-262k-emb-on-code\", \"depth\": 26938, \"prompt_tokens\": 33002, \"pp\": 2185.5, \"tg\": 125.1, \"gen\": [256, 256], \"tg_all\": [125.8, 124.4], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n{\"label\": \"maya-262k-emb-on-code\", \"depth\": 209951, \"prompt_tokens\": 260677, \"pp\": 2069.9, \"tg\": 104.85, \"gen\": [256, 256], \"tg_all\": [107.2, 102.5], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n",
+        "stderr": ""
+      },
+      "depth_copy": {
+        "rc": 0,
+        "stdout": "{\"label\": \"maya-262k-emb-on-copy\", \"depth\": 26938, \"prompt_tokens\": 33001, \"pp\": 1919.2, \"tg\": 122.85, \"gen\": [256, 256], \"tg_all\": [135.6, 110.1], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n{\"label\": \"maya-262k-emb-on-copy\", \"depth\": 209951, \"prompt_tokens\": 260676, \"pp\": 2072.9, \"tg\": 143.75, \"gen\": [256, 256], \"tg_all\": [147.2, 140.3], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n",
+        "stderr": ""
+      },
+      "majflt_end": 73382,
+      "ok": true,
+      "peak_mib": 21990.1,
+      "free_mib": 2569.9
+    },
+    "maya-262k-emb-mtp-c4096": {
+      "label": "maya-262k-emb-mtp-c4096",
+      "extra_args": [
+        "--drafting",
+        "mtp",
+        "--prefill-chunk",
+        "4096"
+      ],
+      "desktop_mib": 872.0,
+      "load_s": 9.0,
+      "loaded_mib": 23116.2,
+      "majflt_ready": 1870,
+      "greedy_fib": {
+        "content": "```python\ndef fib(n):\n    if n <= 0:\n        return 0\n    elif n == 1:\n        return 1\n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n```",
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 29,
+          "prompt_ms": 179.3,
+          "prompt_per_token_ms": 6.183,
+          "prompt_per_second": 161.7,
+          "predicted_n": 76,
+          "predicted_ms": 490.0,
+          "predicted_per_token_ms": 6.447,
+          "predicted_per_second": 155.1,
+          "draft_n": 60,
+          "draft_n_accepted": 55
+        }
+      },
+      "depth_prose": {
+        "rc": 0,
+        "stdout": "{\"label\": \"maya-262k-emb-mtp-c4096-prose\", \"depth\": 26938, \"prompt_tokens\": 32979, \"pp\": 2556.8, \"tg\": 92.1, \"gen\": [256, 256], \"tg_all\": [91.9, 92.3], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n{\"label\": \"maya-262k-emb-mtp-c4096-prose\", \"depth\": 209951, \"prompt_tokens\": 260654, \"pp\": 2245.9, \"tg\": 82.6, \"gen\": [256, 256], \"tg_all\": [71.1, 94.1], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n",
+        "stderr": ""
+      },
+      "depth_code": {
+        "rc": 0,
+        "stdout": "{\"label\": \"maya-262k-emb-mtp-c4096-code\", \"depth\": 26938, \"prompt_tokens\": 33002, \"pp\": 2362.8, \"tg\": 104.85, \"gen\": [256, 256], \"tg_all\": [120.7, 89.0], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n{\"label\": \"maya-262k-emb-mtp-c4096-code\", \"depth\": 209951, \"prompt_tokens\": 260677, \"pp\": 2281.8, \"tg\": 112.9, \"gen\": [256, 256], \"tg_all\": [126.4, 99.4], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n",
+        "stderr": ""
+      },
+      "depth_copy": {
+        "rc": 0,
+        "stdout": "{\"label\": \"maya-262k-emb-mtp-c4096-copy\", \"depth\": 26938, \"prompt_tokens\": 33001, \"pp\": 1791.5, \"tg\": 174.25, \"gen\": [256, 256], \"tg_all\": [176.2, 172.3], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n{\"label\": \"maya-262k-emb-mtp-c4096-copy\", \"depth\": 209951, \"prompt_tokens\": 260676, \"pp\": 2256.2, \"tg\": 137.85, \"gen\": [256, 256], \"tg_all\": [136.0, 139.7], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n",
+        "stderr": ""
+      },
+      "majflt_end": 426876,
+      "ok": true,
+      "peak_mib": 24303.2,
+      "free_mib": 256.8
+    },
+    "maya-262k-ext-q8-mtp": {
+      "label": "maya-262k-ext-q8-mtp",
+      "extra_args": [
+        "--drafting",
+        "mtp",
+        "--mtp",
+        "~/models/Qwen4-35B-A3B-GSQ-RCO/MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf"
+      ],
+      "desktop_mib": 2118.4,
+      "load_s": 13.01,
+      "loaded_mib": 22693.7,
+      "majflt_ready": 2086,
+      "greedy_fib": {
+        "content": "```python\ndef fib(n):\n    if n <= 0:\n        return 0\n    elif n == 1:\n        return 1\n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n```",
+        "timings": {
+          "cache_n": 13,
+          "prompt_n": 29,
+          "prompt_ms": 184.6,
+          "prompt_per_token_ms": 6.366,
+          "prompt_per_second": 157.1,
+          "predicted_n": 76,
+          "predicted_ms": 450.0,
+          "predicted_per_token_ms": 5.921,
+          "predicted_per_second": 168.9,
+          "draft_n": 60,
+          "draft_n_accepted": 55
+        }
+      },
+      "depth_prose": {
+        "rc": 0,
+        "stdout": "{\"label\": \"maya-262k-ext-q8-mtp-prose\", \"depth\": 26938, \"prompt_tokens\": 32979, \"pp\": 2197.4, \"tg\": 98.3, \"gen\": [256, 256], \"tg_all\": [94.1, 102.5], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n{\"label\": \"maya-262k-ext-q8-mtp-prose\", \"depth\": 209951, \"prompt_tokens\": 260654, \"pp\": 1973.4, \"tg\": 84.05, \"gen\": [256, 256], \"tg_all\": [85.8, 82.3], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n",
+        "stderr": ""
+      },
+      "depth_code": {
+        "rc": 0,
+        "stdout": "{\"label\": \"maya-262k-ext-q8-mtp-code\", \"depth\": 26938, \"prompt_tokens\": 33002, \"pp\": 2054.8, \"tg\": 110.15, \"gen\": [256, 256], \"tg_all\": [97.1, 123.2], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n{\"label\": \"maya-262k-ext-q8-mtp-code\", \"depth\": 209951, \"prompt_tokens\": 260677, \"pp\": 1961.3, \"tg\": 87.05, \"gen\": [256, 256], \"tg_all\": [87.9, 86.2], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n",
+        "stderr": ""
+      },
+      "depth_copy": {
+        "rc": 0,
+        "stdout": "{\"label\": \"maya-262k-ext-q8-mtp-copy\", \"depth\": 26938, \"prompt_tokens\": 33001, \"pp\": 1763.3, \"tg\": 121.0, \"gen\": [256, 256], \"tg_all\": [118.3, 123.7], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n{\"label\": \"maya-262k-ext-q8-mtp-copy\", \"depth\": 209951, \"prompt_tokens\": 260676, \"pp\": 1972.8, \"tg\": 126.55, \"gen\": [256, 256], \"tg_all\": [127.1, 126.0], \"mtp\": [null, null], \"accept\": [null, null], \"loops\": 0, \"timing_source\": \"timings\"}\n",
+        "stderr": ""
+      },
+      "majflt_end": 77421,
+      "ok": true,
+      "peak_mib": 23352.3,
+      "free_mib": 1207.7
+    }
+  }
+}

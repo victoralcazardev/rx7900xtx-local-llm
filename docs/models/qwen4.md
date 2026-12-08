@@ -103,6 +103,17 @@ Audit of the live `qwen4-sc117-avalon` / `262k` logs, Avalon `fb78456b1` source,
 - **Open tuning & hygiene items**: add `vram_gib = 20.5` to `models.toml`; clean `-ub`/`-b` sweep; test `--spec-type draft-mtp,ngram-map-k4v` (and `ngram-simple,draft-mtp`) plus adaptive MTP `n` (2 / 3 / 4); test `--no-warmup -lm mmap` against the 55–178 s load time (Avalon #107 loads in 6–9 s); optional CPU vision (`--mmproj mmproj-Qwen4-35B-A3B-BF16.gguf --no-mmproj-offload`, 0 VRAM); optional all-GPU `524k` profile (~6.95 GiB KV at `q8_0/q8_0` vs. ~5.4 GiB free at 262K); opt-in `LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA` (18.53 MB GGUF) only if Hanzi leaks appear in Spanish sessions.
 - **Avalon `fb78456b1` risks**: watch open upstream issues `#106` (decode deadlock on `hipHostFree()` in `seq_snapshots_capture()`), `#110` (streaming queue wedge) and `#108` (`-ub >= 16384` without MTP).
 
+## Runtime gotchas and memory placement (2026-12-07/08)
+
+Hard-won findings from ROCm 10.2 tuning and the 3-engine 262K evaluation on this 24 GB GPU / 31.25 GiB host ([Wave 3](../../results/20261207-qwen4-avalon-rocm102-mtp1207/README.md)):
+
+- **Weight and n-gram placement across engines** (all three fit the ~14 GiB `SC117 IQ3_XXS` body + ~3.4 GiB 262K 8-bit KV in VRAM; only the 21.76 GB `Q8_0` n-gram table stays off-GPU on NVMe):
+  - **Avalon (`2526ed9b4`, ROCm 10.2)**: maps shard 2 lazily (`mmap`) so Linux serves hot pages from page cache (`+18..+20 majflt` delta), keeping anonymous RAM low (`1.9–4.4 GiB RssAnon` with `--cache-ram 6144`).
+  - **Project Maya (`maya-qwen4moe v1.2.6`, HIP)**: loads weights directly to VRAM (`3.0 s` warm) and supports multi-turn cache via `MAYA_Q4_SLOT_KEEP=1`, but on-demand n-gram reads incur heavy major page faults (`1.75M majflt`). Set `MAYA_Q4_SLOT_FILE_MIB=0` or a scratch `MAYA_Q4_SLOT_FILE` so it does not write `<model>.q4slots` beside the weights.
+  - **Strata (`0.1.76`, `strata` GGUF binary, HIP `rx7900`)**: reads the n-gram table with `--ple-io direct` (bypassing page cache), but loads the ~15 GB expert arena into host RAM before uploading all 10,240 experts to VRAM (~17.4 GiB RSS with `--conversation-cache-mib 6144`). Requires `qwen4_split_gguf.py` → `iq_pack.py --compat-bf16` (Python `regex` must be installed so `strata_tokenizer.py` succeeds and `native_experts.txt` is written, otherwise `strata` aborts demanding AVX-512) → `qwen4_neutral_profile.py` → `qwen4_mtp_rt.py --experts native` + `draft_vocab.bin`. CLI quirk: `./strata --help` segfaults (`exit 139`) after printing usage; bare `./strata` exits cleanly (`exit 2`). `STRATA_RDNA23=1` applies only to `.strata` packs, not GGUF GSQ-RCO.
+- **Avalon `b48f0d84` (BF16 hyper-connections)**: introduces minor greedy trajectory differences vs. `fb78456b1` (`46/48` vs. `48/48` on the first 48 GSM8K prompts), confirmed statistical parity on 192 questions (`186/192` vs. `187/192`; questions 48–191 `140/144` vs. `139/144`).
+- **External `-md Q8_0` MTP on Avalon**: default `-ngld auto` offloads the external draft model to CPU (`103.2 tok/s`, `+976K majflt`); even forced onto GPU (`-ngld all`), `-md Q8_0` is **-18.0% slower** than embedded MTP 2026-12-07 `n=2` (`121.4` vs. `148.0 tok/s`, `+359K majflt`).
+
 ## Uncensored GSQ-RCO files (desk review, 2026-12-06)
 
 | Repository | What it is | Verdict |
