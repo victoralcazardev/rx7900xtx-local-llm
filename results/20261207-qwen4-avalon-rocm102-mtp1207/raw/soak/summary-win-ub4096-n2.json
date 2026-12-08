@@ -1,0 +1,18 @@
+{
+  "tag": "win-ub4096-n2",
+  "phase1_restore_pct": 97.72,
+  "phase1_prompt_s": 1.13,
+  "phase1_wall_s": 2.01,
+  "cycles_completed": 50,
+  "min_a_restore_pct": 97.72,
+  "max_a_wall_s": 1.47,
+  "median_a_wall_s": 0.87,
+  "peak_vram_mib": 21035,
+  "free_vram_mib": 3525,
+  "end_mem": {
+    "VmRSS": 5185,
+    "RssAnon": 4372,
+    "VmSwap": 412,
+    "majflt": 3071427
+  }
+}

@@ -134,5 +134,12 @@ crosses 2.0 today.
 ## Re-run
 
 After a ROCm, rocBLAS or kernel-driver major version, re-run
-`results/20261202-hw-ceilings-272w/raw/run.sh` into a new dated result folder and update this page before trusting a comparison
+`results/20261202-hw-ceilings-272w/raw/run.sh` (or the `${ROCM_PATH}`-aware copy in
+`results/20261207-hw-ceilings-272w-rocm102/raw/run.sh`) into a new dated result folder and update this page before trusting a comparison
 (procedure: [`../sop/optimize-setup.md`](../sop/optimize-setup.md)).
+
+- **2026-12-07 (ROCm 10.2.0 / HIP 7.17.26434, 272 W):** re-measured in
+  [`results/20261207-hw-ceilings-272w-rocm102/`](../../results/20261207-hw-ceilings-272w-rocm102/README.md).
+  Read-only 1 GiB bandwidth **902.0 GB/s** (-0.03% vs. 902.3), FP16 `8192^3` **116.5 TFLOPS** (-0.6% vs. 117.2),
+  BF16 `8192^3` **118.2 TFLOPS** (+2.0% vs. 115.9), D2D 1 GiB **792.9 GB/s** (+2.2%), dispatch **2.52 µs** (-0.8%).
+  Ceilings are unchanged within noise; existing denominators remain valid.

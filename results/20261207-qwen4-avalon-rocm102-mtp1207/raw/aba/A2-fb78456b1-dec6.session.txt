@@ -1,0 +1,3 @@
+desktop_vram_MiB=885 mode=aba engine=avalon-fb78456b1-linux-rocm-gfx1100 model=Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf extra=--spec-type draft-mtp --spec-draft-n-max 2
+ready_s=62 idle_vram_MiB=20788 majflt_ready=3062221
+peak_vram_MiB=22129 free_MiB=2431 majflt_end=3069777

@@ -1,0 +1,128 @@
+=== 2026-12-07T22:37:49+00:00 warmup-discard ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 907 (baseline: 907)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       8,7Gi        11Gi        68Mi        11Gi        22Gi
+Inter:          31Gi       3,4Gi        27Gi
+majflt[warmup-discard]: ready=3062522 end=3063278 peak_vram_MiB=20651 free_MiB=3909
+=== 2026-12-07T22:38:58+00:00 A1-fb78456b1-dec6 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 854 (baseline: 907)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       8,2Gi        12Gi        49Mi        11Gi        23Gi
+Inter:          31Gi       3,7Gi        27Gi
+majflt[A1-fb78456b1-dec6]: ready=3062004 end=3063009 peak_vram_MiB=21408 free_MiB=3152
+=== 2026-12-07T22:42:50+00:00 B-2526ed9b4-dec7 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 861 (baseline: 907)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       7,8Gi       8,2Gi        30Mi        15Gi        23Gi
+Inter:          31Gi       3,7Gi        27Gi
+majflt[B-2526ed9b4-dec7]: ready=3062045 end=3062380 peak_vram_MiB=20921 free_MiB=3639
+=== 2026-12-07T22:46:28+00:00 A2-fb78456b1-dec6 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 885 (baseline: 907)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       7,6Gi       8,1Gi        20Mi        16Gi        23Gi
+Inter:          31Gi       3,7Gi        27Gi
+majflt[A2-fb78456b1-dec6]: ready=3062221 end=3069777 peak_vram_MiB=22129 free_MiB=2431
+=== 2026-12-07T22:50:20+00:00 emb-n1 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1615 (baseline: 907)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       7,4Gi        12Gi        18Mi        11Gi        23Gi
+Inter:          31Gi       4,0Gi        27Gi
+=== 2026-12-07T22:51:08+00:00 emb-n1 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1619 (part2_baseline: 1619)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       7,5Gi        12Gi        19Mi        11Gi        23Gi
+Inter:          31Gi       4,0Gi        27Gi
+majflt[emb-n1]: ready=3071325 end=3072449 peak_vram_MiB=21694 free_MiB=2866
+=== 2026-12-07T22:57:16+00:00 emb-n2 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1610 (part2_baseline: 1619)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       7,3Gi        13Gi        13Mi        10Gi        23Gi
+Inter:          31Gi       4,2Gi        27Gi
+majflt[emb-n2]: ready=3062348 end=3062368 peak_vram_MiB=22448 free_MiB=2112
+=== 2026-12-07T23:03:23+00:00 emb-n3 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 920 (part2_baseline: 1619)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       7,6Gi        14Gi        36Mi       9,5Gi        23Gi
+Inter:          31Gi       3,3Gi        27Gi
+majflt[emb-n3]: ready=3062221 end=3062272 peak_vram_MiB=21258 free_MiB=3302
+=== 2026-12-07T23:09:34+00:00 emb-n4 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 957 (part2_baseline: 1619)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       7,3Gi        14Gi        31Mi       9,8Gi        23Gi
+Inter:          31Gi       3,3Gi        27Gi
+majflt[emb-n4]: ready=3062113 end=3063503 peak_vram_MiB=20844 free_MiB=3716
+=== 2026-12-07T23:16:24+00:00 md-q8-n2 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 733
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,4Gi        15Gi       6,1Mi        11Gi        25Gi
+Inter:          31Gi       2,6Gi        28Gi
+=== 2026-12-07T23:22:47+00:00 md-q8-n3 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1458
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       6,0Gi       8,4Gi       6,3Mi        17Gi        25Gi
+Inter:          31Gi       2,6Gi        28Gi
+=== 2026-12-07T23:29:44+00:00 md-q8-gpu-n2 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1456
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,5Gi        11Gi       6,3Mi        14Gi        25Gi
+Inter:          31Gi       2,4Gi        28Gi
+=== 2026-12-07T23:35:51+00:00 md-q8-gpu-n3 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 713
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,4Gi        11Gi       6,3Mi        14Gi        25Gi
+Inter:          31Gi       2,4Gi        28Gi
+=== 2026-12-07T23:40:50+00:00 ub-4096 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 715
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,1Gi        13Gi       6,3Mi        13Gi        26Gi
+Inter:          31Gi       2,3Gi        28Gi
+=== 2026-12-07T23:46:57+00:00 ub-8192 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 713
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,2Gi        12Gi       7,3Mi        14Gi        26Gi
+Inter:          31Gi       2,3Gi        28Gi
+UB_FAIL_PEAK_VRAM ub=8192 free_MiB=2036 (<2048 MiB); skipping larger ub
+=== 2026-12-07T23:53:07+00:00 T9-gates ub=4096 n=2 ===
+pgrep: 939308 /usr/bin/ffmpeg -nostdin -hide_banner -v error -xerror -i ~/.cache/vedit/scratch/blockc/t15/copias/20261207-234850-897024/sonnet__R3-80-porciento/render/master.mp4 -map 0 -f null -
+power1_cap: 272000000
+desktop_vram_MiB: 715
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,2Gi        16Gi       6,5Mi        10Gi        26Gi
+Inter:          31Gi       2,6Gi        28Gi
+=== 2026-12-07T23:53:19+00:00 T9-gates ub=4096 n=2 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 715
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,2Gi        15Gi       6,6Mi        10Gi        26Gi
+Inter:          31Gi       2,6Gi        28Gi

@@ -1,0 +1,2 @@
+{"label": "md-q8-gpu-n2-copy", "depth": 26938, "prompt_tokens": 33001, "pp": 4264.8, "tg": 133.17, "gen": [256, 256], "tg_all": [137.45, 128.89], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "md-q8-gpu-n2-copy", "depth": 209951, "prompt_tokens": 260675, "pp": 4096.4, "tg": 114.23, "gen": [256, 256], "tg_all": [144.4, 84.06], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

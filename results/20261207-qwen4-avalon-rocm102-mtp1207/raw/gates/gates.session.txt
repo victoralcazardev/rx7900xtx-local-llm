@@ -1,0 +1,3 @@
+desktop_vram_MiB=715 b=4096 ub=4096 mtp_n=2
+ready_s=88 idle_vram_MiB=20156 majflt_ready=3062460
+peak_vram_MiB=21014 free_MiB=3546 majflt_end=3067416

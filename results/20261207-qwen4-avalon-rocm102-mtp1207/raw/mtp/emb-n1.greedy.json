@@ -1,0 +1,16 @@
+{
+  "content": "```python\ndef fib(n):\n    if n <= 0:\n        return 0\n    elif n == 1:\n        return 1\n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n```",
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 42,
+    "prompt_ms": 228.584,
+    "prompt_per_token_ms": 5.4424761904761905,
+    "prompt_per_second": 183.73989430581318,
+    "predicted_n": 76,
+    "predicted_ms": 494.47,
+    "predicted_per_token_ms": 6.592933333333334,
+    "predicted_per_second": 151.67755374441322,
+    "draft_n": 38,
+    "draft_n_accepted": 37
+  }
+}

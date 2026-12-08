@@ -1,0 +1,2 @@
+{"label": "emb-n4-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4502.9, "tg": 125.45, "gen": [256, 256], "tg_all": [108.95, 141.96], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "emb-n4-code", "depth": 209951, "prompt_tokens": 260676, "pp": 3912.4, "tg": 133.35, "gen": [256, 256], "tg_all": [132.22, 134.47], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

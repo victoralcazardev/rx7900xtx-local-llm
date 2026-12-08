@@ -1,0 +1,3 @@
+desktop_vram_MiB=920 engine=avalon-2526ed9b4-rocm102-linux-rocm-gfx1100 model=Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf extra=--spec-type draft-mtp --spec-draft-n-max 3
+ready_s=58 idle_vram_MiB=20337 majflt_ready=3062221
+peak_vram_MiB=21258 free_MiB=3302 majflt_end=3062272

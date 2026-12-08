@@ -1,0 +1,2 @@
+desktop_vram_MiB=1458 extra=-md Q8_0 -ctkd q8_0 -ctvd q8_0 -ubd 1024 n=3
+ready_s=60 idle_vram_MiB=20784 idle_free_MiB=3776 majflt_ready=3067948

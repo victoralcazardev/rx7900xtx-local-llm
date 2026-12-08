@@ -19,10 +19,10 @@
 #   no alias — the setup last in use, not a recommendation; pick the alias per task
 #   (docs/DECISIONS.md, 2026-11-23).
 # - No recommended setup: the models sit side by side (2026-11-23, docs/DECISIONS.md). The default is
-#   `inkling2-mini-huihui-nib` / `262k-nib` (GSQ-RCO IQ3_S, 16.6 GiB VRAM with vision), with
-#   `inkling2-mini-unbound-nib` / `262k-nib` as the max-speed NVFP4 option and `inkling2-mini-unc-q8d` /
-#   `315k-maya` as the fallback; the other models are the Qwen3.8-27B `huihui-iq3s-mtp` / `262k-q8q51-mtp` (opt-in).
-#   The stock `qwen38-iq3s-mtp` stays configured as the measured reference, not as a listed setup.
+#   `qwen4-sc117-avalon` / `262k` (Qwen4-35B-A3B abliterated GSQ-RCO IQ3_XXS + MTP 2026-12-07 on Avalon,
+#   ~20.1 GiB process VRAM), with `inkling2-mini-huihui-nib` / `262k-nib`, `inkling2-mini-unbound-nib` /
+#   `262k-nib`, `inkling2-mini-unc-q8d` / `315k-maya`, and `huihui-iq3s-mtp` / `262k-q8q51-mtp` as opt-in
+#   alternatives. The stock `qwen38-iq3s-mtp` stays configured as the measured reference, not as a listed setup.
 #   Add a new model/profile per docs/sop/new-model.md.
 
 [defaults]
@@ -32,20 +32,21 @@ default_alias = "qwen4-sc117-avalon"
 default_profile = "262k"
 
 # ---------------------------------------------------------------------------
-# DEFAULT since 2026-12-06. Qwen4-35B-A3B abliterated GSQ-RCO IQ3_XXS (SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF,
-# sha256 2904df73..., 15.54 GB; file 2 of 2 is the ISTA n-gram table Q8_0, a symlink here) on Avalon fb78456b1.
-# Measured (results/20261206-qwen4-flags-clean/, 272 W, idle host): prefill 4,207 / 3,786 tok/s (+73% / +80% over default -ub 512)
-# and decode 125.3 / 110.9 tok/s prose (134-138 / 119 tok/s novel code) at 33K / 260K; GSM8K 48/48, needles 16/16 (2K-228K),
-# 0/8 refusals; process peak 20.1-20.6 GiB (card-wide 21.0-21.5 GiB, 2.5-3.1 GiB free at 262K).
-# KV q8_0/q8_0 kept over q8_0/q4_0 (no decode gain, published KLD cost). Embedded MTP n=2 verified over n=3/4 (-10..-24%);
-# n-gram stacking (+96% verbatim 260K copy, -5.4..-5.7% raw median 260K novel code) not adopted.
-# `--cache-ram 6144` overrides Avalon's auto-disable (model 34.7 GiB > 31.3 GiB RAM): restores 179,494/180,010 tokens (99.7%)
-# in 0.32 s (1.37 s wall) vs. 84.4 s cold after a 20K side request, peak RssAnon 4.20 GiB, 0 VRAM delta.
-# `-b 4096 -ub 4096` overrides Avalon's defaults (-b 2048, -ub 512).
+# DEFAULT since 2026-12-06 (updated 2026-12-07). Qwen4-35B-A3B abliterated GSQ-RCO IQ3_XXS with 2026-12-07
+# MTP patch (SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF, e45bb952, sha256 8c10000e..., 15.54 GB; file 2 of 2
+# is the ISTA n-gram table Q8_0, a symlink here) on Avalon 2526ed9b4 (ROCm 10.2.0).
+# Measured (results/20261207-qwen4-avalon-rocm102-mtp1207/, 272 W): A-B-A vs fb78456b1+Dec6 +9.7%/+6.1% pp and
+# +9.9%/+2.7% tg (4,213 / 3,972 pp, 125.1 / 117.0 prose tg; 4,502 / 4,024 pp, 140-165 / 119-133 code tg,
+# 146-152 / 163 copy tg at 33K / 260K); GSM8K 186/192 (vs 187/192 baseline), needles 16/16 (2K-240K), 0/8 refusals,
+# 50/50 A->B->A cache soak cycles (97.7-100% restore, 0.87 s median); process peak 19.6-20.1 GiB (card-wide
+# 20.3-20.5 GiB at 0.7 GiB desktop, 3.5-3.7 GiB free at 262K).
+# KV q8_0/q8_0 kept over q8_0/q4_0. Embedded MTP 2026-12-07 n=2 beats n=1/3/4 and external -md Q8_0 (-18% even
+# with -ngld all). `-b 4096 -ub 4096` overrides Avalon's defaults (-b 2048, -ub 512); `-b 8192 -ub 8192` breaches
+# the 2 GiB free-VRAM margin (2,036 MiB free). `--cache-ram 6144` overrides Avalon's auto-disable.
 # Sampling: Qwen4 card (temp 1.0, top_p 0.95, top_k 20); top_p is the binary default so it stays unset; min_p 0.0.
 # Requests that turn thinking off need chat_template_kwargs.enable_thinking=false (Avalon rejects reasoning_effort alone).
 [models.qwen4-sc117-avalon]
-gguf = "Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf"
+gguf = "Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf"
 backend = "avalon"
 mtp = true
 
@@ -58,7 +59,7 @@ min_p = 0.0
 context = 262144
 kv = ["q8_0", "q8_0"]
 spec_n_max = 2
-vram_gib = 20.6
+vram_gib = 20.1
 flags = ["--cache-ram", "6144", "-b", "4096", "-ub", "4096"]
 
 # ---------------------------------------------------------------------------
