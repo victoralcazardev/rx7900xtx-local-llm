@@ -155,7 +155,7 @@ GTT stayed at 8 MiB and 0 evicted for all three; hotspot peaked at 103°C.
   tip, ggml-org `dflash-Qwen3.8-27B-Q4_0` draft (same drafter), no p-min, adopted KV/`-ub 256`.
   vs. MTP n3-map: essay 16.67 vs. 25.94 (-36%), copy 21.57 vs. 45.94 (-53%), code 20.48 vs. 19.33
   (+5.9%); fits 262K at 22,617 MiB. Not adopted —
-  [`results/20261006-t28-dflash2-n7-240k/`](../../../results/20261006-t28-dflash2-n7-240k/README.md).
+  [`results/20261006-t28-dflash2-n7-240k/`](../../results/20261006-t28-dflash2-n7-240k/README.md).
 - **"Native q8" fork** ([stew675/llama-cpp-rdna-boosts](https://github.com/stew675/llama-cpp-rdna-boosts),
   `GREEDY-PURITY.md` §14 and `V4-NATIVE-Q8-KV-PLAN.md`; same TILE-converts-to-f16 finding as above,
   independently documented): reads q8_0 KV directly in TILE/MMA instead of converting to f16. It
@@ -207,13 +207,13 @@ reliable metric used from this point on.
   q8/q8 spec-off control read 14.9 — see
   [`speculative.md`](../measurements/speculative.md#mtp-vs-spec-off-at-240k-fill-adopted-profile-2026-09-27)'s
   "MTP vs. spec-off at 240K fill" and
-  [`../../../results/20260927-depth-240k-none-vs-n3/`](../../../results/20260927-depth-240k-none-vs-n3/).
+  [`../../results/20260927-depth-240k-none-vs-n3/`](../../results/20260927-depth-240k-none-vs-n3/).
 - **Update, 2026-09-26** (current default profile, MTP n=3, q8_0/q5_1, 262K, 240K fill): `-ub 256`
   shows **no spill** — system GTT 662-678 MiB vs. 642-680 MiB with `-ub 512`, per-process GTT
   8 MiB, 0 evicted, process VRAM 22,630 MiB vs. 22,980 MiB with `-ub 512`. This supersedes the
   2026-09-24 reading below (Case E), which used the older MTP n=2 depth matrix at a different
   profile stage. See [`memory.md`](../measurements/memory.md)'s "`-ub 256`" section and
-  [`../../../results/20260926-ubatch256-262k/`](../../../results/20260926-ubatch256-262k/).
+  [`../../results/20260926-ubatch256-262k/`](../../results/20260926-ubatch256-262k/).
 - **2026-09-24 (superseded by the update above)**: Case E (`-ub 256`) appeared to make things
   worse: ~770 MiB more spilled to GTT (silent overflow, see
   [#26432](https://github.com/ggml-org/llama.cpp/issues/26432)), and both tg and pp dropped
@@ -262,7 +262,7 @@ output tokens (`ignore_eos`), followed by a warm turn (history + short question,
 ### b11718 vs. b11454 + PR #29509 at 240K (2026-10-18)
 
 Production profile, temperature 0, 3 cached reps per task after a cold warm-up, back to back
-([results](../../../results/20261018-engine-b11718-vs-b11454-240k/README.md)). b11718 is faster where
+([results](../../results/20261018-engine-b11718-vs-b11454-240k/README.md)). b11718 is faster where
 the greedy text is identical (copy +1.2%), on essay (+2.5%) and in cold prefill (394.8 vs. 387.5
 tok/s, +1.9%). The code task drops 8.2% (17.54 vs. 19.10 tok/s) because b11718 decodes a different
 greedy text on which the MTP draft is accepted less often (0.431 vs. 0.502); that acceptance change
@@ -274,7 +274,7 @@ retrieval run were dropped at the user's request; the engine-update check is now
 
 Plain b11820 vs. b11820 + PR #30792 extended with a `q5_1` V loader (native dequant only for
 `ne[1] <= 8`), production profile, temperature 0, 3 cached reps per task after a cold warm-up, back to
-back ([results](../../../results/20261023-d1-pr30792q51-240k/README.md)). Greedy text identical on
+back ([results](../../results/20261023-d1-pr30792q51-240k/README.md)). Greedy text identical on
 every task in both arms. Decode: essay 26.15 → 31.11 (+19.0%), copy 45.50 → 53.78 (+18.2%), code
 17.61 → 22.39 (+27.1%) tok/s. Cold prefill 396.0 vs. 393.6 tok/s, peak process VRAM 22,642 vs.
 22,646 MiB. Plain b11820 equals b11718 (essay 26.22, copy 45.58, code 17.54 on 2026-10-18). Coding
@@ -282,7 +282,7 @@ suite on the patched build: 6/6, no regression vs. the b11718 baseline. Adopted.
 
 **b11846 rebase (2026-10-24)**: b11846 + the same patch vs. b11820 + patch, back to back: +0.2 / +0.5
 / +0.2% essay/copy/code with identical text, prefill -0.3%, same VRAM, coding suite 6/6; adopted
-([results](../../../results/20261024-engine-b11846-240k/README.md)). The b11820 + patch arm of that
+([results](../../results/20261024-engine-b11846-240k/README.md)). The b11820 + patch arm of that
 run repeats D1's arm B (same text) at essay 33.12 vs. 31.11 (+6.5%), copy +1.2%, code +0.4%, with
 matching clocks, power and temperatures: cross-session spread on this bench reaches ~6%, so only
 same-session arms are compared.
