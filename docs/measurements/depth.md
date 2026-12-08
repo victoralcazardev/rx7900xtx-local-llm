@@ -144,79 +144,21 @@ in 24 GB.**
 
 ## Depth matrix at 262K target (128K / 240K, `llama-server`, 400-token response)
 
-Profile under test: IQ3_S-mtp, `-c 262144`, KV `q8_0/q5_1`, MTP n=2, no vision, `-np 1`.
-
-| Case | Prompt tokens | Mean pp | **tg** | MTP | Peak total VRAM* | GTT at end |
-|---|---:|---:|---:|---:|---:|---:|
-| Case A: q8/q5_1 + MTP (ROCm 10 kvmix) | 130,250 | 586 | **27.5** | 58% | 24,260 MiB | 537 MiB |
-| Case B: q8/q5_1 + MTP (ROCm 10 kvmix) | 239,314 | 430 | **23.8** | 90% | 24,373 MiB | 542 MiB |
-| Case C: q8/q8, no MTP (official) | 130,250 | 607 | 23.7 | — | 23,112 MiB | 527 MiB |
-| Case D: q8/q8, no MTP (official) | 239,314 | 453 | 16.0 | — | 22,912 MiB | 525 MiB |
-| Case E: Case B + `-ub 256` | 239,314 | 412 | 19.4 | 63% | 22,983 MiB | **1,304 MiB** (warning) |
-
-\* Total VRAM includes the desktop, which **varied between ~0.3 and ~1.1 GiB** within the same
-session (0.44 GiB at 18:00, 1.09 GiB at 22:00, 0.28 GiB at 23:00) — these totals aren't comparable to
-each other. Per-process VRAM via fdinfo (see `memory.md`) is the reliable metric used from this point
-on.
-
-- The 262K target profile clears 20 tok/s at 240K (23.8) here, and MTP gives +49% vs. not using it
-  (16.0) — but this is a **single sample per case**, one content type (English summarization). MTP
-  acceptance varies a lot between runs (58-90%). **Statistically thin** — see the corrected 240K
-  measurement below. The +49% figure compares Case B (kvmix, q8/q5_1, 90% acceptance) with Case D
-  (**official engine, q8/q8**) — it mixes engine, KV type and an unusually high acceptance rate, so
-  it doesn't isolate MTP's effect. With 58% acceptance (see the 240K result below), it would be
-  **~+15%** vs. the same Case D. The no-MTP reference with kvmix q8/q5_1 at 240K was measured on 2026-09-27: **11.2 tok/s**
-  (vs. 23.3 with MTP n=3 on the same flags, **+109%**), and a same-engine q8/q8 spec-off control
-  read 14.9 — see `speculative.md`'s "MTP vs. spec-off at 240K fill" and
-  [`../../results/20260927-depth-240k-none-vs-n3/`](../../results/20260927-depth-240k-none-vs-n3/).
-- **Update, 2026-09-26** (current default profile, MTP n=3, q8_0/q5_1, 262K, 240K fill): `-ub 256`
-  shows **no spill** — system GTT 662-678 MiB vs. 642-680 MiB with `-ub 512`, per-process GTT
-  8 MiB, 0 evicted, process VRAM 22,630 MiB vs. 22,980 MiB with `-ub 512`. This supersedes the
-  2026-09-24 reading below (Case E), which used the older MTP n=2 depth matrix at a different
-  profile stage. See `memory.md`'s "`-ub 256`" section and
-  [`../../results/20260926-ubatch256-262k/`](../../results/20260926-ubatch256-262k/).
-- **2026-09-24 (superseded by the update above)**: Case E (`-ub 256`) appeared to make things
-  worse: ~770 MiB more spilled to GTT (silent overflow, see
-  [#26432](https://github.com/ggml-org/llama.cpp/issues/26432)), and both tg and pp dropped
-  relative to the `-ub 512` default at the time.
+Moved to [`archive/measurements-2026.md`](../archive/measurements-2026.md#depth-matrix-at-262k-target-128k--240k-llama-server-400-token-response).
+Lesson: its 23.8 tok/s at 240K was one sample that mixed engine and KV type; the fdinfo repeats
+below put the same profile at 18.4 tok/s, below the 20 tok/s bar, which drove the 200K target change.
 
 ## 128K and 240K with fdinfo, and the aborted first 240K attempt
 
-- **128K** (single sample, method described in `../BENCHMARK-FORMAT.md`): 262,144 reserved,
-  q8_0/q5_1, MTP2, no vision, 128,000 exact prompt tokens, 1,500-token output, cache reuse 0, no
-  truncation, seed 43. MTP accepted 787 of 1,423 drafts (55.3%). Prefill 587.64 tok/s / 217.82 s;
-  generation **26.99 tok/s** / 55.53 s; full request 273.39 s. The >20 tok/s bar is met in **this
-  single sample**. Per-process fdinfo peak: load/ready 21,895.31 MiB VRAM; prefill 22,828.86;
-  generation 22,828.96. GTT 8.07 MiB throughout, 0 evicted. Hotspot peaked 98°C in prefill, 95°C in
-  generation (edge 77/76°C).
-- A first **240K** attempt with the same profile did not finish: the client ran out of allotted
-  tokens and canceled the request at 67,584 of 240,000 prompt tokens (27%, ~748 tok/s), the server
-  was orphaned and stopped by hand. **Not a valid result** — repeated below.
+Moved to [`archive/measurements-2026.md`](../archive/measurements-2026.md#128k-and-240k-with-fdinfo-and-the-aborted-first-240k-attempt).
+Lesson: the first 240K attempt is not a result (the client canceled at 27% of prefill); only the
+fdinfo repeats that follow count.
 
 ## 240K with fdinfo (repeated, q8/q5_1 + MTP n=2, 262,144 reserved)
 
-Prompt from `wiki.train` (English) with an instruction to write an essay in Spanish, 1,500 forced
-output tokens (`ignore_eos`), followed by a warm turn (history + short question, 500 tokens).
-
-| Case | Prompt | pp | **tg** | MTP | Warm turn: reused/new | tg warm | Peak process VRAM | Process GTT | Evicted | Hotspot |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 240K (a) | 240,000 | 430 | **18.4** | 58% | 239,996 / 1,544 | 16.7 | 22,832 MiB | 8.1 MiB | 0 | 102°C |
-| 240K (b) | 240,000 | 428 | **18.4** | 58% | 239,996 / 1,544 | 17.2 | 22,832 MiB | 8.1 MiB | 0 | 105°C |
-| 128K (reference) | 128,000 | 588 | 27.0 | 55% | — | — | 22,829 MiB | 8.1 MiB | 0 | 98°C |
-
-- **No memory problem at 240K.** Per-process VRAM by phase: load 21,895 MiB → prefill 22,829 →
-  warm turn 22,832. GTT 8 MiB, **0 evicted**. The silent GTT overflow from
-  [#26432](https://github.com/ggml-org/llama.cpp/issues/26432) does not appear with `-ub 512`.
-- **Warm cache works**: the second turn reuses 239,996 of 240,000 tokens and only processes the new
-  ones (~4 s instead of ~9 min) — this is what real agent usage looks like.
-- **Speed: 18.4 tok/s, below the 20 tok/s bar.** (a) and (b) used the same seed: this confirms the
-  result **reproduces**, but they are not independent samples. The earlier Case B figure (23.8) used 400
-  output tokens and a 90% acceptance rate — not comparable one-to-one.
-- Not caused by temperature: the core stayed at 2,500 MHz. tg per 250-token window ranged 15.7-22.2
-  tok/s and tracked MTP acceptance (43-81%). With this synthetic, hard-to-predict text (the model
-  "thinks" by listing loose Wikipedia topics), **MTP barely helps at 240K**.
-- Long prefills (7-9 min at full 303 W power) push the hotspot to 100-105°C (edge 78-83°C) even
-  starting from a cold GPU (edge ≤55°C) — see `thermals-power.md`.
+Moved to [`archive/measurements-2026.md`](../archive/measurements-2026.md#240k-with-fdinfo-repeated-q8q5_1--mtp-n2-262144-reserved).
+Lesson: 240K has no memory problem (8 MiB GTT, 0 evicted) and the warm turn reuses 239,996 of
+240,000 tokens, but decode settles at 18.4 tok/s, below the 20 tok/s bar, so the target moved to 200K.
 
 ## Target change: ~200K (2026-09-25)
 

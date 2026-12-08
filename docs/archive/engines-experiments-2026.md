@@ -792,3 +792,23 @@ Retain the prior pinned binary/config outside the active manifest for rollback; 
 quality, reliability or memory regression, and re-run `check-sync.py` and real inference smoke.
 No adoption, GPU inference or performance improvement is claimed by this review.
 
+## Experiment queue rows closed 2026-11-29 to 2026-12-01 (moved 2026-12-08)
+
+Rows Q1-Q5, Q7 and Q8 of the [2026-11-29 queue](../ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29),
+moved here once answered so the live file keeps only open rows. Text is verbatim from that move.
+
+| # | Experiment (one variable) | Arm / command | I R E U | Gate to adopt | State |
+|---|---|---|---|---|---|
+| Q1 | nib `main` `9c32475` (PR #16 decode-deadlock fix, PR #13 VGPR spills) + thinking-cap patch vs. production `2e16cf0` | `queue.sh nib-prod nibmain`; then `start-ab.sh ~/IA/Motores/src/nib-9c32475 10` | 3 1 1 3 | Speed within noise or better at all four depths, 0 start failures in 20 starts, GSM8K >= 186/192 | **adopted 2026-11-29** (DECISIONS): equal decode, prefill +2-7%, GSM8K 186/192, 10/10 starts on Arch's runtime |
+| Q2 | HIP runtime under nib: CachyOS `libamdhip64` vs. Arch generic 10.1 (random `hipStreamCreate`/`hipGraphInstantiate` crashes) | `start-ab.sh <nib-dir> 10` | 3 1 1 3 | Fewer failed starts with no speed loss -> `local.toml` `hip_runtime_lib` for nib launches | **done 2026-11-29**: CachyOS runtime 5/10 starts, Arch 10/10 -> launcher uses Arch's for nib |
+| Q3 | Project Maya v1.1.85/86 `maya-ik2` on Maya-L NVFP4 (base model): FP8 cache, `IK2_ATTN_RDNA` on/off, DSpark GGUF drafter | `queue.sh pmaya-on pmaya-rdna pmaya-off pmaya-setup` | 2 1 1 2 | Beats nib-prod at >= 3 depths; cannot be default until it reads an uncensored file (PR #1332/#1361) | **measured 2026-11-29** ([round](../../results/20261129-inkling-engines/README.md)); not adopted |
+| Q4 | tintero v0.2.1/v0.3.0 PR #60 gfx1100 MTP presets (Maya-L, Abiray) | `queue.sh tintero-mtp-mayal tintero-mtp-abiray` | 1 1 1 2 | Same as Q3; FP4 KV long preset needs GSM8K + needles first | **done 2026-12-01, not adopted**: loses to Nib at 33K–259K and pp 2.6–2.9x slower ([round](../../results/20261201-huihui-gsqrco-tintero-nib/README.md)) |
+| Q5 | nib `--ubatch 1024` and dense (`--sparse-pages 0`) as references | `queue.sh nib040 nib040-ub1k nib040-dense` | 1 1 1 2 | ub1k: prefill +5% at 33K+ without decode loss | **adopted 2026-11-30 / 12-01**: `--ubatch 1024` + PR #20 active in `262k-nib` ([round](../../results/20261201-huihui-gsqrco-tintero-nib/README.md)) |
+| Q7 | Context above 262K at sparse speed: nib [PR #18](https://github.com/Chromadera/nib/pull/18) (open, `ac6a9b98`; sparse cap 1,048,576 tokens, <=262K byte-identical to `main`, 524K register mode, 1M re-read mode; gfx1100 compile-only upstream). Step 1: the 262K production arm on PR #18 (must equal Q1). Step 2: Unbound graft at `-c 393216` q8_0 / `-c 524288` q4_1 (fit estimates: [round](../../results/20261129-inkling-engines/README.md)) | arm `nibpr18` + new `-c` arms, [`raw/queue-long.sh`](../../results/20261129-inkling-engines/raw/queue-long.sh), needles at ~380K/~500K | 2 1 1 2 | 262K within noise of Q1; > 80 tok/s and needles >= 3/4 at the top depth -> optional `local-393k`/`local-524k` profile (the vendor and nib author both expect the model to lose track before 1M; the 262K default stays) | step 1 done: equal to `main` at 262K; step 2: 320K works, 524K `q4_1` faulted and reset the GPU -> parked until upstream fixes it or a gfx1100 report; do not run above 262K on a shared desktop ([GPU reset](../../results/20261129-inkling-engines/README.md#above-262k-on-nib-pr-18-q7-and-the-gpu-reset)) |
+| Q8 | Full Unbound v3 for nib (v3 NVFP4 experts L0-19 + v3 Q8_0 L20-23 + attention) | converter to nib's NVFP4 `.scale` layout | 2 2 3 1 | Refusals and GSM8K vs. the v2.1 graft | **user decision** (disk + converter work) |
+
+**Lessons.** The nib upgrade path was three separate variables (upstream fixes, HIP runtime, `--ubatch`), and
+only the runtime one was a launcher fix; the two Inkling-engine challengers (Project Maya, tintero PR #60)
+both lost to nib on speed and prefill; nib PR #18 above 262K reset the GPU at 524K `q4_1`, so anything above
+the 262K default stays parked until upstream ships a fix.
+

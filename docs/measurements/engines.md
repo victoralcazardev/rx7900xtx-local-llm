@@ -342,31 +342,16 @@ a separate, additive effect on top of (or against) this kernel-level gap.
 
 ## b11718 vs. b11454 + PR #29509 at 240K (2026-10-18)
 
-Production profile, temperature 0, 3 cached reps per task after a cold warm-up, back to back
-([results](../../results/20261018-engine-b11718-vs-b11454-240k/README.md)). b11718 is faster where
-the greedy text is identical (copy +1.2%), on essay (+2.5%) and in cold prefill (394.8 vs. 387.5
-tok/s, +1.9%). The code task drops 8.2% (17.54 vs. 19.10 tok/s) because b11718 decodes a different
-greedy text on which the MTP draft is accepted less often (0.431 vs. 0.502); that acceptance change
-alone predicts -8.5% tokens per step, so the cost per step is unchanged. The planned 190K pair and
-retrieval run were dropped at the user's request; the engine-update check is now this one 240K pair
-([`../sop/update-engine.md`](../sop/update-engine.md)).
+Moved to [`archive/measurements-2026.md`](../archive/measurements-2026.md#b11718-vs-b11454--pr-29509-at-240k-2026-10-18).
+Lesson: b11718 was +1.2-2.5% where the greedy text matched but -8.2% on code from a different
+greedy text with lower MTP acceptance (cost per step unchanged); the planned 190K pair was dropped,
+so one 240K pair was the whole engine-update check. Superseded on 2026-12-08 by Avalon `bd30fae5f`.
 
 ## Native q8_0/q5_1 TILE FlashAttention at 240K (2026-10-23)
 
-Plain b11820 vs. b11820 + PR #30792 extended with a `q5_1` V loader (native dequant only for
-`ne[1] <= 8`), production profile, temperature 0, 3 cached reps per task after a cold warm-up, back to
-back ([results](../../results/20261023-d1-pr30792q51-240k/README.md)). Greedy text identical on every
-task in both arms. Decode: essay 26.15 → 31.11 (+19.0%), copy 45.50 → 53.78 (+18.2%), code 17.61 →
-22.39 (+27.1%) tok/s. Cold prefill 396.0 vs. 393.6 tok/s, peak process VRAM 22,642 vs. 22,646 MiB.
-Plain b11820 equals b11718 (essay 26.22, copy 45.58, code 17.54 on 2026-10-18). Coding suite on the
-patched build: 6/6, no regression vs. the b11718 baseline. Adopted.
-
-**b11846 rebase (2026-10-24)**: b11846 + the same patch vs. b11820 + patch, back to back: +0.2 / +0.5 /
-+0.2% essay/copy/code with identical text, prefill -0.3%, same VRAM, coding suite 6/6; adopted
-([results](../../results/20261024-engine-b11846-240k/README.md)). The b11820 + patch arm of that run
-repeats D1's arm B (same text) at essay 33.12 vs. 31.11 (+6.5%), copy +1.2%, code +0.4%, with matching
-clocks, power and temperatures: cross-session spread on this bench reaches ~6%, so only same-session
-arms are compared.
+Moved to [`archive/measurements-2026.md`](../archive/measurements-2026.md#native-q8_0q5_1-tile-flashattention-at-240k-2026-10-23).
+Lesson: the native `q5_1` V TILE loader added +18-27% decode at 240K with identical greedy text and
+was adopted (the b11846 rebase added +0.2-0.5%); it is no longer the default engine, Avalon is.
 
 ## Open questions
 

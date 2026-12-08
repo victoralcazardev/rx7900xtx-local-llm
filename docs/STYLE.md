@@ -108,5 +108,6 @@ owner instead of restating it. The README headline table is the only sanctioned 
 - `CHANGELOG.md` keeps `Unreleased` plus the current month; older months go to
   `docs/archive/changelog-<year>.md`.
 - Moving a section keeps its old heading as a one-line pointer, so existing anchors keep working.
+- An owner doc or section for a model or engine no longer configured moves to `docs/archive/<topic>-<year>.md`; the live doc keeps current state, a pointer and the one-line lesson.
 - Before committing documentation, grep for the numbers you changed (`git grep -n "<number>"`)
   and fix or link every other copy.

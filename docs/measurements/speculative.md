@@ -58,106 +58,16 @@ Headline numbers and the adopted flags: [`../STATUS.md`](../STATUS.md).
 
 ## MTP vs. DFlash2 vs. n-gram, empty context
 
-IQ3_S-mtp, 128K, KV q8/q8, vision enabled, ROCm b11160. Method: 3 content types, 1500 tokens per
-prompt, `seed 42`, vendor Qwen sampling (temp 1.0). Draft model for DFlash2:
-[`z-lab/Qwen3.8-27B-DFlash2-GGUF`](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2-GGUF) (Q4_K_M
-1.1 GB / Q8_0 2.0 GB), `-md <draft> -ngld all`.
-
-| Configuration | New code | Reasoning | Edit given code | VRAM |
-|---|---:|---:|---:|---:|
-| No speculation | 38.4 | 38.3 | 38.1 | 17.8 GiB |
-| **MTP n=2** | **57.7** (54%) | **68.8** (74%) | 63.2 (65%) | **19.7 GiB** |
-| ngram-map-k4v + MTP n=2 | 57.8 (54%) | 63.3 (61%) | **67.1** (58%) | 19.7 GiB |
-| DFlash2 Q4_K_M n5 p0.4 | 49.9 (44%) | 69.4 (60%) | 59.4 (53%) | 20.3 GiB |
-| DFlash2 Q8_0 n5 p0.4 | 46.6 (41%) | 71.3 (64%) | 59.0 (55%) | 21.2 GiB |
-| DFlash2 Q4_K_M n7 (z-lab's example) | 44.9 (26%) | 67.8 (47%) | 47.0 (28%) | 20.6 GiB |
-| ngram-map-k4v + DFlash2 Q8_0 n5 p0.4 | 46.6 (41%) | 70.4 (58%) | 65.0 (54%) | 21.2 GiB |
-
-Generation tok/s (accepted-draft percentage in parentheses).
-
-- DFlash2 only beats MTP on reasoning (+1-4%), loses 6-20% on code, and costs 0.6-1.5 GiB more. With
-  24 GB VRAM and a 262K target, it doesn't pay off. A third-party figure (QingYis, 68 tok/s on
-  reasoning with DFlash2) matches MTP's number here.
-- ngram-map-k4v stacked on MTP: +6% editing code (repetitive content), −8% reasoning, **single
-  sample**. Candidate for a "coding agent" profile; needs repetition before adopting.
-- This comparison is **with an empty context**. DFlash2's draft metadata
-  (`dflash.attention.sliding_window 2048` across its 5 layers) shows its attention uses a **2K
-  sliding window**: its cost and KV don't grow with context, while the MTP layer attends to the
-  full context in f16. A user with an RTX 3090 and this same model (@ItsmeAjayKV, 2026-09-14, no
-  published method) reports DFlash2 beating MTP at every depth. **This needed repeating at ~190K**
-  before trusting "MTP is better" for long-context use — see the 190K result below, where DFlash2
-  is measured directly and does not reproduce that claim on this GPU.
+Moved to [`archive/measurements-2026.md`](../archive/measurements-2026.md#mtp-vs-dflash2-vs-n-gram-empty-context).
+Lesson: at empty context MTP n=2 beat DFlash2 on new code by 6-20% while costing 0.6-1.5 GiB less;
+DFlash2's +1-4% on reasoning did not survive the 190K measurement below.
 
 ## n-gram stacked on MTP: how llama.cpp combines them (source reading, 2026-09-29)
 
-Read in `common/speculative.cpp` on llama.cpp master (last commit touching it: f1ea206,
-2026-09-28). **Not verified: that b11160 (our engine) has the same behavior, and any speed gain on
-this card.**
-
-- `common_speculative_init` builds the implementations in a **fixed priority order**, not the
-  order given in `--spec-type`: ngram-simple, ngram-map-k, ngram-map-k4v, ngram-mod, ngram-cache,
-  then draft-simple, draft-eagle3, draft-mtp, draft-dflash, draft-dspark.
-- `common_speculative_draft` calls each implementation in that order and stops at the first that
-  returns a non-empty draft. With `draft-mtp,ngram-mod`, ngram-mod drafts whenever its hash pool
-  has a match; otherwise MTP drafts. `docs/speculative.md` upstream says the same: "If a draft
-  model is combined with a draftless decoding the draftless decoding has higher precedence."
-- Draft length: `common_speculative_n_max` takes the max over the enabled types (draft types use
-  `--spec-draft-n-max`, ngram-mod uses `--spec-ngram-mod-n-max`), so `--spec-draft-n-max 3` does
-  **not** cap ngram-mod drafts (up to 64 by default).
-- There is no acceptance- or cost-based gating: if an n-gram matches, its draft is used. (Contrast:
-  the Strata engine's prompt lookup drafts only where measured acceptance and cost say it pays;
-  see `docs/SOURCES.md`.)
-- ngram-mod: rolling LCG hash of the last n tokens -> next token, ~16 MB, pool shared across
-  slots, variable draft length. Upstream notes small n is not recommended and dense models can
-  lower `--spec-ngram-mod-n-min`/`--spec-ngram-mod-n-max`. b11160 `--help` defaults: n-match 24,
-  n-min 48, n-max 64.
-- Upstream: [PR #28391](https://github.com/ggml-org/llama.cpp/pull/28391) (open, unmerged as of
-  2026-09-29) would enable ngram-mod by default and make `--spec-type` additive
-  (`--spec-type draft-mtp` -> `[ngram-mod, draft-mtp]`); once an engine update includes it, the
-  current profile would silently become MTP + ngram-mod, so re-measure then.
-  [Issue #27839](https://github.com/ggml-org/llama.cpp/issues/27839) (open): a reporter says
-  `--spec-type draft-mtp,ngram-mod` works on Qwen3.8-27B (Vulkan, gfx1151) in passing, no numbers;
-  the bug there is combining it with an external `-md` draft.
-  [Issue #25618](https://github.com/ggml-org/llama.cpp/issues/25618) (open): greedy output
-  diverges from vanilla with draft-mtp/draft-dspark.
-
-**Why the 2026-09-24 result is not enough**: it is a single sample, at n=2 (the adopted profile is
-n=3), with ngram-map-k4v (not ngram-mod), at empty context only (the adopted profile runs at up to
-240K fill).
-
-**Expected shape (hypothesis)**: helps repetitive agentic edits, where long verbatim spans are
-copied; may hurt reasoning, where a match is a poor predictor and a long wrong draft costs a
-verification pass.
-
-**Run on 2026-10-03** (results in "Current conclusion" above). The commands as prepared:
-
-```
-# empty context, 6 tasks x 3 seeds
-systemd-inhibit --what=sleep:idle --mode=block env IA_BENCH_INHIBITED=1 BENCH_SERVER=... BENCH_MODEL=... \
-    python3 bench/spec_bench.py --run --variants mtp3 mtp3-mod mtp3-moddef mtp3-map --tag ngram-stack
-# 240K fill
-systemd-inhibit --what=sleep:idle --mode=block env IA_BENCH_INHIBITED=1 BENCH_SERVER=... BENCH_MODEL=... BENCH_WIKI=... \
-    python3 bench/spec_depth_bench.py --run --depth 240000 --variants n3 n3-mod n3-moddef --reps 3 --tag ngram-stack --extra "-ub 256"
-```
-
-`mtp3-mod`/`n3-mod` use n-match 24 / n-min 8 / n-max 32; `mtp3-moddef`/`n3-moddef` use the
-upstream defaults (24 / 48 / 64). `spec_depth_bench.py` does not hardcode `-ub 256`, so the
-command passes it via `--extra` to match the adopted profile (its greedy temperature 0 makes
-`--top-p` irrelevant).
-
-**Community data (verified 2026-09-29, not reproduced here)**: the closest public match to the
-`mtp3-moddef` arm is stew675's Qwen3.8-27B greedy run (PR #27210 comment, 2026-08-22): MTP n=3
-alone 51.63 / 55.81 / 69.20 / 81.80 tok/s (reasoning / prose / code / recall) vs. MTP n=3 +
-ngram-mod 51.66 / 55.92 / 68.42 / 324.32. So the only large win reported is verbatim recall; new
-code, prose and reasoning are unchanged. No published agentic-coding trace exists, so the `agent`
-task (return a full file with one change) is the one to watch. Risk: issue #23577 (`////`
-repetition loops after long sessions, reportedly faster with ngram-mod) and PR #25819 (WIP
-stuck-loop escape for ngram-mod). Details and links in `docs/SOURCES.md`.
-
-**Decision rule**: adopt only if the agent/editing tasks gain beyond seed noise and the reasoning
-and code tasks do not lose, at both empty context and 240K, **and** no arm shows runaway
-repetition (for example a `////` run or `predicted_n` hitting the cap on a task that normally
-stops). Otherwise record it here as not adopted.
+Moved to [`archive/measurements-2026.md`](../archive/measurements-2026.md#n-gram-stacked-on-mtp-how-llamacpp-combines-them-source-reading-2026-09-29).
+Lesson: llama.cpp runs the enabled drafters in a fixed priority order (n-gram first), with no
+acceptance or cost gating, and `--spec-draft-n-max` does not cap the n-gram draft; `ngram-map-k4v`
+was adopted on 27B on 2026-10-03 and rejected on Qwen4 on 2026-12-06 ("Current conclusion").
 
 ## VEC vs. TILE kernel selection at depth
 
@@ -210,67 +120,17 @@ exists to limit the MTP draft's own context or compute footprint.
 
 ## A/B at 190K (`-c 204800`, KV q8/q8): kvmix vs. vec4, MTP n=2
 
-One server per variant; 190,000-token document + 3 tasks (essay, literal copy, code); temperature 0;
-400 tokens max, natural EOS. First request per task does the prefill (not counted), second reuses
-the cache (`cache_n` 189,979-189,983).
-
-| Engine | Essay | Copy | Code | Accepted/proposed (essay, copy, code) |
-|---|---:|---:|---:|---|
-| **kvmix (b11160 + ROCm 10), n=2** | **25.2** | **29.4** | **22.1** | 238/321, 261/275, 215/365 |
-| vec4, n=2 | 21.6 | 24.5 | 18.5 | 241/313, 261/275, 215/365 |
-
-- **With 200K reserved and q8/q8, the current engine stays above 20 tok/s at 190K on all three
-  tasks** (temperature 0: an optimistic acceptance rate, see `depth.md`). Switching task reuses
-  189,467 tokens of cache and only reprocesses ~515 (end-of-document checkpoint).
-- **vec4 is 14-17% slower: discarded.** The TILE-converts-KV-to-f16 hypothesis above is **confirmed**
-  (own code reading + an independent source below), but the VEC-based fix is worse: VEC doesn't
-  apply the GQA optimization and, with 3 tokens, reads the KV twice (2 blocks of 2 columns), as the
-  external audit predicted. vec4 with n=3 was not measured. The `...-kvmix-vec4` engine is kept only
-  as a reference.
-- Even with matching acceptance rates, vec4 changes the numerics (VEC quantizes Q to q8_1), so
-  accepted-draft counts differ slightly (321 vs. 313 for essay).
+Moved to [`archive/measurements-2026.md`](../archive/measurements-2026.md#ab-at-190k--c-204800-kv-q8q8-kvmix-vs-vec4-mtp-n2).
+Lesson: the TILE kernel does convert the whole KV cache to f16 on every MTP step, but routing
+3-4-token batches to VEC instead (the `vec4` build) is 14-17% slower, so the fix is not kernel
+selection; the engine is archived.
 
 ## DFlash2 and the "native q8 KV" fork, at 190K
 
-Same method as the 190K A/B above. VRAM = per-process fdinfo maximum by phase. ms/step = generation
-time / (generated − accepted), warm turn.
-
-| Variant | Essay | Copy | Code | ms/step | VRAM ready → peak | Prefill @190K |
-|---|---:|---:|---:|---:|---:|---:|
-| **kvmix, MTP n=2** (reference) | **25.2** | **29.4** | **22.1** | 97.7 | 20,712 → **21,679 MiB** | 487 tok/s |
-| kvmix, DFlash2 Q4_K_M n=5, p-min 0.4 (GGUF without MTP) | 21.3 | 26.5 | 22.2 | — | 21,440 → 21,979 MiB | — |
-| Fork stew675 v16 (`ebbb18522`), MTP n=2, native q8_0 (auto) | 26.5 | 30.1 | 22.4 | 95.4 | 20,033 → 21,847 MiB | 489 tok/s |
-
-GTT stayed at 8 MiB and 0 evicted for all three; hotspot peaked at 103°C.
-
-- **DFlash2 does not beat MTP at 190K**: slower on essay and copy, ties on code, +300 MiB. The
-  @ItsmeAjayKV (RTX 3090) claim from the empty-context section above does not reproduce here.
-  **Discarded.** DFlash2 n=3 was not measured (deprioritized).
-- **DFlash2 n=7 at 240K on b11454 (2026-10-06, T28)**: the third-party "`--spec-draft-n-max 7`"
-  tip, ggml-org `dflash-Qwen3.8-27B-Q4_0` draft (same drafter), no p-min, adopted KV/`-ub 256`.
-  vs. MTP n3-map: essay 16.67 vs. 25.94 (-36%), copy 21.57 vs. 45.94 (-53%), code 20.48 vs. 19.33
-  (+5.9%); fits 262K at 22,617 MiB. Not adopted —
-  [`results/20261006-t28-dflash2-n7-240k/`](../../results/20261006-t28-dflash2-n7-240k/README.md).
-- **"Native q8" fork** ([stew675/llama-cpp-rdna-boosts](https://github.com/stew675/llama-cpp-rdna-boosts),
-  `GREEDY-PURITY.md` §14 and `V4-NATIVE-Q8-KV-PLAN.md`; same TILE-converts-to-f16 finding as above,
-  independently documented): reads q8_0 KV directly in TILE/MMA instead of converting to f16. It
-  claims −758 MiB VRAM for a 27B model at 204,800 context, `-ub 512`, q8_0/q8_0 only. Measured here:
-  `ready` VRAM drops 680 MiB (close to the claim), but **prefill peak is 170 MiB higher**, and the
-  per-step cost only improves ~2.5% (97.7 → 95.4 ms). Per-task tok/s differences also mix in
-  different text (different code base, different hashes). **Not adopted** — experimental fork on an
-  older upstream base. Engine kept as
-  `llama-rdnaboosts-v16-ebbb18522-rocm10-gfx1100` (`test-backend-ops -o FLASH_ATTN_EXT` with
-  hsk=256 and q8_0: 10/10 OK). `GGML_CUDA_FA_KV_NATIVE=0` (old f16 path) was not isolated against the
-  auto (native) mode separately.
-- Cost model: at 240K, one MTP n=2 step costs ~117 ms whether acceptance is 90% or 58% (see
-  `depth.md`) — tg ≈ steps/s × tokens/step, so **it's mostly the acceptance rate that drives tg**,
-  not the per-step cost varying. A step of n=2 costs ~1.9x a single non-MTP token (ideally it should
-  be 1.1-1.3x) — that overhead is the real target to fix. The "native q8" fork's 2.5% improvement
-  shows the f16 conversion is only a few ms of the ~98 ms step; the rest is the attention computation
-  itself over the long KV, plus the draft steps. Without per-kernel profiling, the bulk of the
-  overhead is still unexplained.
-- Not measured (deprioritized this session): kvmix without MTP at 190K, MTP n=3, `--spec-draft-p-min`
-  sweep, temperature 1 with multiple seeds.
+Moved to [`archive/measurements-2026.md`](../archive/measurements-2026.md#dflash2-and-the-native-q8-kv-fork-at-190k).
+Lesson: at 190K DFlash2 lost on essay and copy, tied on code and cost +300 MiB, so its RTX 3090
+claim does not reproduce here; the fork that reads `q8_0` KV natively improved the MTP step only
+~2.5%, so the f16 conversion is not the overhead to attack.
 
 ## `-ub` and MTP screening at 128K fill, 272 W (2026-09-25)
 
