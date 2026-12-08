@@ -52,6 +52,14 @@ python3 scripts/launch.py --dry-run    # print the command
 python3 scripts/launch.py              # OpenAI-compatible server on http://127.0.0.1:8080
 ```
 
+Test it, then point any OpenAI-compatible client or coding agent at `http://127.0.0.1:8080/v1` with a
+262,144-token context window:
+
+```bash
+curl -s http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"Say hi"}]}'
+```
+
 Keep the 272 W cap ([power-cap.md](docs/sop/power-cap.md)); more in
 [launch-model.md](docs/sop/launch-model.md).
 
@@ -82,12 +90,9 @@ in [`docs/STATUS.md`](docs/STATUS.md).
 |---|---|
 | `models.toml`, `local.example.toml` | Single source of truth for models, profiles and machine paths |
 | `scripts/`, `bench/`, `tests/`, `engine-patches/` | Launcher, benchmarks, stdlib tests, local patches |
-| [`docs/STATUS.md`](docs/STATUS.md) | Setups in use, numbers, flags, open questions |
-| [`docs/TRIED.md`](docs/TRIED.md) · [`docs/DECISIONS.md`](docs/DECISIONS.md) | What lost · decision log with rollback |
-| [`docs/ENGINES.md`](docs/ENGINES.md) · [`docs/models/`](docs/models/) | Engine builds and releases · model owners |
-| [`docs/sop/`](docs/sop/) | Runbooks, incl. [optimize-setup](docs/sop/optimize-setup.md) |
+| [`docs/STATUS.md`](docs/STATUS.md) · [`docs/TRIED.md`](docs/TRIED.md) · [`docs/DECISIONS.md`](docs/DECISIONS.md) | What runs now · what lost · why |
+| [`docs/ENGINES.md`](docs/ENGINES.md) · [`docs/models/`](docs/models/) · [`docs/sop/`](docs/sop/) | Engine builds and releases · model owners · runbooks |
 | [`docs/measurements/`](docs/measurements/) · [`results/`](results/INDEX.md) | Curated findings · every run with raw data |
-| [`docs/hardware/`](docs/hardware/gpu-7900xtx.md) · [`docs/SOURCES.md`](docs/SOURCES.md) · [`docs/STYLE.md`](docs/STYLE.md) | GPU · external claims · writing rules |
 
 ## Troubleshooting
 
@@ -106,22 +111,16 @@ in [`docs/STATUS.md`](docs/STATUS.md).
 | GPU | AMD Radeon RX 7900 XTX, 24 GB (RDNA3, gfx1100), 272 W cap |
 | CPU / RAM | Ryzen 7 5700X (8C/16T), 32 GiB |
 | OS / runtime | CachyOS; ROCm 10.2.0 (`7.17.26434`) for Avalon, Arch `hip-runtime-amd` 10.1 for older engines |
-| Engines | Avalon `bd30fae5f` (default; rollbacks `2526ed9b4`, `fb78456b1`), Nib `1b74907` ([all](docs/ENGINES.md)) |
 
 ## Credits
 
-| Project / person | What this repository takes |
-|---|---|
-| [freriadoc/Avalon](https://github.com/freriadoc/Avalon) | Engine of the default setup |
-| [SC117](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF) | Abliterated `IQ3_XXS` and 2026-12-07 MTP patch |
-| [ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) | GSQ-RCO quants, `Q8_0` n-gram table, BF16 `mmproj` |
-| [Qwen](https://huggingface.co/Qwen/Qwen4-35B-A3B) | Base model |
-| [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | Upstream engine base and `hip*` builds |
-| [Chromadera/nib](https://github.com/Chromadera/nib), [huihui-ai](https://huggingface.co/huihui-ai) | Rollback engine and abliterated Inkling quant |
-| [ROCm/TheRock](https://github.com/ROCm/TheRock) | ROCm 10.2.0 toolchain and runtime |
-
-Credits for archived setups live in [`docs/ENGINES.md`](docs/ENGINES.md) and
-[`docs/SOURCES.md`](docs/SOURCES.md).
+Built on [Avalon](https://github.com/freriadoc/Avalon) (freriadoc), the
+[SC117](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF) and
+[ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) GGUFs of
+[Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B),
+[llama.cpp](https://github.com/ggml-org/llama.cpp), [nib](https://github.com/Chromadera/nib),
+[huihui-ai](https://huggingface.co/huihui-ai) and [ROCm/TheRock](https://github.com/ROCm/TheRock).
+Full credits: [`docs/ENGINES.md`](docs/ENGINES.md), [`docs/SOURCES.md`](docs/SOURCES.md).
 
 ## Contributing
 
