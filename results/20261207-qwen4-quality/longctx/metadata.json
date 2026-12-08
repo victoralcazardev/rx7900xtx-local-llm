@@ -1,0 +1,38 @@
+{
+  "created": "2026-12-08T11:03:17+0000",
+  "runner": "./bench/depth_bench.py",
+  "server": "~/engines/avalon-2526ed9b4-rocm102-linux-rocm-gfx1100/llama-server",
+  "model": "~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf",
+  "context": 262144,
+  "depths": [
+    32000,
+    128000,
+    240000
+  ],
+  "docs_per_depth": 5,
+  "questions_per_doc": 4,
+  "variants": [
+    [
+      "q8q8",
+      true
+    ]
+  ],
+  "seed_base": 262024,
+  "temperature": 0,
+  "max_tokens": 200,
+  "thinking": false,
+  "ignore_eos": false,
+  "cache_prompt": true,
+  "power_cap": {
+    "path": "/sys/class/drm/card1/device/hwmon/hwmon3/power1_cap",
+    "power1_cap_w": 272.0,
+    "cards": [
+      {
+        "path": "/sys/class/drm/card1/device/hwmon/hwmon3/power1_cap",
+        "power1_cap_w": 272.0
+      }
+    ],
+    "expect_power_cap_w": 272.0,
+    "warnings": []
+  }
+}

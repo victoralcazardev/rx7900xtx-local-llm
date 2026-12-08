@@ -1,0 +1,10 @@
+{
+  "peak_process_vram_mib": 19615.6,
+  "peak_card_vram_mib": 21256.1,
+  "card_total_vram_mib": 24560.0,
+  "min_free_vram_mib": 3303.9,
+  "baseline_desktop_vram_mib": 785.0,
+  "max_edge_c": 70.0,
+  "max_hotspot_c": 91.0,
+  "max_evicted_bytes": 0
+}

@@ -1,0 +1,7 @@
+date=2026-12-08T11:03:17+00:00
+procs=none
+power1_cap=272000000
+vram_used_bytes=823177216
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,5Gi        19Gi       114Mi       6,3Gi        25Gi
+Inter:          31Gi       1,4Mi        31Gi
