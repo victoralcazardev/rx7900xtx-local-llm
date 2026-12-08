@@ -65,7 +65,13 @@ runtime libraries with **no** `libamdhip64.so.7` symlink to Arch's ROCm 10.1 pac
 controls across all 8 A-B-A cells (+8.39%/+3.30% prose pp, +4.30%/+5.13% prose tg, +5.74%/+1.61%
 code pp, +8.85%/+2.46% code tg; +4.97% mean), with bit-identical greedy parity, 16/16 needles
 (2K–240K), and 3,433 MiB free VRAM ([A-B-A](../results/20261208-avalon-rdna3-update/README.md));
-opt-in `GDN C64/F16/O16` is rejected (-11.36%/-4.13% code tg). Rollbacks:
+opt-in `GDN C64/F16/O16` is rejected (-11.36%/-4.13% code tg). **Prebuilt download** (published
+2026-12-08): GitHub release
+[`avalon-bd30fae5f-rocm10.2-gfx1100`](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases/tag/avalon-bd30fae5f-rocm10.2-gfx1100),
+`avalon-bd30fae5f-rocm10.2-gfx1100-linux-x64.tar.gz`, sha256
+`01906452549dba489593943fcafdfeb29218ad37c63bc7a6c4af1feb47f4cee1` (`RUNPATH` `$ORIGIN`, so the
+staged `libggml-hip.so` is `1511178cf32fd1ef48d0e00c786ec366671f291bb51010ac222fb482fe35fc9d`; no ROCm
+runtime bundled: provide ROCm 10.2.0 via `LD_LIBRARY_PATH` or `/opt/rocm/lib`). Rollbacks:
 `avalon-2526ed9b4-rocm102-linux-rocm-gfx1100` (ROCm 10.2) and
 `avalon-fb78456b1-linux-rocm-gfx1100` (ROCm 10.1).
 
