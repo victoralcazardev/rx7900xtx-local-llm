@@ -15,9 +15,10 @@ hash — the difference lives in the shared library, not the file hashed here.
 
 | Engine folder | Status | Commit / build | SHA256 (`llama-server`) |
 |---|---|---|---|
-| `avalon-2526ed9b4-rocm102-linux-rocm-gfx1100` | **Current** (`avalon` in `local.toml`, launcher default since 2026-12-07 for `qwen4-sc117-avalon` / `262k`; beats `fb78456b1` in A-B-A and wins the 3-engine shootout, [A-B-A](../results/20261207-qwen4-avalon-rocm102-mtp1207/README.md), [quality](../results/20261207-qwen4-quality/README.md), [shootout](../results/20261208-qwen4-3engine-shootout/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `2526ed9b4` (`2526ed9b4faa39dc1f18f681b567606d93229050`, 0.8.0-dev build 12442), own HIP-only build with side-by-side rootless ROCm 10.2.0 (`therock-dist-linux-gfx110X-all-10.2.0.tar.gz`, HIP `7.17.26434-0000000`, AMD clang 24 `bdc35841c9`), `FLASH_ATTN_EXT` 22/22 PASS, pure ROCm 10.2 runtime (no `libamdhip64.so.7` symlink) | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` (`libggml-hip.so` `4a5edd02d72da89c767a8a781f9e9181572f2ea3ab87fe5f925cc0543902602a`) |
+| `avalon-bd30fae5f-rocm102-linux-rocm-gfx1100` | **Current** (`avalon` in `local.toml`, launcher default since 2026-12-08 for `qwen4-sc117-avalon` / `262k`; beats `2526ed9b4` across all 8 A-B-A cells, 16/16 needles, [A-B-A](../results/20261208-avalon-rdna3-update/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `bd30fae5f` (`bd30fae5f2e1fe0d78cf3c3aba694ccdc6b8fbfe`, 0.8.0-dev build 12446), own HIP-only build with side-by-side rootless ROCm 10.2.0 (`therock-dist-linux-gfx110X-all-10.2.0.tar.gz`, HIP `7.17.26434-0000000`, AMD clang 24 `bdc35841c9`), `FLASH_ATTN_EXT` 22/22 PASS, `GATED_DELTA_NET` 98/98 PASS (default & `C64/F16/O16`), pure ROCm 10.2 runtime | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` (`libggml-hip.so` `043462d3c3b994c5651411e98a406f5aa3690a225a2c5c1c0bab9f9a48cc7727`) |
+| `avalon-2526ed9b4-rocm102-linux-rocm-gfx1100` | **Rollback (ROCm 10.2)** (launcher default 2026-12-07 to 2026-12-08 for `qwen4-sc117-avalon` / `262k`; beats `fb78456b1` in A-B-A and wins the 3-engine shootout, [A-B-A](../results/20261207-qwen4-avalon-rocm102-mtp1207/README.md), [quality](../results/20261207-qwen4-quality/README.md), [shootout](../results/20261208-qwen4-3engine-shootout/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `2526ed9b4` (`2526ed9b4faa39dc1f18f681b567606d93229050`, 0.8.0-dev build 12442), own HIP-only build with side-by-side rootless ROCm 10.2.0 (`therock-dist-linux-gfx110X-all-10.2.0.tar.gz`, HIP `7.17.26434-0000000`, AMD clang 24 `bdc35841c9`), `FLASH_ATTN_EXT` 22/22 PASS, pure ROCm 10.2 runtime (no `libamdhip64.so.7` symlink) | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` (`libggml-hip.so` `4a5edd02d72da89c767a8a781f9e9181572f2ea3ab87fe5f925cc0543902602a`) |
 | `avalon-fb78456b1-linux-rocm-gfx1100` | **Rollback (ROCm 10.1)** (launcher default 2026-12-06 to 2026-12-07; won the 2026-12-06 engine screen, [results](../results/20261206-qwen4-engine-screen/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `fb78456b1` (0.8.0-dev build 12437, newer than tag `qwen4-fixes-2026-12-05` = `ebeae3fda`), own build with `scripts/build_engine.py`, `GGML_CUDA_FA_QUANTS` including K `q8_0` + V `q4_0`, FLASH_ATTN_EXT 22/22 | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` |
-| `maya-qwen4moe-v1.2.6-linux-rocm-gfx1100` (not a llama.cpp build) | **Report-only challenger, not adopted** (tested 2026-12-08 at 262K; trails Avalon on decode/prefill and 15/16 needles, [shootout](../results/20261208-qwen4-3engine-shootout/README.md)) | [mw00/project-maya](https://github.com/mw00/project-maya) `v1.2.6` (`ed98d3cb`), ROCm 10.2.0 (`7.17.26434`), `LicenseRef-Maya-Attribution-1.0` (`v1.2.7` is Windows+NVIDIA only) | `cf508faa...` (`maya-qwen4moe`) |
+| `maya-qwen4moe-v1.2.6-linux-rocm-gfx1100` / `v1.2.8` (not a llama.cpp build) | **Report-only challenger, not adopted** (tested 2026-12-08 at 262K; `v1.2.6` trails Avalon and scores 15/16 needles; `v1.2.8` with `MAYA_Q4_GPU_SCALE=on` still trails by -54.4% pp / -27.8% tg at 33K, [shootout](../results/20261208-qwen4-3engine-shootout/README.md), [screen](../results/20261208-qwen4-round2-screen/README.md)) | [mw00/project-maya](https://github.com/mw00/project-maya) `v1.2.6` (`ed98d3cb`) & `v1.2.8` (`78a56599`), ROCm 10.2.0 (`7.17.26434`), `LicenseRef-Maya-Attribution-1.0` (`v1.2.7` is Windows+NVIDIA only) | `cf508faa...` (`v1.2.6`), `a8b1f192...` (`v1.2.8`) |
 | `strata-q4-lite-0.1.76-hip-rx7900` (not a llama.cpp build) | **Report-only challenger, not adopted** (tested 2026-12-08 at 262K; trails Avalon on decode/prefill with 17.4 GiB RSS and GPU pauses, [shootout](../results/20261208-qwen4-3engine-shootout/README.md)) | [Niko1221/Strata](https://github.com/Niko1221/Strata) `v0.2.28` prebuilt (`0.1.76`, `aa611eaf7274`), MIT, portable bundled ROCm 10.2 (`v0.2.29` / `0.1.77` is CUDA-only) | `353fc527...` (`strata`; tarball `ea4cbcc9...`) |
 | `llama-b13029-linux-rocm-gfx1100-kvmix` | Built 2026-12-06 for Qwen4, loses the engine screen (decode -32% to -68%) | b13029 / `abc7f6f2d`, own build with `scripts/build_engine.py`, no patch (mainline `GGML_CUDA_FA_QUANTS` replaces `pr30792-q5_1`), FLASH_ATTN_EXT 11/11 | `7794ba8d889be9afaac72ffcbdc8464602d7f7f3b809305a5c4bd407b05f4532` |
 | `llama-b11160-bin-ubuntu-rocm-10.0-x64` | **Current** (`hip` in `local.toml`) | b11160 / `70c4e1582`, official CI | `8c98a329346088d0cdd03195ae5864e29c9a8b11fc293397a723f8730e9492dc` |
@@ -47,7 +48,28 @@ result into a new engine folder, add the `libamdhip64.so.7` symlink and run the 
 ([`sop/update-engine.md`](sop/update-engine.md#build-a-new-engine)). The script is the current
 source of the flags; the sections below record each build's history and the flags that build used.
 
-### `avalon-2526ed9b4-rocm102-linux-rocm-gfx1100` (current `avalon` engine, 2026-12-07)
+### `avalon-bd30fae5f-rocm102-linux-rocm-gfx1100` (current `avalon` engine, 2026-12-08)
+
+[freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` commit `bd30fae5f`
+(`bd30fae5f2e1fe0d78cf3c3aba694ccdc6b8fbfe`, `0.8.0-dev` build `12446`), HIP-only build targeting
+`gfx1100` with a side-by-side rootless ROCm 10.2.0 distribution
+(`therock-dist-linux-gfx110X-all-10.2.0.tar.gz`, HIP `7.17.26434-0000000`, AMD clang 24
+`bdc35841c9`, cmake 4.5.1, no local patches, 8.7 min build). Checks: `FLASH_ATTN_EXT` 22/22 PASS,
+`GATED_DELTA_NET` 98/98 PASS in both default and
+`GGML_CUDA_GDN_C64=1 GGML_CUDA_GDN_F16=1 GGML_CUDA_GDN_O16=1` modes. Runtime: pure ROCm 10.2
+runtime libraries with **no** `libamdhip64.so.7` symlink to Arch's ROCm 10.1 package. SHA-256:
+`llama-server` `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` (same thin
+`-DGGML_BACKEND_DL=ON` front-end as `2526ed9b4` and `fb78456b1`), `libggml-hip.so`
+`043462d3c3b994c5651411e98a406f5aa3690a225a2c5c1c0bab9f9a48cc7727`. Adds four commits over
+`2526ed9b4` (`09af32eb0`, `e9062da17`, `c06045752`, `bd30fae5f`) and beats bracketing `2526ed9b4`
+controls across all 8 A-B-A cells (+8.39%/+3.30% prose pp, +4.30%/+5.13% prose tg, +5.74%/+1.61%
+code pp, +8.85%/+2.46% code tg; +4.97% mean), with bit-identical greedy parity, 16/16 needles
+(2K–240K), and 3,433 MiB free VRAM ([A-B-A](../results/20261208-avalon-rdna3-update/README.md));
+opt-in `GDN C64/F16/O16` is rejected (-11.36%/-4.13% code tg). Rollbacks:
+`avalon-2526ed9b4-rocm102-linux-rocm-gfx1100` (ROCm 10.2) and
+`avalon-fb78456b1-linux-rocm-gfx1100` (ROCm 10.1).
+
+### `avalon-2526ed9b4-rocm102-linux-rocm-gfx1100` (rollback `avalon` engine, 2026-12-07 to 2026-12-08)
 
 [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` commit `2526ed9b4`
 (`2526ed9b4faa39dc1f18f681b567606d93229050`, `0.8.0-dev` build `12442`), HIP-only build targeting
@@ -66,18 +88,19 @@ suite + 60/60 240K Spanish RULER; [quality](../results/20261207-qwen4-quality/RE
 
 ### Qwen4-35B-A3B report-only challengers (2026-12-08, not adopted)
 
-Measured head-to-head against `avalon-2526ed9b4` on the identical patched `SC117 IQ3_XXS` model at
-262K ([shootout](../results/20261208-qwen4-3engine-shootout/README.md)); neither cleared the
-promotion margin:
+Measured head-to-head against Avalon on the identical patched `SC117 IQ3_XXS` model at
+262K ([shootout](../results/20261208-qwen4-3engine-shootout/README.md),
+[screen](../results/20261208-qwen4-round2-screen/README.md)); none cleared the promotion margin:
 
-- **`maya-qwen4moe-v1.2.6-linux-rocm-gfx1100`**: [mw00/project-maya](https://github.com/mw00/project-maya)
-  `v1.2.6` (`ed98d3cb`), built with ROCm 10.2.0 (`7.17.26434`), `maya-qwen4moe` sha256 `cf508faa...`,
-  licensed under `LicenseRef-Maya-Attribution-1.0`. Report-only, not adopted (`v1.2.7` is a
-  Windows+NVIDIA compile fix only; Linux/Radeon code and speeds are unchanged).
+- **`maya-qwen4moe-v1.2.6-linux-rocm-gfx1100` & `v1.2.8`**: [mw00/project-maya](https://github.com/mw00/project-maya)
+  `v1.2.6` (`ed98d3cb`, sha256 `cf508faa...`) and `v1.2.8` (`78a56599`, sha256 `a8b1f192...`), built
+  with ROCm 10.2.0 (`7.17.26434`), licensed under `LicenseRef-Maya-Attribution-1.0`. Report-only, not
+  adopted (`v1.2.7` is a Windows+NVIDIA compile fix; `v1.2.8` `MAYA_Q4_GPU_SCALE=on` adds +25.4% 33K
+  prefill on 96 CUs but still trails Avalon `bd30fae5f` by -54.4% pp / -27.8% tg, early-stopped).
 - **`strata-q4-lite-0.1.76-hip-rx7900`**: [Niko1221/Strata](https://github.com/Niko1221/Strata)
   `v0.2.28` prebuilt (`0.1.76`, `aa611eaf7274`), tarball sha256 `ea4cbcc9...`, `strata` sha256
   `353fc527...`, MIT license, portable bundled ROCm 10.2 (`hipblaslt 100200`). Report-only, not
-  adopted (`v0.2.29` / `0.1.77` ships CUDA-only assets).
+  adopted (`v0.2.29` / `0.1.77` ships CUDA-only assets; `hip-rx7900` stays `0.1.76`).
 
 ### Official binaries (`bin-ubuntu-rocm-10.0-x64`, `bin-ubuntu-vulkan-x64`)
 

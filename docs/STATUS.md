@@ -19,9 +19,9 @@ stays as rollback ([`DECISIONS.md`](DECISIONS.md)).
   `8c10000e…`, 15.54 GB) + ISTA n-gram `Q8_0` (`537fac73…`, 21.76 GB, NVMe mmapped) +
   `mmproj-Qwen4-35B-A3B-BF16.gguf` (`93d26db1…`, CPU vision via `--no-mmproj-offload`, 0 MiB VRAM;
   [owner](models/qwen4.md)).
-- **Engine**: `avalon` = [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `2526ed9b4`
-  (0.8.0-dev build 12442, ROCm 10.2.0 `7.17.26434`, HIP-only, `FLASH_ATTN_EXT` 22/22 PASS; rollback
-  `fb78456b1` ROCm 10.1). [`ENGINES.md`](ENGINES.md).
+- **Engine**: `avalon` = [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `bd30fae5f`
+  (0.8.0-dev build 12446, ROCm 10.2.0 `7.17.26434`, HIP-only, `FLASH_ATTN_EXT` 22/22, `GATED_DELTA_NET`
+  98/98; rollbacks `2526ed9b4` ROCm 10.2, `fb78456b1` ROCm 10.1). [`ENGINES.md`](ENGINES.md).
 - Turning thinking off needs `chat_template_kwargs: {"enable_thinking": false}` in the request; without it
   Avalon answers HTTP 500 ("Conflicting thinking settings").
 
@@ -64,20 +64,22 @@ python3 scripts/launch.py            # default above; add --dry-run to print the
 
 ## Headline numbers
 
-Default `qwen4-sc117-avalon` / `262k` on Avalon `2526ed9b4` (ROCm 10.2.0), 272 W cap
-([ROCm 10.2 + MTP](../results/20261207-qwen4-avalon-rocm102-mtp1207/README.md),
+Default `qwen4-sc117-avalon` / `262k` on Avalon `bd30fae5f` (ROCm 10.2.0), 272 W cap
+([`bd30fae5f` A-B-A](../results/20261208-avalon-rdna3-update/README.md),
+[ROCm 10.2 + MTP](../results/20261207-qwen4-avalon-rocm102-mtp1207/README.md),
 [Stage 5 quality](../results/20261207-qwen4-quality/README.md),
 [vision](../results/20261208-qwen4-vision/README.md)):
 
-- Decode **125.1 / 117.0 tok/s** prose (**140–165 / 119–133** novel code, **146–152 / 163** copy), prefill
-  **4,213 / 3,972 tok/s** (code **4,502 / 4,024**) at 33K / 260K.
-- Stage 5 quality: coding suite **6/6** (1.8–2.9x faster than 27B), Spanish RULER **60/60 (100%)** at
-  32K/128K/240K (240K: 4,357 pp / 167.4 tg, 0 loops, 0 CJK leaks), GSM8K **186/192** (parity vs. 187/192),
-  needles **16/16**, **0/8** refusals.
-- Cache soak: **50/50** alternating A→B→A cycles (**97.7–100%** restore in **0.87 s** median, 0 hangs).
-- CPU vision (`--no-mmproj-offload`): 4-quadrant exact in **1.09 s**, **0 MiB** `mmproj` VRAM.
-- **20.3–21.3 GiB** card-wide at 262K (**3.2–3.8 GiB free**, `vram_gib = 20.1`); KV `q8_0`/`q8_0` is 3,474 MiB
-  ([stage 3](../results/20261206-qwen4-kv/README.md)).
+- `bd30fae5f` A-B-A at 33K / 259K: decode **130.6 / 121.7 tok/s** prose (**168.3 / 127.6** code), prefill
+  **4,778 / 4,268 tok/s** prose (**4,522 / 4,170** code), exact greedy parity vs. `2526ed9b4`, needles
+  **16/16** (2K–240K, 28/28 MTP accepted at 240K), **0** loops.
+- Quality & soak (`2526ed9b4`, bit-identical greedy parity on `bd30fae5f`): coding suite **6/6** (1.8–2.9x
+  faster than 27B), Spanish RULER **60/60 (100%)** at 32K/128K/240K (240K: 4,357 pp / 167.4 tg, 0 loops,
+  0 CJK leaks), GSM8K **186/192** (parity vs. 187/192), **0/8** refusals; **50/50** A→B→A soak cycles
+  (**97.7–100%** restore in **0.87 s** median, 0 hangs).
+- CPU vision (`--no-mmproj-offload`, `2526ed9b4`): 4-quadrant exact in **1.09 s**, **0 MiB** `mmproj` VRAM.
+- **21,127 MiB** (20.6 GiB) peak card-wide at 259K (**3,433 MiB** / **3.35 GiB** free, `vram_gib = 20.1`);
+  KV `q8_0`/`q8_0` is 3,474 MiB ([stage 3](../results/20261206-qwen4-kv/README.md)).
 
 ## Flags and why
 
@@ -89,7 +91,7 @@ Default `262k` profile ([`models.toml`](../models.toml); other setups: [`models/
 | `-ctk q8_0 -ctv q8_0` | KV 3,474 MiB at 262K; `q8_0`/`q4_0` saves 640 MiB with no decode gain and KLD cost ([stage 3](../results/20261206-qwen4-kv/README.md)) |
 | `--spec-type draft-mtp --spec-draft-n-max 2` | Embedded MTP 2026-12-07 `n=2` leads (148.0 mean tg); beats `n=1/3/4` and `-md Q8_0` (-18%) ([ROCm 10.2](../results/20261207-qwen4-avalon-rocm102-mtp1207/README.md)) |
 | `--cache-ram 6144` | Overrides auto-disable (34.7 > 31.3 GiB RAM): 50/50 A→B→A soak, 97.7–100% restore in 0.87 s median, 1.9–4.4 GiB `RssAnon`, 0 VRAM |
-| `-b 4096 -ub 4096` | Overrides `-b 2048 -ub 512`: 4,213 / 3,972 prose pp (4,502 / 4,024 code); `8192` fails 2 GiB free gate |
+| `-b 4096 -ub 4096` | Overrides `-b 2048 -ub 512`: 4,778 / 4,268 prose pp (4,522 / 4,170 code); `8192` fails 2 GiB free gate |
 | `--mmproj … --no-mmproj-offload` | CPU BF16 vision: 4-quadrant PNG exact in 1.09 s, 0 MiB `mmproj` VRAM, text decode unchanged ([vision](../results/20261208-qwen4-vision/README.md)) |
 | `--temp 1.0 --top-k 20 --min-p 0.0` | Qwen4 card (`top_p 0.95` is engine default, unset); `min_p 0.0` overrides 0.05 |
 | `-fa on -np 1 -ngl all --ctx-checkpoints 10 --metrics` | `[defaults].flags`: FlashAttention, single slot, all layers on GPU, 10 checkpoints, metrics |
@@ -105,7 +107,7 @@ Default `262k` profile ([`models.toml`](../models.toml); other setups: [`models/
 
 Execution order: [ENGINES-EXPERIMENTS.md](ENGINES-EXPERIMENTS.md).
 
-1. Publish GitHub release for Avalon `2526ed9b4` (ROCm 10.2.0) and repo snapshot ([publish-sync](sop/publish-sync.md)); optional 524K skipped by operator choice.
+1. Publish GitHub release for Avalon `bd30fae5f` (ROCm 10.2.0) and repo snapshot ([publish-sync](sop/publish-sync.md)); optional 524K skipped by operator choice.
 2. Confirm harness compaction in the next real session — [agent-traffic.md](measurements/agent-traffic.md#root-cause-speculative-compaction-on-the-local-slot-2026-10-03).
 3. Confirm `think-cap` on `262k-nib`; bisect report to nib#1 waits on user OK — [cap](../results/20261125-nib-reasoning-budget/README.md).
 4. 27B tuning stays paused; engine queue ([queue](ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29)).
