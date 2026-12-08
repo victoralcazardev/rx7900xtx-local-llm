@@ -47,6 +47,7 @@ default_profile = "262k"
 # Requests that turn thinking off need chat_template_kwargs.enable_thinking=false (Avalon rejects reasoning_effort alone).
 [models.qwen4-sc117-avalon]
 gguf = "Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf"
+mmproj = "Qwen4-35B-A3B-GSQ-RCO/mmproj-Qwen4-35B-A3B-BF16.gguf"
 backend = "avalon"
 mtp = true
 
@@ -60,7 +61,7 @@ context = 262144
 kv = ["q8_0", "q8_0"]
 spec_n_max = 2
 vram_gib = 20.1
-flags = ["--cache-ram", "6144", "-b", "4096", "-ub", "4096"]
+flags = ["--cache-ram", "6144", "-b", "4096", "-ub", "4096", "--no-mmproj-offload"]
 
 # ---------------------------------------------------------------------------
 # Qwen3.8-27B GSQ-RCO IQ3_S-mtp, stock ISTA-DASLab quant (native NextN head): the measured reference,

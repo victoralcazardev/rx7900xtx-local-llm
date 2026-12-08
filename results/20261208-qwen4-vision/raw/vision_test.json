@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-08T13:00:09+0000",
+  "desktop_vram_mib": 2197.2,
+  "proc_vram_idle_mib": 19223.3,
+  "proc_vram_post_vision_mib": 19286.4,
+  "proc_vram_delta_mib": 63.1,
+  "card_vram_idle_mib": 21542.1,
+  "card_vram_post_vision_mib": 21602.7,
+  "modalities": {
+    "vision": true,
+    "video": true,
+    "audio": false
+  },
+  "vision_wall_s": 1.085,
+  "vision_content": "- Top-left: red\n- Top-right: green\n- Bottom-left: blue\n- Bottom-right: yellow",
+  "vision_timings": {
+    "cache_n": 0,
+    "prompt_n": 121,
+    "prompt_ms": 889.209,
+    "prompt_per_token_ms": 7.348834710743801,
+    "prompt_per_second": 136.07599563207302,
+    "predicted_n": 24,
+    "predicted_ms": 192.892,
+    "predicted_per_token_ms": 8.386608695652173,
+    "predicted_per_second": 119.23770814756445,
+    "draft_n": 18,
+    "draft_n_accepted": 14
+  },
+  "post_vision_text_wall_s": 1.505,
+  "post_vision_text_timings": {
+    "cache_n": 0,
+    "prompt_n": 52,
+    "prompt_ms": 88.892,
+    "prompt_per_token_ms": 1.7094615384615384,
+    "prompt_per_second": 584.9795257165999,
+    "predicted_n": 256,
+    "predicted_ms": 1384.475,
+    "predicted_per_token_ms": 5.4293137254901955,
+    "predicted_per_second": 184.1853410137417,
+    "draft_n": 183,
+    "draft_n_accepted": 163
+  },
+  "server_log_excerpt": [
+    "0.58.059.675 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function correctly on grounding tasks",
+    "0.58.059.677 W load_hparams: if you encounter problems with accuracy, try adding --image-min-tokens 1024",
+    "0.58.549.999 I srv    load_model: loaded multimodal model, '~/models/Qwen4-35B-A3B-GSQ-RCO/mmproj-Qwen4-35B-A3B-BF16.gguf'"
+  ]
+}
