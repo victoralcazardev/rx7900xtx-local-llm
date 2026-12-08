@@ -1,0 +1,2 @@
+{"label": "g2a-copy", "depth": 26938, "prompt_tokens": 33001, "pp": 3429.0, "tg": 142.05, "gen": [161, 256], "tg_all": [135.15, 148.94], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "g2a-copy", "depth": 207500, "prompt_tokens": 259064, "pp": 3105.3, "tg": 151.27, "gen": [256, 256], "tg_all": [150.3, 152.24], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

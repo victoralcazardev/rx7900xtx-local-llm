@@ -1,0 +1,54 @@
+=== 2026-12-08T14:40:04+00:00 g1a-q8q8-ngld-all ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1116 (baseline: 1116)
+zram0_used_MiB: 2981 mem_avail_MiB: 26018
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,8Gi        17Gi        36Mi       8,1Gi        25Gi
+Inter:          31Gi       2,9Gi        28Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 2,9G  100
+=== 2026-12-08T14:41:46+00:00 g1b-q8q8-ngld-auto ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1122 (baseline: 1116)
+zram0_used_MiB: 3313 mem_avail_MiB: 25778
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       6,1Gi        22Gi        42Mi       3,7Gi        25Gi
+Inter:          31Gi       3,2Gi        28Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 3,2G  100
+=== 2026-12-08T14:44:36+00:00 g2a-speed ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1116 (baseline: 1116)
+zram0_used_MiB: 3666 mem_avail_MiB: 26539
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,3Gi        23Gi        29Mi       3,2Gi        25Gi
+Inter:          31Gi       3,6Gi        27Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 3,6G  100
+GATE2A_CHECK free_min_MiB=1526 zram_peak_delta_MiB=981
+FAIL-FAST [Gate 2A]: VRAM (1526 < 1536) or zram delta (981 > 4096) breached.
+=== 2026-12-08T14:54:54+00:00 g2b-cram4096 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 990 (baseline: 990)
+zram0_used_MiB: 3434 mem_avail_MiB: 26306
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,6Gi        21Gi        48Mi       4,3Gi        25Gi
+Inter:          31Gi       3,4Gi        27Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 3,4G  100
+CRAM4096_RESULT rc=2 zram_delta=11435 free_min_MiB=839
+SELECTED_CACHE_RAM=0
+=== 2026-12-08T14:59:08+00:00 g3-quality ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 2305 (baseline: 990)
+zram0_used_MiB: 5024 mem_avail_MiB: 26375
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       5,5Gi        24Gi        54Mi       1,8Gi        25Gi
+Inter:          31Gi       4,9Gi        26Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 4,9G  100

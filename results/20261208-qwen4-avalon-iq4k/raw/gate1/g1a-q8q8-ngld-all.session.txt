@@ -1,0 +1,3 @@
+desktop_vram_MiB=1116 zram_base_MiB=2981 ctv=q8_0 ngld=all fitt=1800
+ready_s=44 idle_vram_MiB=22793 proc_vram_MiB=21373 free_ready_MiB=1767 zram_ready_MiB=3481 zram_delta_ready_MiB=500 mem_avail_ready_MiB=5220 rss_anon_ready_MiB=20880 vmswap_ready_MiB=161 majflt_ready=14095
+peak_vram_MiB=22864 proc_vram_end_MiB=21391 free_min_MiB=1696 peak_zram_MiB=3724 zram_peak_delta_MiB=743 min_mem_avail_MiB=4509 peak_rss_anon_MiB=21425 peak_vmswap_MiB=392 majflt_end=24207 majflt_delta=10112

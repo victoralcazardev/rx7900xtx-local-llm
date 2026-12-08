@@ -1,0 +1,2 @@
+{"label": "g2a-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4784.4, "tg": 118.72, "gen": [256, 256], "tg_all": [119.09, 118.35], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "g2a-prose", "depth": 207500, "prompt_tokens": 259042, "pp": 3875.9, "tg": 115.68, "gen": [256, 256], "tg_all": [121.02, 110.34], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

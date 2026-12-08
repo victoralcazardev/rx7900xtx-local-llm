@@ -1,0 +1,3 @@
+desktop_vram_MiB=990 zram_base_MiB=3434 cache_ram=4096 fitt=2200
+ready_s=18 idle_vram_MiB=22399 proc_vram_ready_MiB=21034 zram_ready_MiB=3569 mem_avail_ready_MiB=5093 rss_anon_ready_MiB=20806 majflt_ready=13935
+peak_vram_MiB=23721 proc_vram_end_MiB=21061 free_min_MiB=839 peak_zram_MiB=14869 zram_peak_delta_MiB=11435 min_mem_avail_MiB=1295 peak_rss_anon_MiB=24783 peak_vmswap_MiB=9503 majflt_end=954835 majflt_delta=940900
