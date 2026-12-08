@@ -1,0 +1,20 @@
+{
+  "task": "CS6",
+  "seed": 1,
+  "completed": true,
+  "reason": null,
+  "turns": 13,
+  "wall_s": 20.6,
+  "usage": {
+    "prompt_tokens": 108039,
+    "completion_tokens": 2293
+  },
+  "tool_calls": {
+    "read_file": 12,
+    "run_tests": 3,
+    "edit_file": 1
+  },
+  "tests": true,
+  "score_rc": 0,
+  "pass": true
+}

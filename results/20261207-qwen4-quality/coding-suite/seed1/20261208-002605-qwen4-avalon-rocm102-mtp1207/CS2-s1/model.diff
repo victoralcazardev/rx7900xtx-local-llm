@@ -1,0 +1,95 @@
+diff --git a/docs/api.rst b/docs/api.rst
+index d4abb28..7b40a8e 100644
+--- a/docs/api.rst
++++ b/docs/api.rst
+@@ -170,6 +170,7 @@ These tools return summarized or aggregated data from an iterable.
+ .. function:: minmax(iterable, *[, key, default])
+ .. autofunction:: minmax(arg1, arg2, *args[, key])
+   :noindex:
++.. autofunction:: iequals
+ 
+ ----
+ 
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+index 6e44539..d1f36dd 100755
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -101,6 +101,7 @@ __all__ = [
+     'groupby_transform',
+     'ichunked',
+     'idft',
++    'iequals',
+     'ilen',
+     'interleave',
+     'interleave_evenly',
+@@ -5356,6 +5357,58 @@ def argmax(iterable, *, key=None):
+     return max(enumerate(iterable), key=itemgetter(1))[0]
+ 
+ 
++def iequals(*iterables):
++    """Return ``True`` if all iterables are equal, ``False`` otherwise.
++
++    Iterables are equal when they have the same length and yield equal
++    elements in the same order:
++
++        >>> iequals('abcd', 'abcd')
++        True
++        >>> iequals('abcd', 'bcde')
++        False
++        >>> iequals('abcd', 'ab')
++        False
++        >>> iequals('abcd', 'abcde')
++        False
++
++    With zero or one iterable, :func:`iequals` returns ``True``:
++
++        >>> iequals()
++        True
++        >>> iequals('abcd')
++        True
++
++    Elements are compared with ``==``, so iterables of equal-valued
++    elements of different types compare equal:
++
++        >>> iequals([1, 2], [1.0, 2 + 0j])
++        True
++
++    Each iterable is consumed at most once, and only until the first
++    mismatch is found.
++    """
++    if len(iterables) < 2:
++        return True
++
++    iterators = [iter(iterable) for iterable in iterables]
++    # A unique fill value, so that no real element can ever equal it.
++    missing = object()
++
++    for values in zip_longest(*iterators, fillvalue=missing):
++        first = values[0]
++        for value in values[1:]:
++            if first is missing:
++                if value is not missing:
++                    return False
++            elif value is missing:
++                return False
++            elif value != first:
++                return False
++
++    return True
++
++
+ def _extract_monotonic(iterator, indices):
+     'Non-decreasing indices, lazily consumed'
+     num_read = 0
+diff --git a/more_itertools/more.pyi b/more_itertools/more.pyi
+index 2f9569f..55acd1f 100644
+--- a/more_itertools/more.pyi
++++ b/more_itertools/more.pyi
+@@ -75,6 +75,7 @@ __all__ = [
+     'groupby_transform',
+     'ichunked',
+     'idft',
++    'iequals',
+     'ilen',
+     'interleave',
+     'interleave_evenly',

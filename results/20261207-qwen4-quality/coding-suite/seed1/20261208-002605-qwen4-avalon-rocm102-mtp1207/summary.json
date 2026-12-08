@@ -1,0 +1,101 @@
+{
+  "run": "20261208-002605-qwen4-avalon-rocm102-mtp1207",
+  "tasks": {
+    "CS1": {
+      "tests": 1,
+      "completed": 1,
+      "pass": 1,
+      "seeds": [
+        {
+          "seed": 1,
+          "tests": true,
+          "completed": true,
+          "pass": true,
+          "reason": null,
+          "turns": 12,
+          "wall_s": 31.8
+        }
+      ]
+    },
+    "CS2": {
+      "tests": 0,
+      "completed": 1,
+      "pass": 0,
+      "seeds": [
+        {
+          "seed": 1,
+          "tests": false,
+          "completed": true,
+          "pass": false,
+          "reason": "tests",
+          "turns": 17,
+          "wall_s": 108.7
+        }
+      ]
+    },
+    "CS3": {
+      "tests": 1,
+      "completed": 1,
+      "pass": 1,
+      "seeds": [
+        {
+          "seed": 1,
+          "tests": true,
+          "completed": true,
+          "pass": true,
+          "reason": null,
+          "turns": 14,
+          "wall_s": 33.6
+        }
+      ]
+    },
+    "CS4": {
+      "tests": 1,
+      "completed": 1,
+      "pass": 1,
+      "seeds": [
+        {
+          "seed": 1,
+          "tests": true,
+          "completed": true,
+          "pass": true,
+          "reason": null,
+          "turns": 8,
+          "wall_s": 112.3
+        }
+      ]
+    },
+    "CS5": {
+      "tests": 1,
+      "completed": 1,
+      "pass": 1,
+      "seeds": [
+        {
+          "seed": 1,
+          "tests": true,
+          "completed": true,
+          "pass": true,
+          "reason": null,
+          "turns": 22,
+          "wall_s": 47.8
+        }
+      ]
+    },
+    "CS6": {
+      "tests": 1,
+      "completed": 1,
+      "pass": 1,
+      "seeds": [
+        {
+          "seed": 1,
+          "tests": true,
+          "completed": true,
+          "pass": true,
+          "reason": null,
+          "turns": 13,
+          "wall_s": 20.6
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,101 @@
+diff --git a/docs/api.rst b/docs/api.rst
+index d4abb28..7b40a8e 100644
+--- a/docs/api.rst
++++ b/docs/api.rst
+@@ -170,6 +170,7 @@ These tools return summarized or aggregated data from an iterable.
+ .. function:: minmax(iterable, *[, key, default])
+ .. autofunction:: minmax(arg1, arg2, *args[, key])
+   :noindex:
++.. autofunction:: iequals
+ 
+ ----
+ 
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+index 6e44539..de1159a 100755
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -101,6 +101,7 @@ __all__ = [
+     'groupby_transform',
+     'ichunked',
+     'idft',
++    'iequals',
+     'ilen',
+     'interleave',
+     'interleave_evenly',
+@@ -5356,6 +5357,56 @@ def argmax(iterable, *, key=None):
+     return max(enumerate(iterable), key=itemgetter(1))[0]
+ 
+ 
++def iequals(*iterables):
++    """Return ``True`` if all of the *iterables* are equal, ``False``
++    otherwise.
++
++    Items are compared with ``==``, in order, and every iterable must have
++    the same length:
++
++        >>> iequals('abc', 'abc')
++        True
++        >>> iequals('abc', iter('abc'), ['a', 'b', 'c'])
++        True
++        >>> iequals('abc', 'acb')
++        False
++        >>> iequals('abc', 'ab')
++        False
++
++    Zero or one iterable is always equal:
++
++        >>> iequals()
++        True
++        >>> iequals(range(3))
++        True
++
++    Length differences are detected even when an item happens to compare
++    equal to the value used internally in place of a missing item, so no
++    item can mask a mismatch:
++
++        >>> iequals([1, 2], [1, 2, None])
++        False
++        >>> iequals([], [None])
++        False
++
++        >>> from unittest import mock
++        >>> iequals([], [mock.ANY])
++        False
++    """
++    if len(iterables) < 2:
++        return True
++
++    for items in zip_longest(*map(iter, iterables), fillvalue=_marker):
++        # A placeholder in any position means the iterables differ in length.
++        # Test for it with ``is`` so objects which compare equal to anything
++        # (like ``mock.ANY``) can't stand in for a missing item.
++        if any(item is _marker for item in items):
++            return False
++        if not all(items[0] == item for item in items[1:]):
++            return False
++    return True
++
++
+ def _extract_monotonic(iterator, indices):
+     'Non-decreasing indices, lazily consumed'
+     num_read = 0
+diff --git a/more_itertools/more.pyi b/more_itertools/more.pyi
+index 2f9569f..f87478c 100644
+--- a/more_itertools/more.pyi
++++ b/more_itertools/more.pyi
+@@ -75,6 +75,7 @@ __all__ = [
+     'groupby_transform',
+     'ichunked',
+     'idft',
++    'iequals',
+     'ilen',
+     'interleave',
+     'interleave_evenly',
+@@ -994,6 +995,7 @@ def argmin(
+ def argmax(
+     iterable: Iterable[_T], *, key: Callable[[_T], _U] | None = ...
+ ) -> int: ...
++def iequals(*iterables: Iterable[_T]) -> bool: ...
+ def extract(
+     iterable: Iterable[_T],
+     indices: Iterable[int],

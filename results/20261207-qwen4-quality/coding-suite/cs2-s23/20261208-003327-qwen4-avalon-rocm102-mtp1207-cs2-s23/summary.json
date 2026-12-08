@@ -1,0 +1,30 @@
+{
+  "run": "20261208-003327-qwen4-avalon-rocm102-mtp1207-cs2-s23",
+  "tasks": {
+    "CS2": {
+      "tests": 2,
+      "completed": 2,
+      "pass": 2,
+      "seeds": [
+        {
+          "seed": 2,
+          "tests": true,
+          "completed": true,
+          "pass": true,
+          "reason": null,
+          "turns": 12,
+          "wall_s": 95.9
+        },
+        {
+          "seed": 3,
+          "tests": true,
+          "completed": true,
+          "pass": true,
+          "reason": null,
+          "turns": 35,
+          "wall_s": 143.6
+        }
+      ]
+    }
+  }
+}

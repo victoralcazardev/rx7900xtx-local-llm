@@ -1,0 +1,18 @@
+rc=1
+----------------------------------------------------------------------
+Ran 930 tests in 8.384s
+
+OK (skipped=5)
+======================================================================
+FAIL: test_stub_docs_and_export (hidden_cs2.HiddenCS2.test_stub_docs_and_export)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tmp>/coding-suite-CS2-9m_8988j/hidden/hidden_cs2.py", line 14, in test_stub_docs_and_export
+    self.assertIn("iequals", names)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 'iequals' not found in {'always_iterable', 'sliced', 'stagger', 'nth_permutation', 'raise_', 'substrings_indexes', 'split_when', 'concurrent_tee', 'product_index', 'first', 'nth_prime', 'lstrip', 'collapse', 'map_reduce', 'minmax', 'combination_index', 'powerset_of_sets', 'interleave_evenly', 'zip_broadcast', 'synchronized', 'ilen', 'adjacent', 'is_sorted', 'interleave_randomly', 'distinct_combinations', 'nth_or_last', 'nth_combination_with_replacement', 'interleave', 'sample', 'always_reversible', 'split_at', 'consumer', 'windowed', 'derangements', 'value_chain', 'rstrip', 'repeat_each', 'unique_to_each', 'duplicates_everseen', 'exactly_n', 'join_mappings', 'one', 'constrained_batches', 'unique_in_window', 'gray_product', 'classify_unique', 'interleave_longest', 'partial_product', 'takewhile_inclusive', 'sort_together', 'doublestarmap', 'consecutive_groups', 'unzip', 'set_partitions', 'difference', 'map_except', 'groupby_transform', 'repeat_last', 'split_after', 'spy', 'extract', '_sample_counted', 'chunked', '_nth_prime_ub', 'outer_product', 'make_decorator', 'all_unique', 'last', 'ichunked', 'chunked_even', 'circular_shifts', 'only', 'map_if', 'distinct_permutations', 'combination_with_replacement_index', 'partitions', 'divide', 'idft', 'distribute', 'dft', 'filter_map', 'nth_product', 'zip_offset', '_sample_weighted', 'substrings', 'duplicates_justseen', 'iter_suppress', 'intersperse', 'mark_ends', 'split_into', 'longest_common_prefix', 'side_effect', 'locate', 'argmin', 'iterate', 'permutation_index', 'strictly_n', 'filter_except', 'strip', 'windowed_complete', 'split_before', 'replace', '_sample_unweighted', 'subfactorial', 'rlocate', 'count_cycle', 'argmax', 'padded', 'with_iter', 'random_ordered_range'}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+FAILED (failures=1)

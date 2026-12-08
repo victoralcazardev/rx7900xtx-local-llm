@@ -1,0 +1,105 @@
+diff --git a/docs/api.rst b/docs/api.rst
+index d4abb28..7b40a8e 100644
+--- a/docs/api.rst
++++ b/docs/api.rst
+@@ -170,6 +170,7 @@ These tools return summarized or aggregated data from an iterable.
+ .. function:: minmax(iterable, *[, key, default])
+ .. autofunction:: minmax(arg1, arg2, *args[, key])
+   :noindex:
++.. autofunction:: iequals
+ 
+ ----
+ 
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+index 6e44539..6319112 100755
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -101,6 +101,7 @@ __all__ = [
+     'groupby_transform',
+     'ichunked',
+     'idft',
++    'iequals',
+     'ilen',
+     'interleave',
+     'interleave_evenly',
+@@ -5356,6 +5357,60 @@ def argmax(iterable, *, key=None):
+     return max(enumerate(iterable), key=itemgetter(1))[0]
+ 
+ 
++def iequals(*iterables):
++    """
++    True if all iterables are equivalent, False otherwise.
++
++        >>> iequals('abc', 'abc')
++        True
++        >>> iequals('abc', 'bab')
++        False
++
++    The iterables are lazily evaluated, so all of them must have the
++    same elements in the same order and the same length.
++
++        >>> iequals('abc', 'abc', 'abc')
++        True
++        >>> iequals('abc', 'abc', 'abd')
++        False
++
++    Zero or one iterables are trivially equal.
++
++        >>> iequals()
++        True
++        >>> iequals('abc')
++        True
++
++    Unlike implementations based on ``zip_longest`` with a fill value,
++    this function does not rely on a sentinel that a real element could
++    equal, so ``None`` and other values are compared as-is.
++    """
++    iterators = [iter(iterable) for iterable in iterables]
++    if len(iterators) <= 1:
++        return True
++
++    first = iterators[0]
++    while True:
++        try:
++            value = next(first)
++        except StopIteration:
++            # The first iterable is exhausted; the others must be too.
++            for other in iterators[1:]:
++                try:
++                    next(other)
++                    return False
++                except StopIteration:
++                    pass
++            return True
++        for other in iterators[1:]:
++            try:
++                next_value = next(other)
++            except StopIteration:
++                return False
++            if next_value != value:
++                return False
++
++
+ def _extract_monotonic(iterator, indices):
+     'Non-decreasing indices, lazily consumed'
+     num_read = 0
+diff --git a/more_itertools/more.pyi b/more_itertools/more.pyi
+index 2f9569f..f87478c 100644
+--- a/more_itertools/more.pyi
++++ b/more_itertools/more.pyi
+@@ -75,6 +75,7 @@ __all__ = [
+     'groupby_transform',
+     'ichunked',
+     'idft',
++    'iequals',
+     'ilen',
+     'interleave',
+     'interleave_evenly',
+@@ -994,6 +995,7 @@ def argmin(
+ def argmax(
+     iterable: Iterable[_T], *, key: Callable[[_T], _U] | None = ...
+ ) -> int: ...
++def iequals(*iterables: Iterable[_T]) -> bool: ...
+ def extract(
+     iterable: Iterable[_T],
+     indices: Iterable[int],
