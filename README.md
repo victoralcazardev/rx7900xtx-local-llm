@@ -7,29 +7,29 @@ and reproducible benchmark evidence for one card, one server. Not a multi-GPU, C
 [![License: CC BY 4.0](https://img.shields.io/badge/docs%20license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 [![CI](https://github.com/victoralcazardev/rx7900xtx-local-llm/actions/workflows/ci.yml/badge.svg)](https://github.com/victoralcazardev/rx7900xtx-local-llm/actions/workflows/ci.yml)
 
-## Default setup (2026-12-06)
+## Default setup (2026-12-08)
 
 | Model | Quant | Engine | Context | Headline numbers |
 |---|---|---|---|---|
-| Qwen4-35B-A3B abliterated, SC117 | GSQ-RCO `IQ3_XXS` (15.54 GB) | [Avalon](https://github.com/freriadoc/Avalon) `fb78456b1` | 262,144, KV `q8_0`/`q8_0`, MTP `n=2`, `-b/-ub 4096`, `--cache-ram 6144` | **125.3 / 110.9 tok/s** decode prose (**134–138 / 119** code), **4,207 / 3,786 tok/s** prefill at 33K / 260K; GSM8K 48/48; needles 16/16; 0/8 refusals; **2.5–3.1 GiB VRAM free** |
+| Qwen4-35B-A3B abliterated, SC117 | GSQ-RCO `IQ3_XXS` MTP 2026-12-07 (15.54 GB) + CPU vision | [Avalon](https://github.com/freriadoc/Avalon) `2526ed9b4` (ROCm 10.2.0) | 262,144, KV `q8_0`/`q8_0`, MTP `n=2`, `-b/-ub 4096`, `--cache-ram 6144`, `--no-mmproj-offload` | **125.1 / 117.0 tok/s** prose (**140–165 / 119–133** code), **4,213 / 3,972 tok/s** pp at 33K / 260K; coding suite **6/6**; 240K RULER **60/60**; GSM8K **186/192**; needles **16/16**; **0/8** refusals; CPU vision **1.09 s** (0 VRAM); **3.2–3.8 GiB free** |
 
 ```bash
 python3 scripts/launch.py          # serves the default on http://127.0.0.1:8080, OpenAI-compatible
 python3 scripts/launch.py --dry-run  # print the command instead of running it
 ```
 
-Measured in four stages on this card (engine screen, quant gate, KV, clean flags):
-[stage 1](results/20261206-qwen4-engine-screen/README.md) ·
-[stage 2](results/20261206-qwen4-quant-gate/README.md) ·
-[stage 3](results/20261206-qwen4-kv/README.md) ·
-[stage 4](results/20261206-qwen4-flags-clean/README.md). Full flags and open questions:
-[`docs/STATUS.md`](docs/STATUS.md), [`docs/models/qwen4.md`](docs/models/qwen4.md).
+Measured on this card:
+[ROCm 10.2 + MTP](results/20261207-qwen4-avalon-rocm102-mtp1207/README.md) ·
+[Stage 5 quality](results/20261207-qwen4-quality/README.md) ·
+[3-engine shootout](results/20261208-qwen4-3engine-shootout/README.md) ·
+[CPU vision](results/20261208-qwen4-vision/README.md) (earlier stages: [`results/INDEX.md`](results/INDEX.md)).
+Full flags and open questions: [`docs/STATUS.md`](docs/STATUS.md), [`docs/models/qwen4.md`](docs/models/qwen4.md).
 
 ## Setups
 
 | Setup | Alias / profile | Role |
 |---|---|---|
-| Qwen4-35B-A3B abliterated (SC117) on Avalon | `qwen4-sc117-avalon` / `262k` | **default**: 111–125 tok/s prose, 119–138 code, 3,786–4,207 pp, 2.5–3.1 GiB free ([owner](docs/models/qwen4.md)) |
+| Qwen4-35B-A3B abliterated (SC117) on Avalon | `qwen4-sc117-avalon` / `262k` | **default**: 117–125 prose / 119–165 code tok/s, 3,972–4,213 pp, 6/6 coding, 60/60 240K RULER, 0-VRAM CPU vision, 3.2–3.8 GiB free ([owner](docs/models/qwen4.md)) |
 | Inkling-2-Mini abliterated (huihui-ai) on Nib | `inkling2-mini-huihui-nib` / `262k-nib` | rollback: 98–114 tok/s, 16.6 GiB with vision, GSM8K 47/48 ([owner](docs/models/inkling-2-mini.md)) |
 
 Launch with `python3 scripts/launch.py <alias> --profile <profile>` (one engine serves `:8080`, wired to
@@ -41,28 +41,31 @@ parked Qwen3.8-Flash-Next notes) remain documented in [`docs/STATUS.md`](docs/ST
 
 - **ROCm/HIP, not Vulkan:** generation is 2-3.5x faster here ([engines.md](docs/measurements/engines.md)).
 - **262K fits comfortably in 24 GB** with quantized KV: `q8_0`/`q8_0` on Qwen4 takes 3,474 MiB of KV and
-  leaves 2.5–3.1 GiB free at `-b 4096 -ub 4096`, while `--cache-ram 6144` restores 99.7% of a 180K prompt
-  after a side request in 0.32 s ([stage 4](results/20261206-qwen4-flags-clean/README.md),
+  leaves 3.2–3.8 GiB free at `-b 4096 -ub 4096` with 0-VRAM CPU vision (`--no-mmproj-offload`), while
+  `--cache-ram 6144` passes a 50-cycle A→B→A soak restoring 97.7–100% of a 180K prompt in 0.87 s median
+  ([ROCm 10.2 + MTP](results/20261207-qwen4-avalon-rocm102-mtp1207/README.md),
   [memory.md](docs/measurements/memory.md)).
-- **A vendor-port engine can double mainline:** on Qwen4-35B-A3B, Avalon decodes 116–109 tok/s where
-  llama.cpp b13029 manages 79–35 at 7.8K–259K, with 2.8 vs. 0.6 GiB of VRAM left
-  ([stage 1](results/20261206-qwen4-engine-screen/README.md)); `-b 4096 -ub 4096` pushes prefill +73–80%
-  to 3,786–4,207 tok/s.
+- **A vendor-port engine beats mainline and challengers:** on Qwen4-35B-A3B, Avalon `2526ed9b4` (ROCm 10.2.0)
+  decodes 125–165 / 117–133 tok/s and prefills 4,213 / 3,972 tok/s at 33K / 260K — ahead of llama.cpp
+  b13029 (79–35 tok/s), Project Maya `v1.2.6`, and Strata `0.1.76`
+  ([stage 1](results/20261206-qwen4-engine-screen/README.md),
+  [shootout](results/20261208-qwen4-3engine-shootout/README.md)).
 - **272 W cap:** ~6% prefill cost, hotspot 7-8 °C cooler ([thermals-power.md](docs/measurements/thermals-power.md)).
 
 ## Quick start
 
 Requires **Python 3.11+** (stdlib only) and the ROCm runtime.
 
-1. **Engine and model.** The default needs an Avalon `gfx1100` build and the SC117 GGUF (file 1 of 2) with
-   the ISTA n-gram table (file 2 of 2), every file on the NVMe:
+1. **Engine and model.** The default needs an Avalon `gfx1100` ROCm 10.2.0 build, the patched SC117 GGUF
+   (file 1 of 2), the ISTA `Q8_0` n-gram table (file 2 of 2), and the BF16 `mmproj` for CPU vision — all
+   on NVMe:
 
 ```bash
-python3 scripts/build_engine.py --repo https://github.com/freriadoc/Avalon --ref fb78456b1
+python3 scripts/build_engine.py --repo https://github.com/freriadoc/Avalon --ref 2526ed9b4
 ```
 
-   The two model files, their sha256 and the sampling are in [`docs/models/qwen4.md`](docs/models/qwen4.md);
-   prebuilt releases and download steps for the other engines are in [`docs/ENGINES.md`](docs/ENGINES.md).
+   Model files, sha256 hashes, and sampling live in [`docs/models/qwen4.md`](docs/models/qwen4.md); prebuilt
+   releases and build notes for engines live in [`docs/ENGINES.md`](docs/ENGINES.md).
 2. **Configure, check, launch:**
 
 ```bash
@@ -106,8 +109,8 @@ loaded; more in [launch-model.md](docs/sop/launch-model.md).
 |---|---|
 | GPU | AMD Radeon RX 7900 XTX, 24 GB (RDNA3, gfx1100), 272 W cap |
 | CPU / RAM | Ryzen 7 5700X (8C/16T), 32 GiB |
-| OS / runtime | CachyOS (Arch-based), Arch `hip-runtime-amd` 10.1 for HIP engines |
-| Engines | Avalon `fb78456b1` (default); Nib `1b74907` (rollback); older engines in [`ENGINES.md`](docs/ENGINES.md) |
+| OS / runtime | CachyOS (Arch-based); ROCm 10.2.0 (`7.17.26434`) side-by-side for Avalon; Arch `hip-runtime-amd` 10.1 for older HIP engines |
+| Engines | Avalon `2526ed9b4` (ROCm 10.2.0, default; rollback `fb78456b1`); Nib `1b74907` (rollback); older engines in [`ENGINES.md`](docs/ENGINES.md) |
 
 Every layer runs on the GPU, so CPU and RAM barely matter ([`hardware/`](docs/hardware/gpu-7900xtx.md)).
 
@@ -116,14 +119,14 @@ Every layer runs on the GPU, so CPU and RAM barely matter ([`hardware/`](docs/ha
 | Project / person | Link | What this repository takes |
 |---|---|---|
 | freriadoc | [Avalon](https://github.com/freriadoc/Avalon) | Qwen4-35B-A3B engine of the default setup |
-| SC117 | [Qwen4 abliterated GSQ-RCO](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF) | Abliterated `IQ3_XXS` of the default setup |
-| ISTA-DASLab | [Qwen4 GSQ-RCO](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) | GSQ-RCO quants and the Qwen4 `Q8_0` n-gram table |
+| SC117 | [Qwen4 abliterated GSQ-RCO](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF) | Abliterated `IQ3_XXS` and 2026-12-07 MTP patch |
+| ISTA-DASLab | [Qwen4 GSQ-RCO](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) | GSQ-RCO quants, `Q8_0` n-gram table, and BF16 `mmproj` |
 | Qwen | [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) | Base model |
 | ggml-org llama.cpp | [llama.cpp](https://github.com/ggml-org/llama.cpp) | Upstream engine base and `hip*` builds |
 | Chromadera, huihui-ai | [nib](https://github.com/Chromadera/nib), [huihui-ai](https://huggingface.co/huihui-ai) | Inkling-2-Mini rollback engine and abliterated GSQ-RCO quant |
-| AMD ROCm | [TheRock](https://github.com/ROCm/TheRock) | ROCm 10 build toolchain |
+| AMD ROCm | [TheRock](https://github.com/ROCm/TheRock) | ROCm 10.2.0 build toolchain and runtime |
 
-Credits for archived setups (`maya-ik2`, Strata, older Inkling/Qwen3.8 builds) live in
+Credits for archived and evaluated setups (Project Maya, Strata, `maya-ik2`, older builds) live in
 [`docs/ENGINES.md`](docs/ENGINES.md) and [`docs/SOURCES.md`](docs/SOURCES.md).
 
 ## Contributing

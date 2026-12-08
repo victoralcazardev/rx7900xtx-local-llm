@@ -7,14 +7,20 @@ Qwen4 line, the names that look like it, what may carry over from the Qwen3.8 pr
 [`../STATUS.md`](../STATUS.md); decision: [`../DECISIONS.md`](../DECISIONS.md). Steps that remain:
 [`../sop/new-model.md`](../sop/new-model.md#qwen4-day-one-checklist).
 
-## Status (2026-12-06): the Qwen4-35B-A3B default, stages 1-3 measured and adopted
+## Status (2026-12-08): the Qwen4-35B-A3B default, ROCm 10.2, Stage 5 PASS and 0-VRAM vision adopted
 
-- **Default since 2026-12-06**: `qwen4-sc117-avalon` / `262k` = `SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF`
-  `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf` (sha256 `2904df73…`, 15,537,914,144
-  bytes; file 2 of 2 is the ISTA n-gram table Q8_0, sha256 `537fac73…`) on **Avalon `fb78456b1`**, 262,144
-  context, KV `q8_0`/`q8_0`, embedded MTP `--spec-draft-n-max 2`, `--cache-ram 6144`, `-b 4096 -ub 4096`,
-  `vram_gib = 20.6`, card sampling (`temp 1.0`, `top_k 20`, `min_p 0.0`; `top_p 0.95` is the binary
-  default). Rollback: `inkling2-mini-huihui-nib` / `262k-nib`, still configured in `models.toml`.
+- **Default since 2026-12-06 (updated 2026-12-07/08)**: `qwen4-sc117-avalon` / `262k` =
+  `SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF` `IQ3_XXS` patched with the 2026-12-07 MTP update
+  (`e45bb952`, `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf`, sha256
+  `8c10000e...`; file 2 of 2 is the ISTA n-gram table `Q8_0`, sha256 `537fac73...`) +
+  `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` `mmproj-Qwen4-35B-A3B-BF16.gguf` (sha256 `93d26db1...`)
+  with `--no-mmproj-offload` (0-VRAM CPU vision) on **Avalon `2526ed9b4`** (b12442, ROCm 10.2.0;
+  rollback engine `fb78456b1` ROCm 10.1), 262,144 context, KV `q8_0`/`q8_0`, embedded MTP
+  `--spec-draft-n-max 2`, `--cache-ram 6144`, `-b 4096 -ub 4096`, `vram_gib = 20.1`, card sampling
+  (`temp 1.0`, `top_k 20`, `min_p 0.0`; `top_p 0.95` is the binary default). Supersedes the initial
+  2026-12-06 `fb78456b1` / Dec 6 unpatched (`2904df73...`, `vram_gib = 20.6`) baseline
+  ([2026-12-07/08 measurements](#measured-on-gfx1100-2026-12-0708-rocm-102-stage-5-3-engine-shootout-and-cpu-vision)).
+  Rollback model: `inkling2-mini-huihui-nib` / `262k-nib`, still configured in `models.toml`.
   Launch: `python3 scripts/launch.py` (alias `qwen4-sc117-avalon`, profile `262k`).
 - `Qwen/Qwen4-35B-A3B` and `Qwen/Qwen4-35B-A3B-FP8` were created 2026-12-03 (HF `createdAt`). It is
   neither the 27B nor the Flash class this doc prepared for: a 35B MoE, 3B active. No Qwen4 27B or
@@ -81,15 +87,31 @@ Evidence: [stage 1](../../results/20261206-qwen4-engine-screen/README.md), [stag
   stays a flag.
 - The fit math above was low: b13029 used 23,071 MiB against 20,585 projected.
 
+## Measured on gfx1100 (2026-12-07/08): ROCm 10.2, Stage 5, 3-engine shootout and CPU vision
+
+Supersedes the 2026-12-06 `fb78456b1` (ROCm 10.1) + Dec 6 baseline on `qwen4-sc117-avalon` / `262k`
+(272 W power cap, KV `q8_0`/`q8_0`, `-c 262144`, `--cache-ram 6144`, `-b 4096 -ub 4096`, embedded MTP
+`n=2`, ISTA `Q8_0` n-gram table mmapped from NVMe):
+
+| Wave | Scope | Headline numbers (33K · 260K unless noted) | VRAM / Host RAM | Quality & stability | Verdict |
+|---|---|---|---|---|---|
+| 3 ROCm 10.2 + MTP 1207 | **Avalon `2526ed9b4`** (ROCm 10.2.0) + SC117 MTP 2026-12-07 (`8c10000e...`) A-B-A vs. `fb78456b1` + Dec 6 | Prose **125.1 / 4,213** · **117.0 / 3,972** (+9.9%/+2.7% tg, +9.7%/+6.1% pp); code **140–165 / 4,502** · **119–133 / 4,024**; copy **146–152** · **163**; emb `n=2` **148.0** 4-cell mean vs. `-md Q8_0` (`09ee7bbe...`) `121.4` (-18.0% even `-ngld all`); `8192/8192` rejected (`2,036 MiB` free) | Card peak 20,781–21,014 MiB (**3,546–3,779 MiB free**, -848 MiB A-B-A); `vram_gib = 20.1`; `RssAnon` 1.9–4.4 GiB | 8/8 greedy bit-identical; **16/16** needles; **0/8** refusals; **186/192** GSM8K (vs. 187/192 baseline); **50/50** A→B→A soak (97.7–100% restore, 0.87 s med, 0 `#106`/`#110` hangs) | **adopted** ([Wave 3](../../results/20261207-qwen4-avalon-rocm102-mtp1207/README.md)) |
+| 4 Stage 5 quality | Coding suite (`bench/coding_suite.py`) + Spanish RULER (`bench/longctx_quality.py`, 32K/128K/240K) | Coding suite **1.8–2.9x faster** than 27B baseline; Spanish RULER 240K cold pp **4,357.2** / decode **167.4 tok/s** (11.5x pp / 5.8x tg over 27B) | Peak process VRAM 19,615.6 MiB (card 21,256.1 MiB, **3,303.9 MiB free**), 0 evicted | Coding suite **6/6** (`CS1/3/4/5/6` 1/1, `CS2` 2/3, 8/8 `--rescore`); Spanish RULER **60/60 (100%)** (20/20 each depth); **0 loops, 0 truncated, 0 CJK/Hanzi leaks** | **PASS** ([Stage 5](../../results/20261207-qwen4-quality/README.md)) |
+| 5 Shootout (Maya) | Project Maya `v1.2.6` (`ed98d3cb`, `maya-qwen4moe` HIP, best arm `emb-mtp`) | Prose 99.9 / 1,840 · 95.2 / 2,021 (-20.2%/-18.6% tg, -49%..-56% pp vs. Avalon); code 131.8 / 2,127 · 104.2 / 2,068; warm load 3.0 s (`v1.2.7` is Windows+NVIDIA only) | 22,126 MiB peak (2,434 MiB free); +1.75M `majflt` | **15/16** needles (missed 1 at 228K); 99.73% cache restore (3.04 s); tools PASS; 0 loops; `LicenseRef-Maya-Attribution-1.0` | report-only ([shootout](../../results/20261208-qwen4-3engine-shootout/README.md)) |
+| 5 Shootout (Strata) | Niko1221/Strata `0.1.76` (`v0.2.28`, `hip-rx7900`, `--spec 3`) | Prose 102.6 / 2,096 · 88.3 / 1,755 (-18%..-34% tg, -49%..-64% pp vs. Avalon); code 92.5 / 1,608 · 109.7 / 2,063; warm load 48.0 s (`v0.2.29`/`0.1.77` CUDA-only so far) | 21,766 MiB loaded (2,794 MiB free, 10,240/10,240 experts); **17.4 GiB host RSS** (+15–35 s GPU pauses) | **16/16** needles; 32K tools PASS; 0 loops; early-stopped per fail-fast rule | report-only ([shootout](../../results/20261208-qwen4-3engine-shootout/README.md)) |
+| 6A CPU vision | `mmproj-Qwen4-35B-A3B-BF16.gguf` (`93d26db1...`) + `--no-mmproj-offload` on Avalon `2526ed9b4` | Vision **1.09 s** wall (~0.72 s CPU encode, 119.2 tok/s decode); text-only MTP unchanged (**150.7 tok/s** smoke, **184.2 tok/s** coding prompt, 89.1% accept) | **0 MiB `mmproj` VRAM** (19,223 / 19,286 MiB process VRAM) | Exact 4-quadrant PNG description; `/props` `vision: true, video: true` | **adopted** ([vision](../../results/20261208-qwen4-vision/README.md)) |
+
+Optional `524k` profile trial was skipped at user request; 262,144 remains the configured and verified context window.
+
 ## Stage 4-6 status (2026-12-06)
 
 | Stage | State | Evidence |
 |---|---|---|
 | 4 Flags (`--cache-ram`, startup, `-ub`/`-b`, MTP `n`, n-gram) | **Clean rerun measured and adopted** (supersedes the VAAPI-contended [2026-12-06 sweep](../../results/20261206-qwen4-flags/README.md)). `--cache-ram 6144` restores 179,494/180,010 tokens (99.71%) in 0.32 s (1.37 s wall) vs. 84.4 s cold at 4.20 GiB `RssAnon` and 0 VRAM delta. `-b 4096 -ub 4096` raises prefill +72.6% / +80.3% (`4,207 / 3,786 tok/s` at 33K / 260K), decode `125.3 / 110.9 tok/s` prose (`134–138 / 119` novel code), 16/16 needles, 3.0 GiB free. MTP `n=2` beats `n=3/4` (-10..-24%) with byte-identical greedy output. `--no-warmup`/`-lm mmap` (56–57 s vs. 56–64 s) and n-gram stacking (+96–97% verbatim 260K copy, -5.4..-5.7% raw median 260K novel code) not adopted | [flags clean](../../results/20261206-qwen4-flags-clean/README.md) |
 | 5 Coding suite + 240K retrieval set | **Passed (2026-12-08, Avalon `2526ed9b4` ROCm 10.2.0 + MTP 2026-12-07).** Coding suite **6/6** vs. 27B baseline (`CS1/3/4/5/6` 1/1, `CS2` 2/3, 1.8–2.9x faster, 8/8 `--rescore`); Spanish RULER **60/60 (100%)** across 32K/128K/240K (20/20 each; 240K cold pp 4,357 tok/s, decode 167.4 tok/s, peak process VRAM 19,615.6 MiB / 3,303.9 MiB free); 0 loops, 0 truncated, 0 CJK/Hanzi leaks | [Stage 5 quality](../../results/20261207-qwen4-quality/README.md) |
-| 6 Alias, profile, default | **Wired:** `qwen4-sc117-avalon` / `262k` with backend `avalon`, `vram_gib = 20.6`, and winning stage-4 flags in `models.toml` (default since 2026-12-06). The Inkling `262k-nib` setup stays configured as rollback | [`../STATUS.md`](../STATUS.md), [`../DECISIONS.md`](../DECISIONS.md) |
+| 6 Alias, profile, default | **Wired (updated 2026-12-07/08):** `qwen4-sc117-avalon` / `262k` on Avalon `2526ed9b4` (ROCm 10.2.0), patched SC117 `IQ3_XXS` MTP 2026-12-07 (`8c10000e...`), `mmproj-Qwen4-35B-A3B-BF16.gguf` + `--no-mmproj-offload`, `vram_gib = 20.1` (supersedes the 2026-12-06 `fb78456b1` / `vram_gib = 20.6` wiring). The Inkling `262k-nib` setup stays configured as rollback | [`../STATUS.md`](../STATUS.md), [`../DECISIONS.md`](../DECISIONS.md) |
 
-Open: stage 5 quality gates on `qwen4-sc117-avalon` (coding suite vs. 27B baseline 6/6, and 240K Spanish RULER retrieval), optional 0-VRAM CPU vision (`mmproj` + `--no-mmproj-offload`), guarded `524k` trial, and ROCm 10.2.0 Avalon rebuild + release.
+Closed on 2026-12-07/08: ROCm 10.2.0 Avalon `2526ed9b4` + MTP 2026-12-07 adopted, Stage 5 quality gates passed (coding suite 6/6, Spanish RULER 60/60, 0 CJK leaks), 3-engine shootout completed (Avalon stays default over Maya `v1.2.6` and Strata `0.1.76`), and 0-VRAM CPU vision adopted. Optional `524k` trial was skipped at user request.
 
 ## Setup audit (2026-12-06 evening)
 
@@ -105,7 +127,7 @@ Audit of the live `qwen4-sc117-avalon` / `262k` logs, Avalon `fb78456b1` source,
 
 ## Runtime gotchas and memory placement (2026-12-07/08)
 
-Hard-won findings from ROCm 10.2 tuning and the 3-engine 262K evaluation on this 24 GB GPU / 31.25 GiB host ([Wave 3](../../results/20261207-qwen4-avalon-rocm102-mtp1207/README.md)):
+Hard-won findings from ROCm 10.2 tuning and the 3-engine 262K evaluation on this 24 GB GPU / 31.25 GiB host ([Wave 3](../../results/20261207-qwen4-avalon-rocm102-mtp1207/README.md), [3-engine shootout](../../results/20261208-qwen4-3engine-shootout/README.md)):
 
 - **Weight and n-gram placement across engines** (all three fit the ~14 GiB `SC117 IQ3_XXS` body + ~3.4 GiB 262K 8-bit KV in VRAM; only the 21.76 GB `Q8_0` n-gram table stays off-GPU on NVMe):
   - **Avalon (`2526ed9b4`, ROCm 10.2)**: maps shard 2 lazily (`mmap`) so Linux serves hot pages from page cache (`+18..+20 majflt` delta), keeping anonymous RAM low (`1.9–4.4 GiB RssAnon` with `--cache-ram 6144`).
@@ -230,9 +252,10 @@ with its own card sampling and a `--fit` check.
 
 ```toml
 [models.qwen4-sc117-avalon]
-gguf = "Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf"
+gguf = "Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf"
+mmproj = "Qwen4-35B-A3B-GSQ-RCO/mmproj-Qwen4-35B-A3B-BF16.gguf"
 backend = "avalon"
-mtp = true                                       # embedded MTP layer (Q4_K in the file)
+mtp = true                                       # embedded MTP layer (Q4_K, 2026-12-07 patch)
 
 [models.qwen4-sc117-avalon.sampling]
 temp = 1.0                                       # Qwen4 card
@@ -243,8 +266,8 @@ min_p = 0.0                                      # reasoned exception: llama.cpp
 context = 262144
 kv = ["q8_0", "q8_0"]
 spec_n_max = 2
-vram_gib = 20.6
-flags = ["--cache-ram", "6144", "-b", "4096", "-ub", "4096"]
+vram_gib = 20.1
+flags = ["--cache-ram", "6144", "-b", "4096", "-ub", "4096", "--no-mmproj-offload"]
 ```
 
 ## How to re-check
