@@ -1,0 +1,80 @@
+[
+  {
+    "label": "maya-v128-default",
+    "scale": "off",
+    "desktop_vram_MiB": 1772,
+    "power1_cap": "272000000",
+    "ready_s": 14.0,
+    "ready": true,
+    "rc_33k": 0,
+    "rows_33k": [
+      {
+        "label": "maya-v128-default",
+        "depth": 26938,
+        "prompt_tokens": 32979,
+        "pp": 1739.0,
+        "tg": 92.8,
+        "gen": [
+          256,
+          256
+        ],
+        "tg_all": [
+          100.7,
+          84.9
+        ],
+        "mtp": [
+          null,
+          null
+        ],
+        "accept": [
+          null,
+          null
+        ],
+        "loops": 0,
+        "timing_source": "timings"
+      }
+    ],
+    "early_stop": "33K clearly trails Avalon bd30fae5f (4,778 pp / 130.6 tg)",
+    "peak_vram_MiB": 22328,
+    "free_vram_MiB": 2232
+  },
+  {
+    "label": "maya-v128-scale-on",
+    "scale": "on",
+    "desktop_vram_MiB": 1778,
+    "power1_cap": "272000000",
+    "ready_s": 66.0,
+    "ready": true,
+    "rc_33k": 0,
+    "rows_33k": [
+      {
+        "label": "maya-v128-scale-on",
+        "depth": 26938,
+        "prompt_tokens": 32979,
+        "pp": 2181.2,
+        "tg": 94.3,
+        "gen": [
+          256,
+          256
+        ],
+        "tg_all": [
+          96.1,
+          92.5
+        ],
+        "mtp": [
+          null,
+          null
+        ],
+        "accept": [
+          null,
+          null
+        ],
+        "loops": 0,
+        "timing_source": "timings"
+      }
+    ],
+    "early_stop": "33K clearly trails Avalon bd30fae5f (4,778 pp / 130.6 tg)",
+    "peak_vram_MiB": 22261,
+    "free_vram_MiB": 2299
+  }
+]
