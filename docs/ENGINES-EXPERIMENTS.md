@@ -8,6 +8,27 @@ hypothesis review, fork vs. upstream, dated version checks, and the closed queue
 [`archive/engines-experiments-2026.md`](archive/engines-experiments-2026.md); headings below that point there
 keep older links working.
 
+## Qwen4 speed backlog (2026-12-09, waiting on upstream)
+
+Not urgent: the default `qwen4-sc117-avalon` / `262k` stays as is while engines and quants mature. Re-check the
+triggers at each [upstream watch](sop/upstream-watch.md); start an item only when its trigger fires. Baseline at
+259K: 121.7 prose / 127.6 code tok/s, about 39% of the 309.1 tok/s decode ceiling
+([qwen4.md](models/qwen4.md)). Sources and dates:
+[SOURCES-upstream](SOURCES-upstream.md#qwen4-speed-research-strata-rdna3-dflash2-and-low-ram-strata-2026-12-09).
+Gains below are estimates from third-party data, not local results. A single-stream 10x is out of reach (bandwidth
+ceiling); a realistic software target is 1.1-1.4x at 259K (reviewed by a four-model council on 2026-12-09).
+
+| # | Item | Expected at 259K | Certainty | Effort | Trigger to start | Gate to adopt |
+|---|---|---|---|---|---|---|
+| B1 | Profile one Avalon decode step at 259K (rocprof / ggml timers: FA/KV, MoE, draft head, launches) plus a PLE `majflt` check with `--cache-ram 0` | 0% (picks B4 vs. B2 vs. B3) | high | 0.5 day | before any of B2-B4 | n/a |
+| B2 | DFlash2 drafter on Avalon. First a ~2 h probe on a stock llama.cpp build with `#33695` (acceptance in tok/step and VRAM at 150-259K on real coding traces, SC117 IQ3_XXS); port to Avalon only if the probe passes | vs. MTP `n=2`: code -20..+40%, prose likely negative without an MTP fallback (`#33695` compares against no speculation, and the prose probe accepted 17%) | low | probe 2 h; port 3-5 days + rebases | `#33695` merged, or Avalon ships Qwen4 DFlash2 | probe: code >=3.0 tok/step at >=200K and >=2 GiB VRAM free; adopt: +15% turn wall time on replayed sessions, exact greedy parity, no prose regression or a per-request MTP fallback |
+| B3 | D256 FlashAttention staging (llama.cpp `#31761`) on Avalon with `q8_0` KV | +5-10% | medium | ~1 day | merged upstream or in Avalon | A-B-A +3%, exact parity |
+| B4 | Reduced MTP draft vocabulary (llama.cpp `#31031`); moot if B2 replaces MTP | +5-11% | medium | ~1 day | merged upstream or in Avalon, and B2 not adopted | A-B-A +3%, 2-turn replay parity |
+| B5 | Strata-rdna3 + DFlash2 at a 270,336 window (`--resident-experts`, no `--kv-grow`); full plan in local `odd/plans/` | +30-85% on a 128 GB host; no evidence on 32 GB | low | 3-5 days, 60-85 GB disk | `TODO(q4ctx)` closed (exactness), plus a <=32 GB Qwen4 DFlash2 report | end-to-end turn wall time >=1.5x Avalon on replayed sessions, turn-2 reuse >=99%, no stall >1 s, teacher-forced logit check |
+| B6 | New abliterated quant whose experts hit Avalon's FP16 WMMA MoE prefill kernel (`moe-f16.cu`) and fits 31.25 GiB RAM | prefill +, quality + | medium | 1 day | HF release | standard six gates |
+| H1 | Hardware: +32 GB RAM (64 GB host) | cheap enabler, speed unproven: unlocks B5 at 270K and `Avalon-IQ4K` (quality; TRIED: viable on >=64 GB); no 64 GB Strata 256K number exists | high for fit, low for speed | purchase | user decision | re-run B5 and the IQ4K trial |
+| H2 | Hardware: second RX 7900 XTX | largest evidenced speed lever, unverified on our stack: Strata TP 279.2 / 312.6 tok/s at 256K (maintainer, 2 GPUs, all experts resident to 512K) | medium | purchase | user decision | B5 gates on 2 GPUs |
+
 ## Experiment queue (2026-11-29)
 
 The execution order now. Replaces the [2026-10-18 plan](#current-plan-2026-10-18) as the current order; that plan's

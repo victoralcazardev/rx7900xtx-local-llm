@@ -106,7 +106,8 @@ Execution order: [ENGINES-EXPERIMENTS.md](ENGINES-EXPERIMENTS.md).
 1. Publish GitHub release for Avalon `bd30fae5f` (ROCm 10.2.0) and repo snapshot ([publish-sync](sop/publish-sync.md)); optional 524K skipped by operator choice.
 2. Confirm harness compaction in the next real session — [agent-traffic.md](measurements/agent-traffic.md#root-cause-speculative-compaction-on-the-local-slot-2026-10-03).
 3. Confirm `think-cap` on `262k-nib`; bisect report to nib#1 waits on user OK — [cap](../results/20261125-nib-reasoning-budget/README.md).
-4. 27B tuning stays paused; engine queue ([queue](ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29)).
+4. Qwen4 speed: no urgent work; backlog B1-B6/H1-H2 waits on upstream triggers — [backlog](ENGINES-EXPERIMENTS.md#qwen4-speed-backlog-2026-12-09-waiting-on-upstream).
+5. 27B tuning stays paused; engine queue ([queue](ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29)).
 
 ## Current profile
 
