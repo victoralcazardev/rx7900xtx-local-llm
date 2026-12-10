@@ -43,6 +43,40 @@
    other than `<think>`/channels already covered (check `tokenizer.chat_template` with
    `gguf_info.py`) — document it in `AGENTS.md` before changing anything.
 
+   **Every harness, every time.** When a new default is adopted (or a window changes), confirm the
+   wiring in all harnesses `local.toml [harness]` lists, then run `check-sync.py`:
+
+   | Harness | Config | Provider + model id | Window key |
+   |---|---|---|---|
+   | Gentle Shell | `~/.gentle-shell/agent/models.json` | `local-262k` / `local-262k` | `contextWindow` |
+   | omp | `~/.omp/agent/models.yml` | `local-262k` / `local-262k` | `contextWindow` |
+   | Hermes Agent | `~/.hermes/config.yaml` | `local-262k` / `local-262k` | `context_length` |
+   | Hermes Agent on another host | its `~/.hermes/config.yaml` | same, `api` = this PC's LAN/VPN address | `context_length` |
+
+   Hermes entry (under `providers:`; its default `model:` stays untouched, the local model is picked per
+   session with `/model custom:local-262k:local-262k` or `hermes chat --provider local-262k -m local-262k`):
+
+   ```yaml
+   providers:
+     local-262k:
+       name: Local :8080 (262K window)
+       api: http://127.0.0.1:8080/v1   # another host: this PC's address (prefer the IP over a VPN hostname)
+       transport: chat_completions
+       discover_models: false
+       default_model: local-262k
+       models:
+         local-262k:
+           context_length: 262144
+           reasoning_efforts: [low, high, xhigh]   # from /props chat_template_caps.reasoning_effort_levels
+   ```
+
+   Model-agnostic ids mean a new default at the same window needs no harness edit; recheck only
+   `reasoning_efforts` (compare with `curl -s localhost:8080/props`) and the window. Hermes Desktop
+   connected to a remote Hermes (SSH or remote mode) reads that host's config, which `check-sync.py`
+   cannot see: list such hosts as comments in `local.toml` and verify each with
+   `ssh <host> 'hermes chat -q "Reply OK" --oneshot --provider local-262k -m local-262k'` (server up).
+   Back up `config.yaml` before editing; a running gateway picks the entry up in new sessions.
+
 7. **Hill-climb the speed** once it fits and answers: exact tensor bytes per group with
    `python3 scripts/gguf_bytes.py --alias <alias>` and a `scripts/ceiling.py` profile against
    [`ceilings.md`](../measurements/ceilings.md) show where the headroom is; then follow the lever

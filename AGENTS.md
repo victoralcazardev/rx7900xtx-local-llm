@@ -69,4 +69,4 @@ Cutting an official release is part of adopting a new default model or engine, n
 
 ## Coding-agent harness (optional)
 
-Wire one `local-262k` provider (`contextWindow` 262144, or the target's `context_window` in `local.toml`) on `[defaults].port` (8080); `launch.py` picks the alias. Larger profiles use optional window-named entries (`local-315k`, `local-524k`), never model names. `check-sync.py` validates this only when `local.toml` defines `[harness]`.
+Wire one `local-262k` provider (`contextWindow` 262144, or the target's `context_window` in `local.toml`) on `[defaults].port` (8080); `launch.py` picks the alias. Larger profiles use optional window-named entries (`local-315k`, `local-524k`), never model names. `check-sync.py` validates this only when `local.toml` defines `[harness]`. Wiring a new default covers every harness, Hermes Agent included (`docs/sop/new-model.md` step 6).

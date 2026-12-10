@@ -89,7 +89,8 @@ shorthand for the `launch.py` invocation below.
 
 4. **In your coding-agent harness (if any), select the provider printed in step 2**
    (`local-262k`; every configured profile is at most 262,144). A harness doesn't know the model alias, only the
-   `:8080` endpoint — see `AGENTS.md`.
+   `:8080` endpoint — see `AGENTS.md`. In Hermes Agent (CLI, Telegram, Desktop):
+   `/model custom:local-262k:local-262k`, which switches only that session.
 
 ## How to verify
 

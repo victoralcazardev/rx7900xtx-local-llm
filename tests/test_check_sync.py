@@ -227,6 +227,30 @@ class TestHarnessEntries(unittest.TestCase):
             self.assertEqual(len(entries), 1)
             self.assertEqual(check_sync.validate_harness("t", entries), [])
 
+    def test_reads_hermes_style_mapping_target(self):
+        # Hermes Agent: models is a mapping keyed by id, window under context_length, URL under api.
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "config.json"
+            path.write_text(json.dumps({
+                "providers": {
+                    "local-262k": {
+                        "api": "http://127.0.0.1:8080/v1",
+                        "models": {"local-262k": {"context_length": 262144}},
+                    },
+                    "remote": {"api": "https://example.com/v1"},
+                }
+            }))
+            target = {"name": "t", "path": str(path), "format": "json", "root": [],
+                      "base_url_key": "api", "context_key": "context_length"}
+            entries, error = check_sync._harness_entries(target)
+            self.assertIsNone(error)
+            self.assertEqual(entries, [("local-262k", "local-262k", 262144,
+                                        "http://127.0.0.1:8080/v1")])
+            self.assertEqual(check_sync.validate_harness("t", entries), [])
+
     def test_missing_file_reports_error(self):
         target = {"name": "t", "path": "/no/such/file.json", "format": "json", "root": []}
         entries, error = check_sync._harness_entries(target)

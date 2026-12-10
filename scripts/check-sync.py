@@ -99,10 +99,15 @@ def _harness_entries(target: dict):
     for key in target.get("root", []):
         data = (data.get(key) or {})
     base_url_key = target.get("base_url_key", "baseUrl")
+    context_key = target.get("context_key", "contextWindow")
     out = []
     for pid, prov in (data.get("providers") or {}).items():
-        for mdl in prov.get("models", []):
-            out.append((pid, mdl["id"], mdl.get("contextWindow"), prov.get(base_url_key, "")))
+        models = prov.get("models") or []
+        # Pi/omp list models as [{id, ...}]; Hermes Agent maps id -> settings.
+        if isinstance(models, dict):
+            models = [{"id": mid, **(cfg or {})} for mid, cfg in models.items()]
+        for mdl in models:
+            out.append((pid, mdl["id"], mdl.get(context_key), prov.get(base_url_key, "")))
     return out, None
 
 

@@ -34,4 +34,7 @@ maya = ""  # optional: GodGMN maya-inkling-mini hip-port checkout with build-ik2
 # targets = [
 #   { name = "example", path = "~/.example/agent/models.json", format = "json",
 #     root = [], base_url_key = "baseUrl" },
+#   # Hermes Agent: models keyed by id, window under context_length, URL under api.
+#   { name = "hermes", path = "~/.hermes/config.yaml", format = "yaml", root = [],
+#     base_url_key = "api", context_key = "context_length" },
 # ]
