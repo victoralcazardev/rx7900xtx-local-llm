@@ -274,6 +274,42 @@ new-model bring-up, read its `CHANGELOG.md` since the commit pinned above, recor
 | A short benchmark promised +27% decode; real generation gave +2% | `README.md` | 2026-11-21 | source-checked (no setup given in the README) | Consistent with our policy of 240K pairs and real traffic ([`BENCHMARK-FORMAT.md`](BENCHMARK-FORMAT.md)) |
 | A drafter change matched on 4,400 tokens of the first turn and broke the second turn | `README.md` | 2026-11-21 | hypothesis for llama.cpp MTP | None; argues for multi-turn checks in [`speculative.md`](measurements/speculative.md) |
 
+## lxe/inference-optimization (2026-12-10)
+
+[lxe/inference-optimization](https://github.com/lxe/inference-optimization) @ `65bb10922f3231241ebd85b4c6dafe33e46e41bb`
+(created 2026-12-09, CC0 1.0) is a Markdown-first library of inference techniques: one file per technique under
+`techniques/<category>/<id>.md` across 19 categories, each with YAML frontmatter (hardware, model features, and every
+project that reports it with status, date and result), the mechanism, a results table, the tradeoffs and the lineage.
+The `browser/` directory is a React + Vite app over a SQLite FTS5 index with a search UI and an API. Its `AGENTS.md`
+defines the contribution path: extend an existing entry or add `techniques/<category>/<kebab-id>.md`, then validate
+with `node scripts/link-references.mjs`, `npm test` and `npm run build`.
+
+It aggregates dsx, q4x, qfnx, q38x, pocket-engine, Strata, HyperQwen, Maya and Xolotl, and it cites the
+[alesha-pro playbook](#inference-optimization-playbook-2026-11-22) as lineage: the two overlap, this is not a fork of
+it. Unlike the playbook it carries native gfx1100/ROCm entries and Qwen4 ones (QSA, GDN, PLE, MTP, the 248,320-id
+vocabulary), so it is the other half of the same reading list, not a replacement.
+
+**How to use it here.** Every number in it is third-party, so each entry arrives as a `hypothesis` for this setup:
+what transfers is the mechanism and the test design, never the value. Read the entry, keep its own verdict, then
+check [`TRIED.md`](TRIED.md) before proposing anything. The table is the triage of what it says we could apply today.
+
+| Entry | Claim | Verdict for this setup |
+|---|---|---|
+| `techniques/speculative/truncated-draft-vocabulary-head.md` | Draft logits over ~40-65K ids instead of 248,320: q4x reports 99.86% held-out coverage on Qwen4, HyperQwen a 40K head at MTP-4 lifting 66/79 -> 78/99 tok/s (RTX 3090), and a language-mismatched list cost ~45% of Russian throughput | Applies with engine work: Avalon's `--spec-draft-vocab` cuts a separate `-md` MTP file only and silently ignores the embedded head ([levers](SOURCES-upstream.md#qwen4-improvement-levers-and-contribution-routes-2026-12-10-deep-scout)); that is backlog B7 |
+| `techniques/gemm-gemv/dequant-then-cublas-prefill.md`, `techniques/gemm-gemv/mmq-int8-tensor-core-gguf-gemm.md`, `techniques/quant-weights/ggml-iq-codebook-expert-kernels.md` | Dequantize IQ experts to F16 and run a tensor-core GEMM instead of a codebook matvec: dsx cut a 3,000-token prefill from 10.5 to 7.68 s on 2 × RTX 3090 | Applies with engine work: route `IQ3_XXS`/`IQ3_S` experts into Avalon's FP16 WMMA MoE kernel; it closes the same gap from the kernel side that backlog B8 closes from the file side |
+| `techniques/gemm-gemv/hipblaslt-tuning-override-table.md:153-155` | `gfx1100-hipblaslt-100500` override table, RX 7900 XTX on ROCm 10.2, 131,071-token prompt: 926 -> 1,687 tok/s prefill (Strata) | Applies only if Avalon routes its prefill GEMMs through hipBLASLt (unverified); check that before spending a session |
+| `techniques/attention-kernels/indexer-block-scorer-queries-in-registers.md:104-109` | RX 7900 XTX: +10-13% prefill at 131K and +22% at 240K, no repeatable end-to-end gain, behind an opt-in flag | Engine work in Avalon's QSA indexer, low priority: its own numbers show no end-to-end gain |
+| `techniques/attention-kernels/sparse-indexer-reuse-across-draft-steps.md` | vLLM Qwen4 `index_share_for_mtp_iteration`: reuse the sparse indexer across MTP draft steps; unmeasured | Engine work and unmeasured anywhere; only worth it after B1 shows indexer time at 259K |
+| `techniques/offload-memory/ngram-table-paged-from-ssd.md`, `techniques/model-specific/ngram-embedding-table-off-gpu-async-row-gather.md` | Cold NVMe 0.54 ms/token against 0.08 ms page-cached for the n-gram table; async prefetch +3.9..+9.4% at 8K prefill | Check now: our 21.76 GB table sits inside 31.25 GiB RAM, the one known cost here whose mechanism these entries match |
+| `techniques/hardware-os/rocm-host-memory-reclaim-and-queue-pitfalls.md:47-80` | `HSA_USERPTR_FOR_PAGED_MEM=0`, `GPU_PINNED_MIN_XFER_SIZE=1048576`, and systemd `MemoryHigh` counting page cache, so the ceiling belongs in `MemoryMax` | Applies now as a checklist: our launches pin host RSS and `--cache-ram` thrashes `zram0` |
+| `techniques/kv-cache/int8-per-token-head-kv-cache.md` | q8 KV KL@top-64 0.0078 against nvfp4 0.0121 | Validates our `q8_0` KV; no change to make |
+| `techniques/methodology/roofline-bytes-per-token-decode-model.md`, `speed-of-light-ceiling-audit.md`, `speculation-upside-oracle.md`, `env-toggled-per-phase-engine-profiler.md`, `interleaved-paired-ab-order-swap.md`, `teacher-logit-kl-quality-gate.md`, `position-bucketed-long-context-kl.md` | Roofline from bytes per token, speed-of-light ceiling audit, forced-accept verify as the upper bound of any drafter, env-toggled per-phase profiler, interleaved paired A-B with order swap, teacher-logit KL gate, position-bucketed long-context KL | Reusable now: it supplies the method side of backlog B1 and the gates of B2-B8 |
+
+**Contribution route.** Two entries the library lacks, both written from local measurement only: a gfx1100 entry for
+`IQ3_XXS`/`IQ3_S` MoE prefill on Avalon, and a ROCm 10.2 + 31 GiB RAM + 21.8 GB mmapped-PLE note. Neither is written
+until the measurement exists (`AGENTS.md`, evidence discipline); the rest of the contribution list is under the
+[backlog](ENGINES-EXPERIMENTS.md#contribution-routes-2026-12-10).
+
 ## Intel XPU inference-optimisation skill and the B70 Inkling posts (2026-11-23)
 
 [SergiioB/intel-xpu-inference-optimisation-skill](https://github.com/SergiioB/intel-xpu-inference-optimisation-skill)
