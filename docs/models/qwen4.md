@@ -83,6 +83,11 @@ Evidence: [stage 1](../../results/20261206-qwen4-engine-screen/README.md), [stag
 
 - Avalon needs `chat_template_kwargs: {"enable_thinking": false}` next to `reasoning_effort: off`
   (otherwise HTTP 500, "Conflicting thinking settings").
+- Harness effort levels (2026-12-10): omp (`supportsReasoningEffort` + `qwenTemplateReasoningEffort`)
+  sends its level as `chat_template_kwargs.reasoning_effort`, so the template, not the server, decides;
+  only `low`/`high`/`xhigh` exist (`medium`/`minimal` fail, `off` also needs `enable_thinking: false`).
+  Pi (`supportsReasoningEffort: false`) sends only `enable_thinking`, i.e. template default `high`.
+  Which level is the speed/quality sweet spot is open: [B10](../ENGINES-EXPERIMENTS.md).
 - Defaults that differ: Avalon `--spec-draft-n-max 4`, `--fit-target 400`; b13029 3 and 1024. Both
   apply the GGUF sampling (temp 1.0, top_k 20, top_p 0.95) but keep `min_p 0.05`, so `--min-p 0.0`
   stays a flag.

@@ -50,3 +50,13 @@ was adopted for the current profile by measurement (see `docs/DECISIONS.md`, 202
   `docs/measurements/engines.md`), not a backend fault.
 - **Comparing only at `-d 0`**: doesn't represent real long-context use; always include at least one
   `-d` close to the target profile (128K or 200K+).
+- **Orphan server holding the GPU queue lock**: under `set -e` a failing step skips a `RETURN`
+  trap. Use an `EXIT` trap that stops only the server PID the script started (not `pkill -x
+  llama-server`, which also kills a pre-existing server the guard was protecting).
+- **Desktop-VRAM guard (+500 MiB) trips mid-run**: a browser opened during the run adds ~600 MiB
+  (2026-12-10, B7 attempt 1). Ask for GPU apps to stay closed; rerun the whole sequence.
+- **Depth overflows the context**: `bench/depth_http.py` depths are in corpus units, so a grown
+  `docs/` corpus can exceed `-c` (207500 tokenized to 262,750 > 262,144 on 2026-12-10); check the
+  logged prompt tokens and lower the depth (204500 ≈ 259K).
+- **Draft acceptance from `/metrics`**: `llamacpp:spec_decode_num_draft_tokens_total` and
+  `llamacpp:spec_decode_num_accepted_tokens_total` (Avalon `26bffaeb4`).
