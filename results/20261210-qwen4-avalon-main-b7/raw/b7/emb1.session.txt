@@ -1,0 +1,3 @@
+kind=emb extra=none swap0_MiB=2180
+majflt_after_warmup=3062210 drafted0=26 accepted0=17
+majflt_end=3062231 steady_majflt=21 drafted=1888 accepted=1062 swap1_MiB=2174 swap_delta_MiB=-6 peak_vram_MiB=21310 free_MiB=3250

@@ -1,0 +1,4 @@
+# B7 inputs (task 7), 2026-12-10T21:43:05+00:00; lists from Avalon 26bffaeb4 data/draft-vocab
+0b4d93fe2ef9b519eb7ce95701dfe08ebfacb6578c5ef8e2fa36f07f1a264382  ~/engines/src/llama.cpp-26bffaeb4/data/draft-vocab/latin.bin  bytes=248408 ids=62102
+e9567922cef250e1c4199fcc585458c7ef7d2d1b15968f88fcc0998bc07e9373  ~/engines/src/llama.cpp-26bffaeb4/data/draft-vocab/en-fr.bin  bytes=279792 ids=69948
+09ee7bbed8eb6e8108c4d5eadbfb34f24e899a74ebae65a6675e7b0d660d7cf6  ~/models/Qwen4-35B-A3B-GSQ-RCO/MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf  bytes=2006805984

@@ -1,0 +1,19 @@
+gpu_queue: waiting for /run/user/1000/rx7900xtx-gpu-1000.lock
+gpu_queue: start 1796938607.601346631 env MANIFEST=_tmp/local.main.toml bash results/20261210-qwen4-avalon-main-b7/raw/run_grow.sh
+backend: avalon
+command: llama-server -m ~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf --port 8080 -c 262144 -ctk q8_0 -ctv q8_0 --mmproj ~/models/Qwen4-35B-A3B-GSQ-RCO/mmproj-Qwen4-35B-A3B-BF16.gguf --temp 1.0 --top-k 20 --min-p 0.0 -fa on -np 1 --ctx-checkpoints 10 -ngl all --metrics --spec-type draft-mtp --spec-draft-n-max 2 --cache-ram 6144 -b 4096 -ub 4096 --no-mmproj-offload
+Harness provider: local-262k
+VRAM: 22.8 GiB free, this profile reaches 20.1 GiB with a full context
+launched in background, log: <repo>/_tmp/logs/qwen4-sc117-avalon-262k-20261210-213647.log
+loading...
+ready on http://127.0.0.1:8080/v1 (harness provider: local-262k)
+{"turn": 1, "target": 80000, "prompt_tokens": 79776, "cache_n": 0, "prompt_n": 79776, "pp": 4440.9, "gen": 256, "tg": 148.33, "draft_n": 205, "draft_n_accepted": 151, "vram_mib": 21198, "wall_s": 19.7, "chars": 900, "head": "The \"tinygrad-qwen38 fork, verify-kernel references and TurboQuant KV\" section covers:\n\n- **A tinygrad-based fork claimi"}
+{"turn": 2, "target": 88000, "prompt_tokens": 88100, "cache_n": 80031, "prompt_n": 8069, "pp": 3885.4, "gen": 245, "tg": 132.1, "draft_n": 228, "draft_n_accepted": 126, "vram_mib": 21200, "wall_s": 4.0, "chars": 1065, "head": "Based on the provided text, here are three short bullet points summarizing the \"Inkling-2-Mini engines, drafters and ada"}
+{"turn": 3, "target": 96000, "prompt_tokens": 95912, "cache_n": 88344, "prompt_n": 7568, "pp": 3802.1, "gen": 226, "tg": 135.48, "draft_n": 207, "draft_n_accepted": 121, "vram_mib": 21206, "wall_s": 3.7, "chars": 985, "head": "Based on the provided text, here are three short bullet points summarizing the content:\n\n*   **Tintero Engine and Fork L"}
+{"turn": 4, "target": 104000, "prompt_tokens": 103560, "cache_n": 96137, "prompt_n": 7423, "pp": 3863.5, "gen": 235, "tg": 144.51, "draft_n": 201, "draft_n_accepted": 134, "vram_mib": 21206, "wall_s": 3.6, "chars": 1074, "head": "Based on the provided text, here are three short bullet points summarizing the \"MTP / speculative decoding\" section:\n\n* "}
+{"turn": 5, "target": 112000, "prompt_tokens": 111528, "cache_n": 103795, "prompt_n": 7733, "pp": 3832.1, "gen": 211, "tg": 134.03, "draft_n": 194, "draft_n_accepted": 113, "vram_mib": 21206, "wall_s": 3.6, "chars": 1056, "head": "Based on the provided text, here are three short bullet points summarizing the content:\n\n*   **Hardware-Specific Issues:"}
+{"turn": 6, "target": 120000, "prompt_tokens": 120314, "cache_n": 111739, "prompt_n": 8575, "pp": 3761.6, "gen": 189, "tg": 142.5, "draft_n": 162, "draft_n_accepted": 108, "vram_mib": 21206, "wall_s": 3.7, "chars": 909, "head": "Based on the provided text, here are three short bullet points summarizing the last section (\"Qwen4, Raon-1 mini and bat"}
+{"turn": 7, "target": 128000, "prompt_tokens": 129337, "cache_n": 120503, "prompt_n": 8834, "pp": 3858.6, "gen": 256, "tg": 140.73, "draft_n": 218, "draft_n_accepted": 143, "vram_mib": 21206, "wall_s": 4.2, "chars": 988, "head": "Based on the provided text, here are three short bullet points summarizing the last section (\"Qwen4 ROCm 10.2, 3-engine "}
+{"turn": 8, "target": 136000, "prompt_tokens": 136973, "cache_n": 129592, "prompt_n": 7381, "pp": 3810.5, "gen": 256, "tg": 135.02, "draft_n": 226, "draft_n_accepted": 138, "vram_mib": 21206, "wall_s": 3.9, "chars": 1080, "head": "Based on the provided text, here are three short bullet points summarizing the last section (\"Qwen4 improvement levers a"}
+stopped; VRAM free: 22.8 GiB
+gpu_queue: end 1796938706.309053306 exit=0 env MANIFEST=_tmp/local.main.toml bash results/20261210-qwen4-avalon-main-b7/raw/run_grow.sh

@@ -1,0 +1,3 @@
+kind=md extra=-md ~/models/Qwen4-35B-A3B-GSQ-RCO/MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf -ngld all -ctkd q8_0 -ctvd q8_0 -ubd 1024 swap0_MiB=2174
+majflt_after_warmup=3142774 drafted0=27 accepted0=17
+majflt_end=3412385 steady_majflt=269611 drafted=1835 accepted=1090 swap1_MiB=2169 swap_delta_MiB=-5 peak_vram_MiB=21166 free_MiB=3394

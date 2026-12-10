@@ -1,0 +1,35 @@
+gpu_queue: waiting for /run/user/1000/rx7900xtx-gpu-1000.lock
+gpu_queue: start 1796933186.620820012 env ENG_OLD=~/engines/avalon-bd30fae5f-rocm102-linux-rocm-gfx1100 ENG_NEW=~/engines/avalon-26bffaeb4-rocm102-linux-rocm-gfx1100 MODEL=~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf bash results/20261210-qwen4-avalon-main-b7/raw/run_aba.sh
+=== PART 0: Warmup (discarded) ===
+{"label": "warmup-discard", "depth": 26938, "prompt_tokens": 32979, "pp": 4375.4, "tg": 130.02, "gen": [128], "tg_all": [130.02], "mtp": [null], "accept": [null], "loops": 0, "timing_source": "timings"}
+desktop_vram_MiB=1252 mode=warmup engine=avalon-26bffaeb4-rocm102-linux-rocm-gfx1100 env=none
+ready_s=51 idle_vram_MiB=20787 majflt_ready=3062317
+peak_vram_MiB=21176 free_MiB=3384 majflt_end=3063034
+=== PART 1: A-B-A ===
+{"label": "A1-bd30fae5f-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4824.8, "tg": 133.97, "gen": [256, 256], "tg_all": [133.42, 134.52], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+Traceback (most recent call last):
+  File "<repo>/bench/depth_http.py", line 189, in <module>
+    main()
+    ~~~~^^
+  File "<repo>/bench/depth_http.py", line 178, in main
+    row = chat(a.port, body, mode)
+  File "<repo>/bench/depth_http.py", line 117, in chat
+    with urllib.request.urlopen(req, timeout=3600) as resp:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Bad Request
+gpu_queue: end 1796933316.683660245 exit=1 env ENG_OLD=~/engines/avalon-bd30fae5f-rocm102-linux-rocm-gfx1100 ENG_NEW=~/engines/avalon-26bffaeb4-rocm102-linux-rocm-gfx1100 MODEL=~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf bash results/20261210-qwen4-avalon-main-b7/raw/run_aba.sh

@@ -1,0 +1,10 @@
+gpu_queue: waiting for /run/user/1000/rx7900xtx-gpu-1000.lock
+gpu_queue: start 1796938257.179088962 env IA_BENCH_INHIBITED=1 BENCH_EXPECT_POWER_CAP_W=272 python3 bench/coding_suite.py --run --alias qwen4-sc117-avalon --label main-26bffaeb4 --output results/20261210-qwen4-avalon-main-b7/raw/coding
+CS1 seed 1: PASS tests=True completed=True reason=None turns=4 6.5 s
+CS2 seed 1: PASS tests=True completed=True reason=None turns=20 142.3 s
+CS3 seed 1: PASS tests=True completed=True reason=None turns=8 33.1 s
+CS4 seed 1: PASS tests=True completed=True reason=None turns=3 65.1 s
+CS5 seed 1: PASS tests=True completed=True reason=None turns=27 48.4 s
+CS6 seed 1: PASS tests=True completed=True reason=None turns=16 18.8 s
+results: results/20261210-qwen4-avalon-main-b7/raw/coding/20261210-213057-main-26bffaeb4
+gpu_queue: end 1796938581.576831398 exit=0 env IA_BENCH_INHIBITED=1 BENCH_EXPECT_POWER_CAP_W=272 python3 bench/coding_suite.py --run --alias qwen4-sc117-avalon --label main-26bffaeb4 --output results/20261210-qwen4-avalon-main-b7/raw/coding

@@ -1,0 +1,2 @@
+{"label": "emb2-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4789.1, "tg": 131.28, "gen": [256, 256], "tg_all": [123.43, 139.14], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "emb2-prose", "depth": 204500, "prompt_tokens": 259526, "pp": 4146.9, "tg": 126.4, "gen": [256, 256], "tg_all": [125.17, 127.63], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

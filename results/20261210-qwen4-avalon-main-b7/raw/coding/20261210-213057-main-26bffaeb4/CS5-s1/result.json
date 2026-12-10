@@ -1,0 +1,20 @@
+{
+  "task": "CS5",
+  "seed": 1,
+  "completed": true,
+  "reason": null,
+  "turns": 27,
+  "wall_s": 48.4,
+  "usage": {
+    "prompt_tokens": 706170,
+    "completion_tokens": 4545
+  },
+  "tool_calls": {
+    "run_tests": 10,
+    "read_file": 22,
+    "edit_file": 1
+  },
+  "tests": true,
+  "score_rc": 0,
+  "pass": true
+}

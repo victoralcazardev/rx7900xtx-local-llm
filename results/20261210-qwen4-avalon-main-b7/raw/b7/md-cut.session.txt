@@ -1,0 +1,4 @@
+kind=mdcut extra=-md ~/models/Qwen4-35B-A3B-GSQ-RCO/MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf -ngld all -ctkd q8_0 -ctvd q8_0 -ubd 1024 --spec-draft-vocab ~/engines/src/llama.cpp-26bffaeb4/data/draft-vocab/latin.bin swap0_MiB=2169
+cut_log_tokens=62102 expected=62102
+majflt_after_warmup=3065994 drafted0=29 accepted0=16
+majflt_end=3245453 steady_majflt=179459 drafted=1931 accepted=1028 swap1_MiB=2105 swap_delta_MiB=-64 peak_vram_MiB=21363 free_MiB=3197

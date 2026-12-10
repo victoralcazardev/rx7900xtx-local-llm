@@ -1,0 +1,30 @@
+{
+  "coverage_pct": {
+    "latin.bin": {
+      "es.txt": 91.621,
+      "coding_suite_tasks": 95.066,
+      "scripts": 96.819,
+      "docs": 99.046
+    },
+    "en-fr.bin": {
+      "es.txt": 78.26,
+      "coding_suite_tasks": 99.056,
+      "scripts": 99.202,
+      "docs": 99.317
+    }
+  },
+  "list_ids": {
+    "latin.bin": 62102,
+    "en-fr.bin": 69948
+  },
+  "corpus_tokens": {
+    "es.txt": 61412,
+    "coding_suite_tasks": 5189,
+    "scripts": 35461,
+    "docs": 400544
+  },
+  "chosen": "latin.bin",
+  "chosen_min_pct": 91.621,
+  "threshold_pct": 90.0,
+  "b7_continue": true
+}

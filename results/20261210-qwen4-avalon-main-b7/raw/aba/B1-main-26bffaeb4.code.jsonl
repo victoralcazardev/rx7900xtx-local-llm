@@ -1,0 +1,2 @@
+{"label": "B1-main-26bffaeb4-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4623.1, "tg": 155.39, "gen": [256, 256], "tg_all": [174.39, 136.4], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "B1-main-26bffaeb4-code", "depth": 204500, "prompt_tokens": 259084, "pp": 4241.0, "tg": 125.86, "gen": [256, 256], "tg_all": [131.57, 120.15], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

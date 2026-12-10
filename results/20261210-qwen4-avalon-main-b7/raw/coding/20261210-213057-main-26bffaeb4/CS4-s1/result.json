@@ -1,0 +1,19 @@
+{
+  "task": "CS4",
+  "seed": 1,
+  "completed": true,
+  "reason": null,
+  "turns": 3,
+  "wall_s": 65.1,
+  "usage": {
+    "prompt_tokens": 351970,
+    "completion_tokens": 5118
+  },
+  "tool_calls": {
+    "edit_file": 1,
+    "run_tests": 1
+  },
+  "tests": true,
+  "score_rc": 0,
+  "pass": true
+}

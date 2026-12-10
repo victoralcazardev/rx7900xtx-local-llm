@@ -1,0 +1,101 @@
+{
+  "run": "20261210-213057-main-26bffaeb4",
+  "tasks": {
+    "CS1": {
+      "tests": 1,
+      "completed": 1,
+      "pass": 1,
+      "seeds": [
+        {
+          "seed": 1,
+          "tests": true,
+          "completed": true,
+          "pass": true,
+          "reason": null,
+          "turns": 4,
+          "wall_s": 6.5
+        }
+      ]
+    },
+    "CS2": {
+      "tests": 1,
+      "completed": 1,
+      "pass": 1,
+      "seeds": [
+        {
+          "seed": 1,
+          "tests": true,
+          "completed": true,
+          "pass": true,
+          "reason": null,
+          "turns": 20,
+          "wall_s": 142.3
+        }
+      ]
+    },
+    "CS3": {
+      "tests": 1,
+      "completed": 1,
+      "pass": 1,
+      "seeds": [
+        {
+          "seed": 1,
+          "tests": true,
+          "completed": true,
+          "pass": true,
+          "reason": null,
+          "turns": 8,
+          "wall_s": 33.1
+        }
+      ]
+    },
+    "CS4": {
+      "tests": 1,
+      "completed": 1,
+      "pass": 1,
+      "seeds": [
+        {
+          "seed": 1,
+          "tests": true,
+          "completed": true,
+          "pass": true,
+          "reason": null,
+          "turns": 3,
+          "wall_s": 65.1
+        }
+      ]
+    },
+    "CS5": {
+      "tests": 1,
+      "completed": 1,
+      "pass": 1,
+      "seeds": [
+        {
+          "seed": 1,
+          "tests": true,
+          "completed": true,
+          "pass": true,
+          "reason": null,
+          "turns": 27,
+          "wall_s": 48.4
+        }
+      ]
+    },
+    "CS6": {
+      "tests": 1,
+      "completed": 1,
+      "pass": 1,
+      "seeds": [
+        {
+          "seed": 1,
+          "tests": true,
+          "completed": true,
+          "pass": true,
+          "reason": null,
+          "turns": 16,
+          "wall_s": 18.8
+        }
+      ]
+    }
+  }
+}

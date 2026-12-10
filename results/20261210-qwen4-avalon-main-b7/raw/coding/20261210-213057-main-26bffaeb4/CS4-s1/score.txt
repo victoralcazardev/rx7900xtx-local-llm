@@ -1,0 +1,7 @@
+rc=0
+/var/tmp/gpoAflFx/coding-suite-CS4-fyox5g19/wt/markdown/core.py:457: DeprecationWarning: codecs.open() is deprecated. Use open() instead.
+  output_file = codecs.open(output, "w",
+----------------------------------------------------------------------
+Ran 1126 tests in 0.551s
+
+OK (skipped=110)

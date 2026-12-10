@@ -1,0 +1,49 @@
+gpu_queue: waiting for /run/user/1000/rx7900xtx-gpu-1000.lock
+gpu_queue: start 1796936948.724647267 env ENG_OLD=~/engines/avalon-bd30fae5f-rocm102-linux-rocm-gfx1100 ENG_NEW=~/engines/avalon-26bffaeb4-rocm102-linux-rocm-gfx1100 MODEL=~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf bash results/20261210-qwen4-avalon-main-b7/raw/run_aba.sh
+=== PART 0: Warmup (discarded) ===
+{"label": "warmup-discard", "depth": 26938, "prompt_tokens": 32979, "pp": 4529.7, "tg": 110.86, "gen": [128], "tg_all": [110.86], "mtp": [null], "accept": [null], "loops": 0, "timing_source": "timings"}
+desktop_vram_MiB=1252 mode=warmup engine=avalon-26bffaeb4-rocm102-linux-rocm-gfx1100 env=none
+ready_s=50 idle_vram_MiB=20786 majflt_ready=3062355
+peak_vram_MiB=21176 free_MiB=3384 majflt_end=3062397
+=== PART 1: A-B-A ===
+{"label": "A1-bd30fae5f-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4851.0, "tg": 130.5, "gen": [256, 256], "tg_all": [118.56, 142.45], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "A1-bd30fae5f-prose", "depth": 204500, "prompt_tokens": 259061, "pp": 4228.9, "tg": 121.59, "gen": [256, 256], "tg_all": [121.23, 121.96], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "A1-bd30fae5f-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4646.3, "tg": 152.48, "gen": [256, 256], "tg_all": [161.3, 143.66], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "A1-bd30fae5f-code", "depth": 204500, "prompt_tokens": 259084, "pp": 4259.0, "tg": 129.9, "gen": [256, 256], "tg_all": [127.87, 131.93], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+desktop_vram_MiB=1252 mode=aba engine=avalon-bd30fae5f-rocm102-linux-rocm-gfx1100 env=none
+ready_s=50 idle_vram_MiB=20784 majflt_ready=3061947
+peak_vram_MiB=21205 free_MiB=3355 majflt_end=3062273
+{"label": "B1-main-26bffaeb4-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4797.5, "tg": 135.01, "gen": [256, 256], "tg_all": [131.68, 138.33], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "B1-main-26bffaeb4-prose", "depth": 204500, "prompt_tokens": 259061, "pp": 4253.3, "tg": 124.04, "gen": [256, 256], "tg_all": [125.3, 122.78], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+CHECK [B1-main-26bffaeb4] prose depth=26938: pp=4797.5 (-1.10%) tg=135.01 (+3.46%) loops=0
+CHECK [B1-main-26bffaeb4] prose depth=204500: pp=4253.3 (+0.58%) tg=124.04 (+2.01%) loops=0
+{"label": "B1-main-26bffaeb4-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4623.1, "tg": 155.39, "gen": [256, 256], "tg_all": [174.39, 136.4], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "B1-main-26bffaeb4-code", "depth": 204500, "prompt_tokens": 259084, "pp": 4241.0, "tg": 125.86, "gen": [256, 256], "tg_all": [131.57, 120.15], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+desktop_vram_MiB=1250 mode=aba engine=avalon-26bffaeb4-rocm102-linux-rocm-gfx1100 env=none
+ready_s=50 idle_vram_MiB=20784 majflt_ready=3061998
+peak_vram_MiB=21205 free_MiB=3355 majflt_end=3062008
+{"label": "A2-bd30fae5f-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4797.9, "tg": 134.93, "gen": [256, 256], "tg_all": [127.09, 142.77], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "A2-bd30fae5f-prose", "depth": 204500, "prompt_tokens": 259061, "pp": 4254.0, "tg": 125.3, "gen": [256, 256], "tg_all": [127.62, 122.98], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "A2-bd30fae5f-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4621.7, "tg": 168.34, "gen": [256, 256], "tg_all": [157.98, 178.7], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "A2-bd30fae5f-code", "depth": 204500, "prompt_tokens": 259084, "pp": 4245.2, "tg": 138.79, "gen": [256, 256], "tg_all": [149.44, 128.14], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+desktop_vram_MiB=1250 mode=aba engine=avalon-bd30fae5f-rocm102-linux-rocm-gfx1100 env=none
+ready_s=50 idle_vram_MiB=20784 majflt_ready=3061992
+peak_vram_MiB=21205 free_MiB=3355 majflt_end=3061993
+=== PART 2: A-B-A Scorecard & Winner Selection ===
+GREEDY A1==A2: True (len=174)
+ABA B1-main-26bffaeb4 prose depth=26938: pp A=4824.4 B=4797.5 (-0.56%) | tg A=132.72 B=135.01 (+1.73%) | loops=0
+ABA B1-main-26bffaeb4 prose depth=204500: pp A=4241.4 B=4253.3 (+0.28%) | tg A=123.44 B=124.04 (+0.48%) | loops=0
+ABA B1-main-26bffaeb4 code depth=26938: pp A=4634.0 B=4623.1 (-0.24%) | tg A=160.41 B=155.39 (-3.13%) | loops=0
+ABA B1-main-26bffaeb4 code depth=204500: pp A=4252.1 B=4241.0 (-0.26%) | tg A=134.34 B=125.86 (-6.32%) | loops=0
+SUMMARY B1-main-26bffaeb4: mean_delta=-1.00% min_delta=-6.32% loops=0 greedy_ok=True beats_floor=False
+SELECTED_ARM=NONE
+{"label": "B1-main-26bffaeb4-needles", "depth": 2048, "prompt_tokens": 2055, "needles_found": 4, "needles_of": 4, "finish_reason": "stop", "wall_s": 0.9, "draft_n": 30, "draft_n_accepted": 28}
+{"label": "B1-main-26bffaeb4-needles", "depth": 30720, "prompt_tokens": 28430, "needles_found": 4, "needles_of": 4, "finish_reason": "stop", "wall_s": 6.8, "draft_n": 30, "draft_n_accepted": 28}
+{"label": "B1-main-26bffaeb4-needles", "depth": 122880, "prompt_tokens": 113879, "needles_found": 4, "needles_of": 4, "finish_reason": "stop", "wall_s": 25.4, "draft_n": 30, "draft_n_accepted": 28}
+{"label": "B1-main-26bffaeb4-needles", "depth": 245760, "prompt_tokens": 228322, "needles_found": 4, "needles_of": 4, "finish_reason": "stop", "wall_s": 52.8, "draft_n": 28, "draft_n_accepted": 28}
+NEEDLES_SUMMARY B1-main-26bffaeb4-needles: 16/16
+desktop_vram_MiB=1250 mode=needles engine=avalon-26bffaeb4-rocm102-linux-rocm-gfx1100 env=none
+ready_s=50 idle_vram_MiB=20785 majflt_ready=3061991
+peak_vram_MiB=21272 free_MiB=3288 majflt_end=3062094
+TASK2_COMPLETE
+gpu_queue: end 1796938189.744108494 exit=0 env ENG_OLD=~/engines/avalon-bd30fae5f-rocm102-linux-rocm-gfx1100 ENG_NEW=~/engines/avalon-26bffaeb4-rocm102-linux-rocm-gfx1100 MODEL=~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf bash results/20261210-qwen4-avalon-main-b7/raw/run_aba.sh

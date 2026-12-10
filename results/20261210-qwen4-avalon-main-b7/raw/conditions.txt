@@ -1,0 +1,116 @@
+=== build 2026-12-10T20:06:16+00:00 avalon-26bffaeb4 ===
+commit: 26bffaeb466520c8a93b0e78d8604aead5e8c0eb
+ancestor 3406caddf: exit 0
+cut_mtp_head count speculative.cpp: 26bffaeb4=1 bd30fae5f=0
+version: 0.8.0-dev (build 12475, commit 26bffaeb)
+c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6  llama-server
+3ddd813fcb61e84c90587afe0a4e63ee2c9bdcb219c89d586b604d1b55f1e64a  libggml-base.so
+b746910dcc13a13a44ea389a9aad1797487b1fa95b563e853cfae360fd10bfeb  libggml-cpu-alderlake.so
+79a103c2ccbe867f61337f8583ba1d7cc182a616bbdaa6c2dcef6b3e254a6fbe  libggml-cpu-cannonlake.so
+a4b062ac36b89a2b3967a60ed8691229918dac3913e1f1e8cea838776dde238f  libggml-cpu-cascadelake.so
+49157f9433e2e6dc5327e04336d9a601b3933fe043e9f6c515cba87f3c50273e  libggml-cpu-cooperlake.so
+4ae9c7448648d7dd3072ee22905f606c97ab49547b99865949eaa669db296302  libggml-cpu-haswell.so
+a47969462054faeec72866374b00427b3e5075b643b35295473dce811bab433e  libggml-cpu-icelake.so
+0de9ed7705242ae8236f1f11c7940b03f7bab5b8552ebd1530b2bee4965c6442  libggml-cpu-ivybridge.so
+e6ce9141232d24ee4744a725e9a6578ca9418f7506f467c881cd860de13571b2  libggml-cpu-piledriver.so
+3f5ec70307d613454205caad07509d4e54544bcf5a0f4e9f7ae63f62ace08348  libggml-cpu-sandybridge.so
+a285e1ed3e315de73264c96ec07e3d283c11aec6c13d65faf288ecc4952cb134  libggml-cpu-sapphirerapids.so
+5c3a5b1e1f00e235f32cf158bb5b987c65aafe69e6602f423ea33b17b4f8cda6  libggml-cpu-skylakex.so
+9345081290b6103a41f9031d19637c9226c7b5bfeefc984a7be1b88b5aada195  libggml-cpu-sse42.so
+be1c1d3431c80ae8eefe23619d2e69ba981d374fefd50720db41537e263b062c  libggml-cpu-x64.so
+269abb5cdaa40aeb968ddd13db45a2b9d4f2ab7bd84689bd8b92d63c1d6e4946  libggml-cpu-zen4.so
+112209bae1b720868b70960b73eeac74677d77fb53d70e8b0255097466639d66  libggml-hip.so
+068c7c80c982ceca20db3f19c7b0b10bf477551b7c91393f2a0212c6ec3930b6  libggml.so
+305ebe498ac63e09af6a20fc45be2d1f59f0bc79bf3e1894d254a7eada52a144  libllama-bench-impl.so
+6bfd6b536e96d4a9d2c2cecb9d94e8894232abaa09d97080635c1d5e05005d38  libllama-common.so
+1ee1bc1614f8f11e95f1c964f3374a473d28bda16fe67e100d9c3b665c983cde  libllama-perplexity-impl.so
+699d1179e1d109d1942615450feae4610d9197c158e1d068548482201c31b98b  libllama-server-impl.so
+dcda9ed9f4843e9ce68f7a9e88fadf2555c7fcc2e1f8bacfe0dbd6085e0239e4  libllama.so
+ed6c05ab3df14276a3f5a9780423eac979fce202d1bff0988d6e309ab7153d21  libmtmd.so
+=== 2026-12-10T21:09:08+00:00 warmup-discard ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1252 (baseline: 1252)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,3Gi        15Gi       6,6Mi        11Gi        26Gi
+Inter:          31Gi       2,6Gi        28Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 2,6G  100
+majflt[warmup-discard]: ready=3062355 end=3062397 peak_vram_MiB=21176 free_MiB=3384
+=== 2026-12-10T21:10:09+00:00 A1-bd30fae5f ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1252 (baseline: 1252)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,4Gi        14Gi       6,1Mi        12Gi        26Gi
+Inter:          31Gi       2,6Gi        28Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 2,6G  100
+majflt[A1-bd30fae5f]: ready=3061947 end=3062273 peak_vram_MiB=21205 free_MiB=3355
+=== 2026-12-10T21:15:57+00:00 B1-main-26bffaeb4 ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1250 (baseline: 1252)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       3,8Gi        13Gi       6,1Mi        14Gi        27Gi
+Inter:          31Gi       2,4Gi        28Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 2,4G  100
+majflt[B1-main-26bffaeb4]: ready=3061998 end=3062008 peak_vram_MiB=21205 free_MiB=3355
+=== 2026-12-10T21:21:44+00:00 A2-bd30fae5f ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1250 (baseline: 1252)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       3,8Gi        13Gi       6,1Mi        14Gi        27Gi
+Inter:          31Gi       2,4Gi        28Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 2,4G  100
+majflt[A2-bd30fae5f]: ready=3061992 end=3061993 peak_vram_MiB=21205 free_MiB=3355
+SELECTED_ARM=NONE
+=== 2026-12-10T21:27:31+00:00 B1-main-26bffaeb4-needles ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1250 (baseline: 1252)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       3,9Gi        13Gi       6,1Mi        14Gi        27Gi
+Inter:          31Gi       2,4Gi        28Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 2,4G  100
+majflt[B1-main-26bffaeb4-needles]: ready=3061991 end=3062094 peak_vram_MiB=21272 free_MiB=3288
+=== 2026-12-10T21:45:51+00:00 b7 emb1 ===
+power1_cap: 272000000
+desktop_vram_MiB: 1251 (baseline 1251)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,2Gi        16Gi       6,5Mi        10Gi        27Gi
+Inter:          31Gi       2,2Gi        29Gi
+=== 2026-12-10T21:51:46+00:00 b7 md-uncut ===
+power1_cap: 272000000
+desktop_vram_MiB: 1886 (baseline 1251)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       6,7Gi        13Gi        56Mi        11Gi        24Gi
+Inter:          31Gi       2,1Gi        29Gi
+=== 2026-12-10T21:52:34+00:00 b7 emb1 ===
+power1_cap: 272000000
+desktop_vram_MiB: 1271 (baseline 1271)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,7Gi        15Gi       6,3Mi        11Gi        26Gi
+Inter:          31Gi       2,1Gi        29Gi
+=== 2026-12-10T21:58:25+00:00 b7 md-uncut ===
+power1_cap: 272000000
+desktop_vram_MiB: 1271 (baseline 1271)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,7Gi        16Gi       7,3Mi        10Gi        26Gi
+Inter:          31Gi       2,1Gi        29Gi
+=== 2026-12-10T22:04:20+00:00 b7 md-cut ===
+power1_cap: 272000000
+desktop_vram_MiB: 1250 (baseline 1271)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,9Gi        15Gi       7,0Mi        11Gi        26Gi
+Inter:          31Gi       2,1Gi        29Gi
+=== 2026-12-10T22:10:11+00:00 b7 emb2 ===
+power1_cap: 272000000
+desktop_vram_MiB: 1250 (baseline 1271)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,0Gi        15Gi       7,2Mi        11Gi        27Gi
+Inter:          31Gi       2,1Gi        29Gi

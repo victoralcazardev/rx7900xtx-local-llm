@@ -1,0 +1,2 @@
+{"label": "md-cut-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4801.3, "tg": 121.62, "gen": [256, 256], "tg_all": [121.25, 121.98], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "md-cut-prose", "depth": 204500, "prompt_tokens": 259526, "pp": 4299.7, "tg": 115.33, "gen": [256, 256], "tg_all": [119.52, 111.13], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

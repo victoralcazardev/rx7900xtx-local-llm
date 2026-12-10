@@ -1,0 +1,2 @@
+{"label": "A2-bd30fae5f-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4621.7, "tg": 168.34, "gen": [256, 256], "tg_all": [157.98, 178.7], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "A2-bd30fae5f-code", "depth": 204500, "prompt_tokens": 259084, "pp": 4245.2, "tg": 138.79, "gen": [256, 256], "tg_all": [149.44, 128.14], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

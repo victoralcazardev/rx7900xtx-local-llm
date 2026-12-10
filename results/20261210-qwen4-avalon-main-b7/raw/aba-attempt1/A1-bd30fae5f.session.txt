@@ -1,0 +1,2 @@
+desktop_vram_MiB=1252 mode=aba engine=avalon-bd30fae5f-rocm102-linux-rocm-gfx1100 env=none
+ready_s=50 idle_vram_MiB=20787 majflt_ready=3062348

@@ -1,0 +1,19 @@
+=== 2026-12-10T20:06:26+00:00 warmup-discard ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1252 (baseline: 1252)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       6,7Gi        16Gi       5,5Mi       8,6Gi        24Gi
+Inter:          31Gi       3,7Gi        27Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 3,7G  100
+majflt[warmup-discard]: ready=3062317 end=3063034 peak_vram_MiB=21176 free_MiB=3384
+=== 2026-12-10T20:07:28+00:00 A1-bd30fae5f ===
+pgrep: NONE
+power1_cap: 272000000
+desktop_vram_MiB: 1252 (baseline: 1252)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            31Gi       4,6Gi        16Gi       3,2Mi        10Gi        26Gi
+Inter:          31Gi       2,6Gi        28Gi
+NAME       TYPE       SIZE USED PRIO
+/dev/zram0 partition 31,3G 2,6G  100

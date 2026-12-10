@@ -1,0 +1,2 @@
+{"label": "emb1-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4540.2, "tg": 155.17, "gen": [256, 256], "tg_all": [160.95, 149.39], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "emb1-code", "depth": 204500, "prompt_tokens": 259549, "pp": 4151.1, "tg": 129.54, "gen": [256, 47], "tg_all": [135.46, 123.63], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}

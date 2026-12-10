@@ -1,0 +1,18 @@
+{
+  "tag": "main",
+  "phase1_restore_pct": 97.67,
+  "phase1_prompt_s": 1.06,
+  "phase1_wall_s": 1.93,
+  "cycles_completed": 10,
+  "min_a_restore_pct": 97.67,
+  "max_a_wall_s": 1.17,
+  "median_a_wall_s": 0.76,
+  "peak_vram_mib": 21311,
+  "free_vram_mib": 3249,
+  "end_mem": {
+    "VmRSS": 6188,
+    "RssAnon": 4938,
+    "VmSwap": 0,
+    "majflt": 3061934
+  }
+}

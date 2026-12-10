@@ -1,0 +1,17 @@
+== manifest (models.toml) ==
+  OK: every model/profile validates.
+
+== harness ==
+  OK: gentle-shell has exactly one local-262k on :8080 (plus any valid optional entries).
+  OK: omp has exactly one local-262k on :8080 (plus any valid optional entries).
+  OK: hermes has exactly one local-262k on :8080 (plus any valid optional entries).
+
+OK: manifest (and harness, if enabled) are in sync.
+check_sync_rc=0
+gpu_queue: waiting for /run/user/1000/rx7900xtx-gpu-1000.lock
+gpu_queue: start 1796938921.848998909 python3 scripts/smoke.py qwen4-sc117-avalon
+>> qwen4-sc117-avalon/262k (:8080, backend=avalon) ...
+command: ~/engines/avalon-26bffaeb4-rocm102-linux-rocm-gfx1100/llama-server -m ~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf --port 8080 -c 262144 -ctk q8_0 -ctv q8_0 --mmproj ~/models/Qwen4-35B-A3B-GSQ-RCO/mmproj-Qwen4-35B-A3B-BF16.gguf --temp 1.0 --top-k 20 --min-p 0.0 -fa on -np 1 --ctx-checkpoints 10 -ngl all --metrics --spec-type draft-mtp --spec-draft-n-max 2 --cache-ram 6144 -b 4096 -ub 4096 --no-mmproj-offload
+OK: 'Model quantization is a technique that reduces the precision of a neural network' - tok/s=138.1
+gpu_queue: end 1796938972.820219520 exit=0 python3 scripts/smoke.py qwen4-sc117-avalon
+smoke_rc=0

@@ -1,0 +1,118 @@
+diff --git a/docs/api.rst b/docs/api.rst
+index d4abb28..7b40a8e 100644
+--- a/docs/api.rst
++++ b/docs/api.rst
+@@ -170,6 +170,7 @@ These tools return summarized or aggregated data from an iterable.
+ .. function:: minmax(iterable, *[, key, default])
+ .. autofunction:: minmax(arg1, arg2, *args[, key])
+   :noindex:
++.. autofunction:: iequals
+ 
+ ----
+ 
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+index 6e44539..02eb4d8 100755
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -101,6 +101,7 @@ __all__ = [
+     'groupby_transform',
+     'ichunked',
+     'idft',
++    'iequals',
+     'ilen',
+     'interleave',
+     'interleave_evenly',
+@@ -1023,6 +1024,73 @@ def unique_to_each(*iterables):
+     return [list(filter(uniques.__contains__, it)) for it in pool]
+ 
+ 
++def iequals(*iterables):
++    """Return ``True`` if all iterables yield equal elements in the same
++    order and all have the same length. Return ``False`` otherwise.
++
++    With zero or one iterables, return ``True``.
++
++        >>> iequals([1, 2, 3], [1, 2, 3])
++        True
++        >>> iequals('abc', ['a', 'b', 'c'])
++        True
++
++    The order of the elements matters:
++
++        >>> iequals('abc', 'acb')
++        False
++
++    So does the length of the iterables:
++
++        >>> iequals([1, 2, 3], [1, 2])
++        False
++        >>> iequals([1, 2], [1, 2, 3])
++        False
++
++    Any number of iterables may be compared:
++
++        >>> iequals([1, 2], (1, 2), {1, 2})
++        True
++        >>> iequals([1, 2], [1, 2], [1, 3])
++        False
++
++    Elements are compared with ``==``, so values that are distinct but
++    equal compare equal:
++
++        >>> iequals([1, 2], [1.0, 2.0])
++        True
++
++    Iterables are consumed lazily, and the comparison stops as soon as a
++    difference is found.
++
++    """
++    if len(iterables) < 2:
++        return True
++
++    iterators = [iter(it) for it in iterables]
++    reference, *others = iterators
++
++    while True:
++        try:
++            value = next(reference)
++        except StopIteration:
++            # The reference iterable is exhausted, so every other iterable
++            # must be exhausted as well.
++            for it in others:
++                with suppress(StopIteration):
++                    next(it)
++                    return False
++            return True
++
++        for it in others:
++            try:
++                other_value = next(it)
++            except StopIteration:
++                return False
++            if value != other_value:
++                return False
++
++
+ def windowed(seq, n, fillvalue=None, step=1):
+     """Return a sliding window of width *n* over the given iterable.
+ 
+diff --git a/more_itertools/more.pyi b/more_itertools/more.pyi
+index 2f9569f..aedbabd 100644
+--- a/more_itertools/more.pyi
++++ b/more_itertools/more.pyi
+@@ -75,6 +75,7 @@ __all__ = [
+     'groupby_transform',
+     'ichunked',
+     'idft',
++    'iequals',
+     'ilen',
+     'interleave',
+     'interleave_evenly',
+@@ -242,6 +243,7 @@ def intersperse(
+     e: _U, iterable: Iterable[_T], n: int = ...
+ ) -> Iterator[_T | _U]: ...
+ def unique_to_each(*iterables: Iterable[_T]) -> list[list[_T]]: ...
++def iequals(*iterables: Iterable[_T]) -> bool: ...
+ @overload
+ def windowed(
+     seq: Iterable[_T], n: int, *, step: int = ...

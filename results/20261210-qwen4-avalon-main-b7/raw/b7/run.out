@@ -1,0 +1,143 @@
+gpu_queue: waiting for /run/user/1000/rx7900xtx-gpu-1000.lock
+gpu_queue: start 1796939554.384346139 env ENG=~/engines/avalon-26bffaeb4-rocm102-linux-rocm-gfx1100 MODEL=~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf MTP_Q8=~/models/Qwen4-35B-A3B-GSQ-RCO/MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf VOCAB=~/engines/src/llama.cpp-26bffaeb4/data/draft-vocab/latin.bin bash results/20261210-qwen4-avalon-main-b7/raw/run_b7.sh
+{"label": "emb1-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4789.7, "tg": 124.78, "gen": [256, 256], "tg_all": [126.5, 123.06], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "emb1-prose", "depth": 204500, "prompt_tokens": 259526, "pp": 4281.1, "tg": 117.55, "gen": [256, 256], "tg_all": [121.48, 113.62], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "emb1-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4595.3, "tg": 151.48, "gen": [256, 256], "tg_all": [145.09, 157.87], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "emb1-code", "depth": 204500, "prompt_tokens": 259549, "pp": 4259.2, "tg": 125.73, "gen": [256, 256], "tg_all": [122.66, 128.8], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+kind=emb extra=none swap0_MiB=2180
+majflt_after_warmup=3062210 drafted0=26 accepted0=17
+majflt_end=3062231 steady_majflt=21 drafted=1888 accepted=1062 swap1_MiB=2174 swap_delta_MiB=-6 peak_vram_MiB=21310 free_MiB=3250
+{"label": "md-uncut-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4799.7, "tg": 94.55, "gen": [256, 256], "tg_all": [79.09, 110.0], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "md-uncut-prose", "depth": 204500, "prompt_tokens": 259526, "pp": 4296.1, "tg": 110.21, "gen": [256, 256], "tg_all": [110.42, 109.99], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "md-uncut-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4630.4, "tg": 153.44, "gen": [256, 256], "tg_all": [148.04, 158.85], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "md-uncut-code", "depth": 204500, "prompt_tokens": 259549, "pp": 4306.8, "tg": 77.53, "gen": [256, 256], "tg_all": [60.92, 94.13], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+kind=md extra=-md ~/models/Qwen4-35B-A3B-GSQ-RCO/MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf -ngld all -ctkd q8_0 -ctvd q8_0 -ubd 1024 swap0_MiB=2174
+majflt_after_warmup=3142774 drafted0=27 accepted0=17
+majflt_end=3412385 steady_majflt=269611 drafted=1835 accepted=1090 swap1_MiB=2169 swap_delta_MiB=-5 peak_vram_MiB=21166 free_MiB=3394
+{"label": "md-cut-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4801.3, "tg": 121.62, "gen": [256, 256], "tg_all": [121.25, 121.98], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "md-cut-prose", "depth": 204500, "prompt_tokens": 259526, "pp": 4299.7, "tg": 115.33, "gen": [256, 256], "tg_all": [119.52, 111.13], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "md-cut-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4642.1, "tg": 123.98, "gen": [256, 256], "tg_all": [123.4, 124.56], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "md-cut-code", "depth": 204500, "prompt_tokens": 259549, "pp": 4316.4, "tg": 86.83, "gen": [256, 256], "tg_all": [67.99, 105.66], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+kind=mdcut extra=-md ~/models/Qwen4-35B-A3B-GSQ-RCO/MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf -ngld all -ctkd q8_0 -ctvd q8_0 -ubd 1024 --spec-draft-vocab ~/engines/src/llama.cpp-26bffaeb4/data/draft-vocab/latin.bin swap0_MiB=2169
+cut_log_tokens=62102 expected=62102
+majflt_after_warmup=3065994 drafted0=29 accepted0=16
+majflt_end=3245453 steady_majflt=179459 drafted=1931 accepted=1028 swap1_MiB=2105 swap_delta_MiB=-64 peak_vram_MiB=21363 free_MiB=3197
+{"label": "emb2-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4789.1, "tg": 131.28, "gen": [256, 256], "tg_all": [123.43, 139.14], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "emb2-prose", "depth": 204500, "prompt_tokens": 259526, "pp": 4146.9, "tg": 126.4, "gen": [256, 256], "tg_all": [125.17, 127.63], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "emb2-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4571.5, "tg": 154.75, "gen": [256, 256], "tg_all": [156.92, 152.58], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "emb2-code", "depth": 204500, "prompt_tokens": 259549, "pp": 4271.9, "tg": 133.93, "gen": [256, 256], "tg_all": [143.44, 124.43], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+kind=emb extra=none swap0_MiB=2105
+majflt_after_warmup=3062174 drafted0=31 accepted0=15
+majflt_end=3064531 steady_majflt=2357 drafted=1768 accepted=1118 swap1_MiB=2128 swap_delta_MiB=23 peak_vram_MiB=21196 free_MiB=3364
+{
+  "cut_wins": false,
+  "reasons": [
+    "code 26938: cut -19.03% vs emb mean, noise 2.14%",
+    "code 204500: cut -33.12% vs emb mean, noise 6.32%",
+    "  -> code 259K gain -33.12% <= max(3%, 6.32%)",
+    "prose 26938: cut -5.01% vs emb mean, noise 5.08%",
+    "prose 204500: cut -5.45% vs emb mean, noise 7.26%"
+  ],
+  "structural_md_penalty": {
+    "steady_majflt": 269611,
+    "code_259k_loss_pct": -40.28,
+    "structural": false
+  },
+  "cells_tg": {
+    "code-26938": {
+      "emb1": 151.48,
+      "md-uncut": 153.44,
+      "md-cut": 123.98,
+      "emb2": 154.75
+    },
+    "code-204500": {
+      "emb1": 125.73,
+      "md-uncut": 77.53,
+      "md-cut": 86.83,
+      "emb2": 133.93
+    },
+    "prose-26938": {
+      "emb1": 124.78,
+      "md-uncut": 94.55,
+      "md-cut": 121.62,
+      "emb2": 131.28
+    },
+    "prose-204500": {
+      "emb1": 117.55,
+      "md-uncut": 110.21,
+      "md-cut": 115.33,
+      "emb2": 126.4
+    }
+  },
+  "sessions": {
+    "emb1": {
+      "kind": "emb",
+      "extra": "none",
+      "swap0_MiB": "2180",
+      "majflt_after_warmup": "3062210",
+      "drafted0": "26",
+      "accepted0": "17",
+      "majflt_end": "3062231",
+      "steady_majflt": "21",
+      "drafted": "1888",
+      "accepted": "1062",
+      "swap1_MiB": "2174",
+      "swap_delta_MiB": "-6",
+      "peak_vram_MiB": "21310",
+      "free_MiB": "3250"
+    },
+    "md-uncut": {
+      "kind": "md",
+      "extra": "-md",
+      "swap0_MiB": "2174",
+      "majflt_after_warmup": "3142774",
+      "drafted0": "27",
+      "accepted0": "17",
+      "majflt_end": "3412385",
+      "steady_majflt": "269611",
+      "drafted": "1835",
+      "accepted": "1090",
+      "swap1_MiB": "2169",
+      "swap_delta_MiB": "-5",
+      "peak_vram_MiB": "21166",
+      "free_MiB": "3394"
+    },
+    "md-cut": {
+      "kind": "mdcut",
+      "extra": "-md",
+      "swap0_MiB": "2169",
+      "cut_log_tokens": "62102",
+      "expected": "62102",
+      "majflt_after_warmup": "3065994",
+      "drafted0": "29",
+      "accepted0": "16",
+      "majflt_end": "3245453",
+      "steady_majflt": "179459",
+      "drafted": "1931",
+      "accepted": "1028",
+      "swap1_MiB": "2105",
+      "swap_delta_MiB": "-64",
+      "peak_vram_MiB": "21363",
+      "free_MiB": "3197"
+    },
+    "emb2": {
+      "kind": "emb",
+      "extra": "none",
+      "swap0_MiB": "2105",
+      "majflt_after_warmup": "3062174",
+      "drafted0": "31",
+      "accepted0": "15",
+      "majflt_end": "3064531",
+      "steady_majflt": "2357",
+      "drafted": "1768",
+      "accepted": "1118",
+      "swap1_MiB": "2128",
+      "swap_delta_MiB": "23",
+      "peak_vram_MiB": "21196",
+      "free_MiB": "3364"
+    }
+  }
+}
+B7_REJECTED (kill rule)
+B7_LEGS_COMPLETE
+gpu_queue: end 1796940966.124767401 exit=0 env ENG=~/engines/avalon-26bffaeb4-rocm102-linux-rocm-gfx1100 MODEL=~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf MTP_Q8=~/models/Qwen4-35B-A3B-GSQ-RCO/MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf VOCAB=~/engines/src/llama.cpp-26bffaeb4/data/draft-vocab/latin.bin bash results/20261210-qwen4-avalon-main-b7/raw/run_b7.sh

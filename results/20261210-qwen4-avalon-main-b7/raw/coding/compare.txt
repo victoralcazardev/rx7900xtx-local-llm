@@ -1,0 +1,7 @@
+CS1: base 1/1, candidate 1/1: ok
+CS2: base 0/1, candidate 1/1: ok
+CS3: base 1/1, candidate 1/1: ok
+CS4: base 1/1, candidate 1/1: ok
+CS5: base 1/1, candidate 1/1: ok
+CS6: base 1/1, candidate 1/1: ok
+verdict: no regression

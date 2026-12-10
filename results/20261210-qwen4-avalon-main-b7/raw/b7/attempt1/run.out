@@ -1,0 +1,11 @@
+gpu_queue: waiting for /run/user/1000/rx7900xtx-gpu-1000.lock
+gpu_queue: start 1796939151.400089939 env ENG=~/engines/avalon-26bffaeb4-rocm102-linux-rocm-gfx1100 MODEL=~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf MTP_Q8=~/models/Qwen4-35B-A3B-GSQ-RCO/MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf VOCAB=~/engines/src/llama.cpp-26bffaeb4/data/draft-vocab/latin.bin bash results/20261210-qwen4-avalon-main-b7/raw/run_b7.sh
+{"label": "emb1-prose", "depth": 26938, "prompt_tokens": 32979, "pp": 4783.0, "tg": 126.4, "gen": [256, 256], "tg_all": [125.08, 127.72], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "emb1-prose", "depth": 204500, "prompt_tokens": 259526, "pp": 4229.4, "tg": 121.71, "gen": [256, 256], "tg_all": [118.61, 124.81], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "emb1-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4540.2, "tg": 155.17, "gen": [256, 256], "tg_all": [160.95, 149.39], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "emb1-code", "depth": 204500, "prompt_tokens": 259549, "pp": 4151.1, "tg": 129.54, "gen": [256, 47], "tg_all": [135.46, 123.63], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+kind=emb extra=none swap0_MiB=2240
+majflt_after_warmup=3062061 drafted0=na accepted0=na
+majflt_end=3064085 steady_majflt=2024 drafted=0 accepted=0 swap1_MiB=2235 swap_delta_MiB=-5 peak_vram_MiB=21856 free_MiB=2704
+ABORT [md-uncut]: desktop VRAM +635 MiB
+gpu_queue: end 1796939506.735715660 exit=12 env ENG=~/engines/avalon-26bffaeb4-rocm102-linux-rocm-gfx1100 MODEL=~/models/Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf MTP_Q8=~/models/Qwen4-35B-A3B-GSQ-RCO/MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf VOCAB=~/engines/src/llama.cpp-26bffaeb4/data/draft-vocab/latin.bin bash results/20261210-qwen4-avalon-main-b7/raw/run_b7.sh

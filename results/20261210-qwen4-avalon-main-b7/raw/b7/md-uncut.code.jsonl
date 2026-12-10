@@ -1,0 +1,2 @@
+{"label": "md-uncut-code", "depth": 26938, "prompt_tokens": 33002, "pp": 4630.4, "tg": 153.44, "gen": [256, 256], "tg_all": [148.04, 158.85], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
+{"label": "md-uncut-code", "depth": 204500, "prompt_tokens": 259549, "pp": 4306.8, "tg": 77.53, "gen": [256, 256], "tg_all": [60.92, 94.13], "mtp": [null, null], "accept": [null, null], "loops": 0, "timing_source": "timings"}
