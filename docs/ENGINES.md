@@ -39,6 +39,11 @@ Recipes of superseded, deleted or retired builds and engines are in
 [`archive/engines-builds-2026.md`](archive/engines-builds-2026.md).
 
 ### `avalon-26bffaeb4-rocm102-linux-rocm-gfx1100` (current `avalon` engine, 2026-12-10)
+**Prebuilt download** (published 2026-12-10, `Latest`): GitHub release
+[`avalon-26bffaeb4-rocm10.2-gfx1100`](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases/tag/avalon-26bffaeb4-rocm10.2-gfx1100),
+`avalon-26bffaeb4-rocm10.2-gfx1100-linux-x64.tar.gz`, sha256
+`1e857cfd9727c7654cb55546eaec0cdc412a255b23a4cb5e33781abd634d2089` (`RUNPATH` `$ORIGIN`, staged
+`libggml-hip.so` `2c70c6fd5555d7b16040cbcf424458fc7acfec6297168541c32aec14182fefc3`; no ROCm runtime bundled).
 
 [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` commit `26bffaeb4`
 (`26bffaeb466520c8a93b0e78d8604aead5e8c0eb`, `0.8.0-dev` build `12475`), same toolchain, flags and

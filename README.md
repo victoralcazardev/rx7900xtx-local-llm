@@ -38,8 +38,8 @@ Flags and open questions: [`docs/STATUS.md`](docs/STATUS.md).
 Requires **Python 3.11+** (stdlib only) and a ROCm 10.2.0 runtime.
 
 1. **Engine**: download the prebuilt
-   [`avalon-bd30fae5f-rocm10.2-gfx1100`](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases/tag/avalon-bd30fae5f-rocm10.2-gfx1100)
-   release (previous default `bd30fae5f`, same speed), or build the current default with
+   [`avalon-26bffaeb4-rocm10.2-gfx1100`](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases/tag/avalon-26bffaeb4-rocm10.2-gfx1100)
+   release, or build it with
    `python3 scripts/build_engine.py --repo https://github.com/freriadoc/Avalon --ref 26bffaeb4`.
 2. **Model**: the SC117 GGUF, the ISTA `Q8_0` n-gram table and the BF16 `mmproj`, on NVMe (files and
    sha256 in [`docs/models/qwen4.md`](docs/models/qwen4.md)).
