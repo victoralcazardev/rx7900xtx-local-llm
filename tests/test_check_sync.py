@@ -241,6 +241,8 @@ class TestHarnessEntries(unittest.TestCase):
                         "models": {"local-262k": {"context_length": 262144}},
                     },
                     "remote": {"api": "https://example.com/v1"},
+                    # Hermes also accepts a plain list of model ids.
+                    "listed": {"api": "https://example.com/v1", "models": ["m1"]},
                 }
             }))
             target = {"name": "t", "path": str(path), "format": "json", "root": [],
@@ -248,7 +250,8 @@ class TestHarnessEntries(unittest.TestCase):
             entries, error = check_sync._harness_entries(target)
             self.assertIsNone(error)
             self.assertEqual(entries, [("local-262k", "local-262k", 262144,
-                                        "http://127.0.0.1:8080/v1")])
+                                        "http://127.0.0.1:8080/v1"),
+                                       ("listed", "m1", None, "https://example.com/v1")])
             self.assertEqual(check_sync.validate_harness("t", entries), [])
 
     def test_missing_file_reports_error(self):

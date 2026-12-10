@@ -107,6 +107,8 @@ def _harness_entries(target: dict):
         if isinstance(models, dict):
             models = [{"id": mid, **(cfg or {})} for mid, cfg in models.items()]
         for mdl in models:
+            if isinstance(mdl, str):  # Hermes also allows a plain list of ids
+                mdl = {"id": mdl}
             out.append((pid, mdl["id"], mdl.get(context_key), prov.get(base_url_key, "")))
     return out, None
 
