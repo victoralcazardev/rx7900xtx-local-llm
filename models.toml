@@ -33,7 +33,7 @@ default_profile = "262k"
 # ---------------------------------------------------------------------------
 # DEFAULT since 2026-12-06 (updated 2026-12-08). Qwen4-35B-A3B abliterated GSQ-RCO IQ3_XXS with 2026-12-07
 # MTP patch (SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF, e45bb952, sha256 8c10000e..., 15.54 GB; file 2 of 2
-# is the ISTA n-gram table Q8_0, a symlink here) on Avalon bd30fae5f (ROCm 10.2.0; rollbacks 2526ed9b4 / fb78456b1).
+# is the ISTA n-gram table Q8_0, a symlink here) on Avalon 26bffaeb4 (ROCm 10.2.0, 2026-12-10, speed tie with bd30fae5f; rollbacks bd30fae5f / 2526ed9b4 / fb78456b1).
 # Measured (results/20261208-avalon-rdna3-update/ & results/20261207-qwen4-avalon-rocm102-mtp1207/, 272 W):
 # bd30fae5f A-B-A vs 2526ed9b4 +4.97% mean across all 8 cells (4,778 / 4,268 prose pp, 130.6 / 121.7 prose tg;
 # 4,522 / 4,170 code pp, 168.3 / 127.6 code tg at 33K / 259K; exact greedy parity; 16/16 needles; 3.35 GiB free).

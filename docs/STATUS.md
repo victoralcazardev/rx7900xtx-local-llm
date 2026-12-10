@@ -20,9 +20,10 @@ stays as rollback ([`DECISIONS.md`](DECISIONS.md)); the optional `inkling2-mini-
   `8c10000e…`, 15.54 GB) + ISTA n-gram `Q8_0` (`537fac73…`, 21.76 GB, NVMe mmapped) +
   `mmproj-Qwen4-35B-A3B-BF16.gguf` (`93d26db1…`, CPU vision via `--no-mmproj-offload`, 0 MiB VRAM;
   [owner](models/qwen4.md)).
-- **Engine**: `avalon` = [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `bd30fae5f`
-  (0.8.0-dev build 12446, ROCm 10.2.0 `7.17.26434`, HIP-only, `FLASH_ATTN_EXT` 22/22, `GATED_DELTA_NET`
-  98/98; rollbacks `2526ed9b4` ROCm 10.2, `fb78456b1` ROCm 10.1). [`ENGINES.md`](ENGINES.md).
+- **Engine**: `avalon` = [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `26bffaeb4`
+  (0.8.0-dev build 12475, ROCm 10.2.0 `7.17.26434`, HIP-only, `FLASH_ATTN_EXT` 22/22; speed parity with
+  `bd30fae5f`, adopted 2026-12-10 for the #124 long-session fix and `--spec-draft-vocab`; rollbacks
+  `bd30fae5f` / `2526ed9b4` ROCm 10.2, `fb78456b1` ROCm 10.1). [`ENGINES.md`](ENGINES.md).
 - Turning thinking off needs `chat_template_kwargs: {"enable_thinking": false}` in the request; without it
   Avalon answers HTTP 500 ("Conflicting thinking settings").
 
@@ -60,12 +61,16 @@ python3 scripts/launch.py            # default above; add --dry-run to print the
 
 ## Headline numbers
 
-Default `qwen4-sc117-avalon` / `262k` on Avalon `bd30fae5f` (ROCm 10.2.0), 272 W cap
-([`bd30fae5f` A-B-A](../results/20261208-avalon-rdna3-update/README.md),
+Default `qwen4-sc117-avalon` / `262k` on Avalon `26bffaeb4` (ROCm 10.2.0), 272 W cap
+([`26bffaeb4` A-B-A](../results/20261210-qwen4-avalon-main-b7/README.md),
+[`bd30fae5f` A-B-A](../results/20261208-avalon-rdna3-update/README.md),
 [ROCm 10.2 + MTP](../results/20261207-qwen4-avalon-rocm102-mtp1207/README.md),
 [Stage 5 quality](../results/20261207-qwen4-quality/README.md),
 [vision](../results/20261208-qwen4-vision/README.md)):
 
+- `26bffaeb4` vs. `bd30fae5f` A-B-A (2026-12-10): pp within ±0.6%, tg within the A1↔A2 spread
+  (7–10% on code), greedy identical, 16/16 needles, coding suite 6/6, 80K→137K growing session 8/8,
+  10-cycle restore soak ≥97.67%.
 - `bd30fae5f` A-B-A at 33K / 259K: decode **130.6 / 121.7 tok/s** prose (**168.3 / 127.6** code), prefill
   **4,778 / 4,268 tok/s** prose (**4,522 / 4,170** code), exact greedy parity vs. `2526ed9b4`, needles
   **16/16** (2K–240K, 28/28 MTP accepted at 240K), **0** loops.
@@ -103,7 +108,7 @@ Default `262k` profile ([`models.toml`](../models.toml); other setups: [`models/
 
 Execution order: [ENGINES-EXPERIMENTS.md](ENGINES-EXPERIMENTS.md).
 
-1. Publish GitHub release for Avalon `bd30fae5f` (ROCm 10.2.0) and repo snapshot ([publish-sync](sop/publish-sync.md)); optional 524K skipped by operator choice.
+1. Publish GitHub release for Avalon `26bffaeb4` (ROCm 10.2.0) and repo snapshot ([publish-sync](sop/publish-sync.md)); optional 524K skipped by operator choice.
 2. Confirm harness compaction in the next real session — [agent-traffic.md](measurements/agent-traffic.md#root-cause-speculative-compaction-on-the-local-slot-2026-10-03).
 3. Confirm `think-cap` on `262k-nib`; bisect report to nib#1 waits on user OK — [cap](../results/20261125-nib-reasoning-budget/README.md).
 4. Qwen4 speed: no urgent work; backlog B1-B6/H1-H2 waits on upstream triggers — [backlog](ENGINES-EXPERIMENTS.md#qwen4-speed-backlog-2026-12-09-waiting-on-upstream).

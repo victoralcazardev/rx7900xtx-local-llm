@@ -15,7 +15,8 @@ hash — the difference lives in the shared library, not the file hashed here.
 
 | Engine folder | Status | Commit / build | SHA256 (`llama-server`) |
 |---|---|---|---|
-| `avalon-bd30fae5f-rocm102-linux-rocm-gfx1100` | **Current** (`avalon` in `local.toml`, launcher default since 2026-12-08 for `qwen4-sc117-avalon` / `262k`; beats `2526ed9b4` across all 8 A-B-A cells, 16/16 needles, [A-B-A](../results/20261208-avalon-rdna3-update/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `bd30fae5f` (`bd30fae5f2e1fe0d78cf3c3aba694ccdc6b8fbfe`, 0.8.0-dev build 12446), own HIP-only build with side-by-side rootless ROCm 10.2.0 (`therock-dist-linux-gfx110X-all-10.2.0.tar.gz`, HIP `7.17.26434-0000000`, AMD clang 24 `bdc35841c9`), `FLASH_ATTN_EXT` 22/22 PASS, `GATED_DELTA_NET` 98/98 PASS (default & `C64/F16/O16`), pure ROCm 10.2 runtime | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` (`libggml-hip.so` `043462d3c3b994c5651411e98a406f5aa3690a225a2c5c1c0bab9f9a48cc7727`) |
+| `avalon-26bffaeb4-rocm102-linux-rocm-gfx1100` | **Current** (`avalon` in `local.toml`, launcher default since 2026-12-10 for `qwen4-sc117-avalon` / `262k`; speed parity with `bd30fae5f`, 16/16 needles, coding 6/6, [A-B-A](../results/20261210-qwen4-avalon-main-b7/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `26bffaeb4` (`26bffaeb466520c8a93b0e78d8604aead5e8c0eb`, 0.8.0-dev build 12475) | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` |
+| `avalon-bd30fae5f-rocm102-linux-rocm-gfx1100` | **Rollback (ROCm 10.2)** (launcher default 2026-12-08 to 2026-12-10 for `qwen4-sc117-avalon` / `262k`; beats `2526ed9b4` across all 8 A-B-A cells, 16/16 needles, [A-B-A](../results/20261208-avalon-rdna3-update/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `bd30fae5f` (`bd30fae5f2e1fe0d78cf3c3aba694ccdc6b8fbfe`, 0.8.0-dev build 12446), own HIP-only build with side-by-side rootless ROCm 10.2.0 (`therock-dist-linux-gfx110X-all-10.2.0.tar.gz`, HIP `7.17.26434-0000000`, AMD clang 24 `bdc35841c9`), `FLASH_ATTN_EXT` 22/22 PASS, `GATED_DELTA_NET` 98/98 PASS (default & `C64/F16/O16`), pure ROCm 10.2 runtime | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` (`libggml-hip.so` `043462d3c3b994c5651411e98a406f5aa3690a225a2c5c1c0bab9f9a48cc7727`) |
 | `avalon-2526ed9b4-rocm102-linux-rocm-gfx1100` | **Rollback (ROCm 10.2)** (launcher default 2026-12-07 to 2026-12-08 for `qwen4-sc117-avalon` / `262k`; beats `fb78456b1` in A-B-A and wins the 3-engine shootout, [A-B-A](../results/20261207-qwen4-avalon-rocm102-mtp1207/README.md), [quality](../results/20261207-qwen4-quality/README.md), [shootout](../results/20261208-qwen4-3engine-shootout/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `2526ed9b4` (`2526ed9b4faa39dc1f18f681b567606d93229050`, 0.8.0-dev build 12442), own HIP-only build with side-by-side rootless ROCm 10.2.0 (`therock-dist-linux-gfx110X-all-10.2.0.tar.gz`, HIP `7.17.26434-0000000`, AMD clang 24 `bdc35841c9`), `FLASH_ATTN_EXT` 22/22 PASS, pure ROCm 10.2 runtime (no `libamdhip64.so.7` symlink) | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` (`libggml-hip.so` `4a5edd02d72da89c767a8a781f9e9181572f2ea3ab87fe5f925cc0543902602a`) |
 | `avalon-fb78456b1-linux-rocm-gfx1100` | **Rollback (ROCm 10.1)** (launcher default 2026-12-06 to 2026-12-07; won the 2026-12-06 engine screen, [results](../results/20261206-qwen4-engine-screen/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `fb78456b1` (0.8.0-dev build 12437, newer than tag `qwen4-fixes-2026-12-05` = `ebeae3fda`), own build with `scripts/build_engine.py`, `GGML_CUDA_FA_QUANTS` including K `q8_0` + V `q4_0`, FLASH_ATTN_EXT 22/22 | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` |
 | `llama-b11160-bin-ubuntu-rocm-10.0-x64` | **Current** (`hip` in `local.toml`) | b11160 / `70c4e1582`, official CI | `8c98a329346088d0cdd03195ae5864e29c9a8b11fc293397a723f8730e9492dc` |
@@ -37,7 +38,24 @@ source of the flags; the sections below record each build's history and the flag
 Recipes of superseded, deleted or retired builds and engines are in
 [`archive/engines-builds-2026.md`](archive/engines-builds-2026.md).
 
-### `avalon-bd30fae5f-rocm102-linux-rocm-gfx1100` (current `avalon` engine, 2026-12-08)
+### `avalon-26bffaeb4-rocm102-linux-rocm-gfx1100` (current `avalon` engine, 2026-12-10)
+
+[freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` commit `26bffaeb4`
+(`26bffaeb466520c8a93b0e78d8604aead5e8c0eb`, `0.8.0-dev` build `12475`), same toolchain, flags and
+`scripts/build_engine.py` recipe as `bd30fae5f` below (no local patches, no `libamdhip64` symlink,
+11.7 min build). Checks: `FLASH_ATTN_EXT` 22/22 PASS. SHA-256: `llama-server`
+`c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` (same thin front-end),
+`libggml-hip.so` `112209bae1b720868b70960b73eeac74677d77fb53d70e8b0255097466639d66`. Adds 28 commits
+over `bd30fae5f` (multi-slot, RDNA2, CUDA and DFlash work; the #124 elided-release wedge fix; MTP
+draft-vocabulary cut `--spec-draft-vocab` for a separate `-md` head). A-B-A vs. bracketing `bd30fae5f`
+is a speed tie (pp -0.56/+0.28/-0.24/-0.26%, tg +1.73/+0.48/-3.13/-6.32% at prose/code 33K/259K, inside
+the 7–10% A1↔A2 code tg spread), greedy identical, 16/16 needles, 3,288 MiB free VRAM; coding suite
+6/6, 80K→137K growing single-slot session 8/8, 10-cycle `--cache-ram` restore soak ≥97.67%
+([write-up](../results/20261210-qwen4-avalon-main-b7/README.md)). Avalon #136 (degenerate output after
+a full RAM-cache restore with MTP, gfx1200) is open and unfixed here and in `bd30fae5f`; not reproduced
+on gfx1100. No prebuilt release yet (deferred). Rollback: `bd30fae5f` below.
+
+### `avalon-bd30fae5f-rocm102-linux-rocm-gfx1100` (rollback `avalon` engine, 2026-12-08 to 2026-12-10)
 
 [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` commit `bd30fae5f`
 (`bd30fae5f2e1fe0d78cf3c3aba694ccdc6b8fbfe`, `0.8.0-dev` build `12446`), HIP-only build targeting

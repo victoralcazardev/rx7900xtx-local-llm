@@ -12,7 +12,7 @@ multi-GPU, CUDA, or vLLM/Ollama guide.
 ## Default setup (2026-12-08)
 
 **Qwen4-35B-A3B abliterated** (SC117 GSQ-RCO `IQ3_XXS` + MTP, 15.54 GB) on
-**[Avalon](https://github.com/freriadoc/Avalon) `bd30fae5f`** (ROCm 10.2.0), 262,144 context, KV
+**[Avalon](https://github.com/freriadoc/Avalon) `26bffaeb4`** (ROCm 10.2.0), 262,144 context, KV
 `q8_0`/`q8_0`, 0-VRAM CPU vision. Alias `qwen4-sc117-avalon`, profile `262k`.
 
 | Metric (272 W) | 33K | 259K |
@@ -39,8 +39,8 @@ Requires **Python 3.11+** (stdlib only) and a ROCm 10.2.0 runtime.
 
 1. **Engine**: download the prebuilt
    [`avalon-bd30fae5f-rocm10.2-gfx1100`](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases/tag/avalon-bd30fae5f-rocm10.2-gfx1100)
-   release, or build it with
-   `python3 scripts/build_engine.py --repo https://github.com/freriadoc/Avalon --ref bd30fae5f`.
+   release (previous default `bd30fae5f`, same speed), or build the current default with
+   `python3 scripts/build_engine.py --repo https://github.com/freriadoc/Avalon --ref 26bffaeb4`.
 2. **Model**: the SC117 GGUF, the ISTA `Q8_0` n-gram table and the BF16 `mmproj`, on NVMe (files and
    sha256 in [`docs/models/qwen4.md`](docs/models/qwen4.md)).
 3. **Configure and launch**:
