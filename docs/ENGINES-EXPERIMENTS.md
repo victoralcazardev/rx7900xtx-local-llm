@@ -40,14 +40,19 @@ Where our data could answer an open upstream item. Each entry needs our own meas
 before anything is posted; the claim rows behind them are in
 [`SOURCES-upstream.md`](SOURCES-upstream.md#qwen4-improvement-levers-and-contribution-routes-2026-12-10-deep-scout).
 
+**Policy (2026-12-10, user decision):** we contribute only where AI-written posts are allowed. Avalon's
+[`CONTRIBUTING.md`](https://github.com/freriadoc/Avalon/blob/main/CONTRIBUTING.md) item 5 forbids AI-written
+issues, PRs and comments, so the Avalon routes below are **dropped** (drafts stay local). llama.cpp allows them
+with the AI-disclosure footer of its `AGENTS.md`; `lxe/inference-optimization` takes agent PRs.
+
 - [Avalon](https://github.com/freriadoc/Avalon/issues): `IQ3_XXS`/`IQ3_S` in `moe-f16.cu`, with our 0/40-layer data, and making `--spec-draft-vocab` reach an embedded MTP head instead of silently ignoring it.
 - [Avalon #133](https://github.com/freriadoc/Avalon/pull/133): a gfx1100 262K A-B-A of its KV take-back removal, tested on gfx1030 only.
-- omp: map Pi/omp effort levels onto the Qwen4 template (`medium`->`high`, `minimal`->`low`, `off` -> also `enable_thinking: false`), from B10 data.
+- omp: **closed**, the Qwen4 `low`/`high`/`xhigh` ladder landed upstream ([#22031](https://github.com/can1357/oh-my-pi/pull/22031), in omp 19.4.7+; we run 19.4.11); reading levels from `/props` was declined by the maintainer in [#13454](https://github.com/can1357/oh-my-pi/issues/13454).
 - Avalon: accept `reasoning_effort: off` without `enable_thinking: false` (HTTP 500 "Conflicting thinking settings" today); a gfx1100 single-slot data point for [#136](https://github.com/freriadoc/Avalon/issues/136) (10-cycle `--cache-ram` restore soak clean on `26bffaeb4`).
 - Avalon benchmark data: a PR like [#118](https://github.com/freriadoc/Avalon/pull/118) carrying our 33K/259K numbers.
 - [llama.cpp](https://github.com/ggml-org/llama.cpp): gfx1100 numbers for [#33992](https://github.com/ggml-org/llama.cpp/pull/33992), [#31751](https://github.com/ggml-org/llama.cpp/pull/31751) and [#34229](https://github.com/ggml-org/llama.cpp/pull/34229) on the same probe.
 - [Strata](https://github.com/Niko1221/Strata): XTX data for [#9054](https://github.com/Niko1221/Strata/issues/9054), [#9212](https://github.com/Niko1221/Strata/issues/9212) and [#9237](https://github.com/Niko1221/Strata/issues/9237).
-- [lxe/inference-optimization](https://github.com/lxe/inference-optimization): a gfx1100 Qwen4 entry for `IQ3_XXS`/`IQ3_S` MoE prefill and one for ROCm 10.2 with a 21.8 GB mmapped PLE table in 31.25 GiB RAM ([triage](SOURCES-community.md#lxeinference-optimization-2026-12-10)).
+- [lxe/inference-optimization](https://github.com/lxe/inference-optimization): **opened [PR #7](https://github.com/lxe/inference-optimization/pull/7) 2026-12-10** (B7 `-md` paging as a RAM-headroom negative result on the pre-warm entry). Earlier idea: a gfx1100 Qwen4 entry for `IQ3_XXS`/`IQ3_S` MoE prefill and one for ROCm 10.2 with a 21.8 GB mmapped PLE table in 31.25 GiB RAM ([triage](SOURCES-community.md#lxeinference-optimization-2026-12-10)).
 
 ## Experiment queue (2026-11-29)
 
