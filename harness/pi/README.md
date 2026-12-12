@@ -23,10 +23,10 @@ installer ignores `$PI_CODING_AGENT_DIR`, which inside another Pi session names 
 
 | Piece | What it does |
 |---|---|
-| `agent/models.json` | `local-360k` (default) and `local-262k` providers. Thinking level reaches the server as `chat_template_kwargs.reasoning_effort` (`low`/`high`, the only levels the template accepts); per model: `presence_penalty 0`, `min_p 0.05`, `thinking_budget_tokens` |
-| `agent/settings.json` | Reasoning budget `low` 2,048 / `high` 8,192 tokens; compaction at ~40% of the window (`reserveTokens` per model); thinking hidden |
+| `agent/models.json` | `local-360k` (default) and `local-262k` providers. Thinking level reaches the server as `chat_template_kwargs.reasoning_effort` (`low`/`high`, the only levels the template accepts); per model: `presence_penalty 0`, `min_p 0`, `thinking_budget_tokens` |
+| `agent/settings.json` | Reasoning budget `low` 1,536 / `high` 4,096 tokens; compaction at ~40% of the window (`reserveTokens` per model); thinking hidden |
 | `agent/APPEND_SYSTEM.md` | Six-step workflow for a small local model: authorize, explore, plan in the todo tool, test first, stay small, close with evidence |
-| `thinking-loop.ts` | A normalized sentence (>= 4 words) repeated 4x in a reasoning block past 3,000 chars stops the stream; once per user message the model is told to take the safest option or ask one question. Looping blocks are cut out of the history it re-reads |
+| `thinking-loop.ts` | Log-only loop telemetry (notifies on 4x repeated sentence past 3,000 chars without calling `ctx.abort()`, letting `thinking_budget_tokens` close `</think>` cleanly) plus client-side prior-turn thinking strip (`pi.on("context")` drops `<think>` before the last human `role === "user"` turn while preserving active tool-chain thinking) with a forward-only `#3325` empty-argument tripwire (`PI_LOCAL_STRIP_PRIOR_THINK=0` disables) |
 | `loop-guard.ts` | Same tool call with the same result 4x: one hidden warning, then the next repeat is blocked (OpenHands thresholds) |
 | `output-cap.ts` | Tool output over 250 lines / 12 KB keeps 100 head + 150 tail lines; the full text goes to `$TMPDIR/pi-local-output/` for the read tool |
 | `local-server.ts` | Server down: `launch.py --dry-run` (refuses on a VRAM warning), `--background`, wait for `/health`. Override with `$LOCAL_LLM_LAUNCH`; optional `$LOCAL_LLM_REAPER` |
@@ -37,16 +37,35 @@ Remove an extension by deleting its `.ts` file and its folder.
 
 ## Why these values
 
-- **No presence penalty.** The [Qwen4-35B-A3B card](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md)
-  (2026-12-07) gives `presence_penalty=0.0` in thinking mode (1.5 only without thinking). A penalty
-  pushes the second copy of an exact string (edit old/new text, paths, tool JSON) toward another token.
-- **8,192-token budget on `high`.** Healthy reasoning in our sessions peaked near 4K tokens (p95);
-  longer blocks were loops. `amd-engine` caps the budget at 3/4 of `max_tokens` (16,384).
-- **Breaker thresholds.** Replayed over 383 real reasoning blocks: 4 repeats / 3,000 chars fired 37
-  times (33 heavy loops, 2 doubtful) vs. 57 (8 doubtful) at 3 / 1,500. The aborted block is not re-sent.
-- **Prior reasoning is kept.** Qwen 3.6+ is trained to reuse it (`preserve_thinking`); dropping it
-  caused empty-argument tool loops in Pi ([pi-mono #3325](https://github.com/badlogic/pi-mono/issues/3325)),
-  so only looping blocks are trimmed.
+- **Strict Qwen4 card sampling (`presence_penalty 0`, `min_p 0`).** The
+  [Qwen4-35B-A3B card](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md)
+  gives `presence_penalty=0.0` and `min_p=0.0` in thinking mode (`1.5` only without thinking).
+  Setting `min_p: 0` explicitly also overrides `llama-server`/Avalon's `0.05` default. On
+  `amd-engine`, the GPU penalty window is capped at 64 tokens (`MAX_HIST=64`), which misses
+  72–95% of observed rumination repeat cycles (median 104–265 tokens apart) while penalizing
+  short-range repeats in tool-call JSON and `edit` `oldText`/`newText`.
+- **4,096-token budget on `high` (`1,536` on `low`) — graceful `</think>` close over client abort.**
+  Across 436 real `pi-local` turns, non-circular healthy reasoning had p95 ~1,750–1,830 tokens
+  (max ~3,400–4,200 tokens at the 3.77 chars/token measured on 8,192-capped turns). At `4,096`,
+  healthy thinking completes naturally while rumination spirals hit `amd-engine`'s forced
+  `\n</think>\n\n` close (resuming live KV with 3 tokens and leaving ~12K answer/tool headroom
+  inside `max_tokens: 16,384`). Client-side `ctx.abort()` caused false-positive edit aborts and
+  zero-answer double loops (4/7 retries); graceful budget closure produced valid tool calls or
+  answers on 3/3 observed 8,192 closes and 10/10 forced 64-token stress runs. Never switch
+  `reasoning_effort` (`high` → `low` → `high`) on retries: `Reasoning effort is set to <effort>.`
+  sits at token 0 of the prompt and invalidates the entire KV prefix twice.
+- **Client-side prior-turn thinking strip with `#3325` tripwire.** Accumulated `<think>` from
+  completed prior user turns reached 52.6–54.8% of history while rumination rose from 0% below
+  20K to 44.9–68.0% at 80K–110K+. `thinking-loop.ts` omits `thinking` parts before the last
+  human `role === "user"` message inside `pi.on("context")` (shallow copy, never mutating the
+  session log). This matches Qwen4's native `preserve_thinking=false` template branch
+  byte-for-byte (`<think></think>`) while keeping active tool-chain thinking intact and avoiding
+  server-side mis-stripping when Pi converts `role === "custom"` reminders (`todo-reminder`) into
+  `role: "user"` in `convertToLlm` (which is also why `models.json` keeps `preserve_thinking: true`).
+  Verified 20/20 valid edits with 0 empty `{}` args on live Qwen4 multi-turn canaries; if any
+  required-arg tool call ever arrives with `{}` (`pi-mono #3325`), the forward-only tripwire stops
+  stripping future turns without restoring already-stripped prefix (keeps KV cache hot). Set
+  `PI_LOCAL_STRIP_PRIOR_THINK=0` to disable stripping.
 
 ## Tests
 

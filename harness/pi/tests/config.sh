@@ -6,8 +6,8 @@ repo=$(cd "$(dirname "$0")/../../.." && pwd); a=$repo/harness/pi/agent
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 fail=0
 check() { "$@" || { echo "FAIL: $*"; fail=1; }; }
-check jq -e '[.providers[].models[]] | length > 0 and all(.samplingParams.presence_penalty == 0 and .samplingParams.min_p == 0.05 and .compat.thinkingTokenBudgetField == "thinking_budget_tokens" and .compat.thinkingFormat == "chat-template" and .compat.chatTemplateKwargs.reasoning_effort["$var"] == "thinking.effort" and .thinkingLevelMap.medium == null)' "$a/models.json"
-check jq -e '.thinkingBudgets.high == 8192 and .thinkingBudgets.low == 2048 and .skills == [] and (.packages == null)' "$a/settings.json"
+check jq -e '[.providers[].models[]] | length > 0 and all(.samplingParams.presence_penalty == 0 and .samplingParams.min_p == 0 and .compat.thinkingTokenBudgetField == "thinking_budget_tokens" and .compat.thinkingFormat == "chat-template" and .compat.chatTemplateKwargs.reasoning_effort["$var"] == "thinking.effort" and .thinkingLevelMap.medium == null)' "$a/models.json"
+check jq -e '.thinkingBudgets.high == 4096 and .thinkingBudgets.low == 1536 and .skills == [] and (.packages == null)' "$a/settings.json"
 # installer: fresh home gets everything; a second run keeps edited settings; a decoy agent dir stays untouched
 mkdir -p "$t/decoy"; : >"$t/decoy/sentinel"
 check env HOME="$t/h" PI_CODING_AGENT_DIR="$t/decoy" bash "$repo/harness/pi/install.sh" >/dev/null
