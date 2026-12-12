@@ -39,6 +39,17 @@ const PARAMETERS = {
 	},
 };
 
+// Roles from cardRows: a theme colour, optionally "+bold" / "+strike".
+const paint = (theme: any, role: string, text: string) => {
+	const [fg, ...mods] = role.split("+");
+	let out = theme.fg(fg, text);
+	if (mods.includes("bold")) out = theme.bold(out);
+	if (mods.includes("strike")) out = theme.strikethrough(out);
+	return out;
+};
+// OMP's starburst for Pi's own working loader (Pi's timer drives it; custom frames carry their own colour).
+const STAR = ["✶", "✸", "✹", "✺", "✹", "✸"];
+
 export default function (pi: ExtensionAPI) {
 	let state: State = emptyState();
 	let ui: ExtensionContext["ui"] | undefined;
@@ -53,7 +64,7 @@ export default function (pi: ExtensionAPI) {
 		ui.setWidget("todo", (_tui, theme) => ({
 			invalidate() {},
 			render: (width: number) =>
-				cardRows(state).map((row) => truncateToWidth(row.map(([role, text]) => theme.fg(role as any, text)).join(""), width, "…")),
+				cardRows(state, 8, width).map((row) => truncateToWidth(row.map(([role, text]) => paint(theme, role, text)).join(""), width, "…")),
 		}));
 	};
 	const hidden = (customType: string, content: string) =>
@@ -94,6 +105,7 @@ export default function (pi: ExtensionAPI) {
 		const s = replay(ctx.sessionManager.getBranch());
 		state = openCount(s) ? s : emptyState(); // a finished list is history, not work
 		ui = ctx.hasUI ? ctx.ui : undefined;
+		ui?.setWorkingIndicator({ frames: STAR.map((f) => ui!.theme.fg("accent", f)), intervalMs: 130 });
 		toolTurns = 0;
 		reminded = false;
 		show();

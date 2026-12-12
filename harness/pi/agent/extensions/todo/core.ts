@@ -95,34 +95,65 @@ export function replay(entries: readonly any[]): State {
 	return s;
 }
 
-const GLYPH: Record<Status, [string, string]> = {
-	pending: ["○", "muted"],
-	in_progress: ["◐", "accent"],
-	blocked: ["⊘", "warning"],
-	done: ["✓", "success"],
-	dropped: ["✗", "dim"],
+// [glyph role, title role]; a role may carry "+bold" / "+strike", which todo.ts applies with the theme.
+const GLYPH: Record<Status, [string, string, string]> = {
+	pending: ["☐", "muted", "muted"],
+	in_progress: ["☐", "accent", "accent"],
+	blocked: ["⊘", "warning", "text"],
+	done: ["☑", "success", "dim+strike"],
+	dropped: ["✗", "dim", "dim+strike"],
 };
+const TAIL = 5;
+const closed = (t: Task) => t.status === "done" || t.status === "dropped";
 
-/** Card rows as [role, text] pieces: header, then tasks (phases as dim headings), capped around the
- *  task in progress so a long plan never pushes the editor off screen. */
-export function cardRows(s: State, maxRows = 8): [string, string][][] {
-	const done = s.tasks.filter((t) => t.status === "done").length;
-	const rows: [string, string][][] = [];
-	let phase: string | undefined;
+/** Card rows as [role, text] pieces, OMP's todo HUD with a separator: " TODO 1/3 ───…" (a rule to
+ *  `width` that cuts the card off the chat), then a spine with one row per phase (only the active
+ *  phase open) or per task, and a tail. Spine and tail paint in accent as the plan closes. The body
+ *  is capped around the task in progress so a long plan never pushes the editor off screen. */
+export function cardRows(s: State, maxRows = 8, width = 0): [string, string][][] {
+	const done = s.tasks.filter(closed).length;
+	const groups: { phase?: string; tasks: Task[] }[] = [];
 	for (const t of s.tasks) {
-		if (t.phase && t.phase !== phase) rows.push([["dim", `  ${t.phase}`]]);
-		phase = t.phase;
-		const [g, role] = GLYPH[t.status];
-		const text: [string, string] = [t.status === "done" || t.status === "dropped" ? "dim" : t.status === "in_progress" ? "text" : "muted", t.title];
-		rows.push([[role, `  ${g} `], text, ...(t.note && t.status !== "done" ? ([["dim", ` — ${t.note}`]] as [string, string][]) : [])]);
+		const last = groups.at(-1);
+		if (t.phase && last?.phase === t.phase) last.tasks.push(t);
+		else groups.push({ phase: t.phase, tasks: [t] });
 	}
-	let shown = rows;
+	const active = Math.max(0, groups.findIndex((g) => g.tasks.some((t) => !closed(t))));
+	const task = (t: Task, prefix: [string, string][]): [string, string][] => {
+		const [g, gr, tr] = GLYPH[t.status];
+		const note: [string, string][] = t.note && !closed(t) ? [[t.status === "blocked" ? "warning" : "dim", ` — ${t.note}`]] : [];
+		return [...prefix, [gr, `${g} `], [tr, t.title], ...note];
+	};
+	const rows: [string, string][][] = [];
+	let cur = -1;
+	groups.forEach((g, gi) => {
+		const branch: [string, string] = ["spine", "  ├─ "];
+		if (!g.phase) {
+			if (cur < 0 && !closed(g.tasks[0])) cur = rows.length;
+			return rows.push(task(g.tasks[0], [branch]));
+		}
+		const n = g.tasks.filter(closed).length;
+		rows.push([branch, [gi === active ? "text" : "muted", g.phase], ["dim", ` · ${n}/${g.tasks.length}`]]);
+		if (gi !== active) return;
+		g.tasks.forEach((t, ti) => {
+			if (cur < 0 && !closed(t)) cur = rows.length;
+			rows.push(task(t, [["spine", "  │  "], ["dim", ti === g.tasks.length - 1 ? "└─ " : "├─ "]]));
+		});
+	});
+	let body = rows;
 	if (rows.length > maxRows) {
-		const cur = rows.findIndex((r) => r[0][1].includes("◐") || r[0][1].includes("○"));
 		const start = Math.max(0, Math.min(rows.length - maxRows, (cur < 0 ? rows.length : cur) - 2));
-		shown = rows.slice(start, start + maxRows);
-		if (start > 0) shown = [[["dim", `  ↑ ${start} more`]], ...shown.slice(1)];
-		if (start + maxRows < rows.length) shown = [...shown.slice(0, -1), [["dim", `  ↓ ${rows.length - start - maxRows + 1} more`]]];
+		body = rows.slice(start, start + maxRows);
+		if (start > 0) body[0] = [["spine", "  │  "], ["dim", `↑ ${start} more`]];
+		if (start + maxRows < rows.length) body[body.length - 1] = [["spine", "  │  "], ["dim", `↓ ${rows.length - start - maxRows + 1} more`]];
 	}
-	return [[["accent", "❀ Todo "], ["dim", `${done}/${s.tasks.length}`]], ...shown];
+	// Progress paints the spine in reading order: one unit per body row, then one per tail cell.
+	const filled = s.tasks.length ? Math.round((done / s.tasks.length) * (body.length + TAIL)) : 0;
+	const paint = (i: number) => (i < filled ? (done === s.tasks.length ? "success" : "accent") : "dim");
+	body = body.map((r, i) => r.map(([role, text]) => [role === "spine" ? paint(i) : role, text] as [string, string]));
+	const tail: [string, string][] = Array.from({ length: TAIL }, (_, i) => [paint(body.length + i), i ? "─" : "  └─"]);
+	const header: [string, string][] = [["accent+bold", " TODO"], ["muted", ` ${done}/${s.tasks.length}`]];
+	const used = [...header.map((p) => p[1]).join("")].length; // header is single-width glyphs only
+	if (width > used + 1) header.push(["borderMuted", ` ${"─".repeat(width - used - 1)}`]);
+	return [header, ...body, tail];
 }

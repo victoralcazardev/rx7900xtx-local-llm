@@ -30,7 +30,7 @@ installer ignores `$PI_CODING_AGENT_DIR`, which inside another Pi session names 
 | `loop-guard.ts` | Same tool call with the same result 4x: one hidden warning, then the next repeat is blocked (OpenHands thresholds) |
 | `output-cap.ts` | Tool output over 250 lines / 12 KB keeps 100 head + 150 tail lines; the full text goes to `$TMPDIR/pi-local-output/` for the read tool |
 | `local-server.ts` | Server down: `launch.py --dry-run` (refuses on a VRAM warning), `--background`, wait for `/health`. Override with `$LOCAL_LLM_LAUNCH`; optional `$LOCAL_LLM_REAPER` |
-| `todo.ts` | Light todo tool (write/add/update/clear/list, phases), card above the editor, survives compaction |
+| `todo.ts` | Light todo tool (write/add/update/clear/list, phases), OMP-style spine card above the editor under a ` TODO n/m ───` rule, starburst working loader, survives compaction |
 | `session-bar.ts`, `quiet-tools.ts`, `turn-status.ts`, `themes/` | One-line footer with a context gauge, collapsed tool calls, turn timer, `omp-titanium` theme |
 
 Remove an extension by deleting its `.ts` file and its folder.

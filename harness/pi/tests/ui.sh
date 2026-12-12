@@ -48,9 +48,14 @@ const entries = [{ type: "message", message: { role: "toolResult", toolName: "to
   { type: "message", message: { role: "toolResult", toolName: "todo", isError: true, details: { gentleTodo: emptyState() } } }];
 ok(replay(entries).tasks.length === 2, "replay takes the last successful todo result");
 const txt = (row: [string, string][]) => row.map((p) => p[1]).join("");
-ok(txt(cardRows(s)[0]) === "❀ Todo 0/2" && cardRows(s).some((row) => txt(row).includes("P1")), "card header and phase row");
+ok(txt(cardRows(s)[0]) === " TODO 0/2" && txt(cardRows(s, 8, 40)[0]).length === 40 && txt(cardRows(s, 8, 40)[0]).endsWith("───"), "card header is a rule to the width");
+ok(txt(cardRows(s)[2]) === "  ├─ P1 · 0/1" && txt(cardRows(s)[3]) === "  └─────", "spine: a later phase stays folded to its title");
+const s2 = apply(s, { action: "update", id: 1, status: "done" }).state;
+ok(txt(cardRows(s2)[3]) === "  │  └─ ☐ b" && txt(cardRows(s2).at(-1)!) === "  └─────", "spine: the active phase opens, then the tail");
+const half = apply(emptyState(), { action: "write", tasks: [{ title: "x", status: "done" }, { title: "y" }] }).state;
+ok(cardRows(half).at(-1)![0][0] === "accent" && cardRows(half).at(-1)!.at(-1)![0] === "dim", "spine paints progress");
 const many = apply(emptyState(), { action: "write", tasks: Array.from({ length: 20 }, (_, i) => ({ title: "t" + i, status: i < 15 ? "done" : "pending" })) }).state;
-ok(cardRows(many).length === 9 && cardRows(many).some((row) => txt(row).includes("more")), "long plan capped around the open tasks");
+ok(cardRows(many).length === 10 && cardRows(many).some((row) => txt(row).includes("more")), "long plan capped around the open tasks");
 ok(cardRows(many).some((row) => txt(row).includes("t15")), "cap keeps the first open task visible");
 EOF
 check node "$t/todo.ts"
