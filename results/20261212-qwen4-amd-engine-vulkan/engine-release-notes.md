@@ -60,8 +60,8 @@ kernels are embedded, so the folder has no sidecar shaders or shared libraries.
   of the 17-patch series against `6982072` were resolved by hand and that merged tree is not in this
   repository. Reproducing a byte-identical build therefore means redoing that merge; the upstream
   patch series and the build command are pinned, the resolutions are not. Tracked as follow-up work.
-- **Embedded cargo registry paths.** The binary carries 1,626 `/home/victor/.cargo/registry/...`
-  strings: panic locations of vendored crates compiled into `.rodata`. No build directory, no
+- **Embedded cargo registry paths.** The binary carries 1,626 absolute cargo-registry source paths
+  (`~/.cargo/registry/...`): panic locations of vendored crates compiled into `.rodata`. No build directory, no
   checkout path and no credential is embedded, and stripping cannot remove string literals. The
   published sha256 is the exact binary every number above was measured on.
 - `local.toml` and weights stay local; only the engine and its patches ship here.
