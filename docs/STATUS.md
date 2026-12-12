@@ -51,6 +51,7 @@ python3 scripts/launch.py            # default above; add --dry-run to print the
 
 | Setup | Alias / profile | State |
 |---|---|---|
+| Qwen4-35B-A3B SC117 (`amd-engine`, Vulkan) | `qwen4-sc117-amd` / `262k`, `360k` | `6982072` + 17 SC117 patches + `q4x-es`: 179–273 tg to 337K, 6/6 coding (191 s), 20/20 needles to 335K, 2.58 GiB free w/ RAM vision ([results](../results/20261212-qwen4-amd-engine-vulkan/README.md)) |
 | Qwen3.8-27B abliterated (huihui) | `huihui-iq3s-mtp` / `262k-q8q51-mtp` | `hip-kvmix` = llama.cpp v0.9.0 + `q8_0`/`q5_1` TILE patch; 22.12 GiB peak; 240K/coding refs from `qwen38-iq3s-mtp` ([owner](models/qwen38-27b.md)) |
 
 ### Shared host & harness policy
@@ -100,15 +101,16 @@ Default `262k` profile ([`models.toml`](../models.toml); other setups: [`models/
 
 ## Open questions
 
-- **Inkling quality beyond GSM8K**: coding suite (6 tasks) and 68-case 240K retrieval still not run — [`models/inkling-2-mini.md`](models/inkling-2-mini.md#comparison-plan-open).
-- **Compaction threshold and presence penalty**: A/B waits on fixed coding-suite runs; checkpoints settled at 10 — [agent-traffic.md](measurements/agent-traffic.md#open-ab-tests).
-- **KVMem**: not adopted until a real agent run — [kvmem.md](measurements/kvmem.md#kvmem-trial-round-2-and-final-round-2026-09-30-not-adopted).
+- **Inkling quality**: coding suite (6 tasks) and 68-case 240K retrieval open — [`models/inkling-2-mini.md`](models/inkling-2-mini.md#comparison-plan-open).
+- **Compaction threshold / presence penalty**: A/B waits on coding-suite runs; checkpoints = 10 — [agent-traffic.md](measurements/agent-traffic.md#open-ab-tests).
+- **KVMem**: deferred pending real agent run — [kvmem.md](measurements/kvmem.md#kvmem-trial-round-2-and-final-round-2026-09-30-not-adopted).
 
 ## Next steps
 
 Execution order: [ENGINES-EXPERIMENTS.md](ENGINES-EXPERIMENTS.md).
 
-1. Publish GitHub release for Avalon `26bffaeb4` (ROCm 10.2.0) and repo snapshot ([publish-sync](sop/publish-sync.md)); optional 524K skipped by operator choice.
+1. Finish 240K/330K Spanish RULER on `qwen4-sc117-amd` (`360k`) and decide default promotion ([results](../results/20261212-qwen4-amd-engine-vulkan/README.md)).
+2. Publish GitHub release for the adopted engine and repo snapshot ([publish-sync](sop/publish-sync.md)).
 2. Confirm harness compaction in the next real session — [agent-traffic.md](measurements/agent-traffic.md#root-cause-speculative-compaction-on-the-local-slot-2026-10-03).
 3. Confirm `think-cap` on `262k-nib`; bisect report to nib#1 waits on user OK — [cap](../results/20261125-nib-reasoning-budget/README.md).
 4. Qwen4 speed: no urgent work; backlog B1-B6/H1-H2 waits on upstream triggers — [backlog](ENGINES-EXPERIMENTS.md#qwen4-speed-backlog-2026-12-09-waiting-on-upstream).

@@ -50,6 +50,10 @@ _MAYA_KV = {("fp8", "fp8"): "fp8", ("f16", "f16"): "f16"}
 # "nib" engine: a Chromadera/nib checkout with build/nib (Inkling-2-Mini only, Q8_0 + NVFP4 GGUFs; docs/ENGINES.md).
 # One --kv-type for K and V; the DSpark drafter is `mtp.safetensors` next to the GGUF (the Nib-Pack layout).
 _NIB_KV = {"q8_0", "q4_1", "q4_0"}
+# "amd-engine" backend: Maggus407/AMD-XTX-Qwen4-Engine (Rust + Vulkan RADV, gfx1100, Qwen4-35B-A3B) + jaro
+# SC117 17 patches. One --kv flag (q8 or f16) for K and V; context must be a multiple of 4096 in 16384..=524288.
+_AMD_ENGINE_KV = {("q8_0", "q8_0"): "q8", ("f16", "f16"): "f16"}
+_AMD_ENGINE_SAMPLING = {"temp": "--temp", "top_p": "--top-p", "top_k": "--top-k", "presence_penalty": "--presence-penalty"}
 # The rest of the ROCm stack (hipblas, rocblas) stays where the engines find it today; only
 # libamdhip64.so.7 comes from `[build] hip_runtime_lib`'s folder, which must contain that soname.
 SYSTEM_ROCM_LIB = "/opt/rocm/lib"
@@ -251,6 +255,17 @@ def validate(m: Manifest, model: Model, profile_name: str, profile: dict, backen
         )
 
     k_type, v_type = profile["kv"]
+    if backend == "amd-engine":
+        if (k_type, v_type) not in _AMD_ENGINE_KV:
+            raise ManifestError(
+                f"{model.alias}/{profile_name}: amd-engine takes kv = "
+                f"[\"q8_0\", \"q8_0\"] or [\"f16\", \"f16\"], not {k_type}/{v_type}"
+            )
+        if not (16384 <= context <= 524288 and context % 4096 == 0):
+            raise ManifestError(
+                f"{model.alias}/{profile_name}: amd-engine context must be a multiple of 4096 in 16384..=524288, got {context}"
+            )
+        return
     if backend == "nib":
         if k_type != v_type or k_type not in _NIB_KV:
             raise ManifestError(f"{model.alias}/{profile_name}: the nib engine takes one kv type for K and V "
@@ -326,6 +341,8 @@ def server_command(m: Manifest, model: Model, profile: dict, backend: str,
                    config_dir: pathlib.Path, *, dry_run: bool = False) -> tuple[list[str], pathlib.Path]:
     """(command, cwd) that serves `model`/`profile` on [defaults].port. llama.cpp backends: the binary plus
     build_argv. maya: writes <config_dir>/<alias>.maya.json (unless dry_run) and runs the port's OpenAI server."""
+    if backend == "amd-engine":
+        return _amd_engine_command(m, model, profile)
     if backend == "nib":
         return _nib_command(m, model, profile)
     if backend != "maya":
@@ -354,6 +371,53 @@ def server_command(m: Manifest, model: Model, profile: dict, backend: str,
         path.write_text(json.dumps(config, indent=2) + "\n")
     return [str(python), "serve/server.py", "--engine", "maya", "--config", str(path),
             "--port", str(m.default_port), "--tokenizer", config["tokenizer"]], engine
+
+
+def _amd_engine_command(m: Manifest, model: Model, profile: dict) -> tuple[list[str], pathlib.Path]:
+    engine = m.engines.get("amd-engine")
+    if not engine:
+        raise ManifestError("no 'amd-engine' engine configured in local.toml (engines.amd-engine)")
+    exe = engine / "amd-engine-server"
+    if not exe.exists():
+        raise ManifestError(f"binary does not exist: {exe}")
+    kv = _AMD_ENGINE_KV[tuple(profile["kv"])]
+    cmd = [
+        str(exe),
+        "--model", str(model.gguf),
+        "--host", "127.0.0.1",
+        "--port", str(m.default_port),
+        "--ctx", str(profile["context"]),
+        "--kv", kv,
+        "--spec", str(profile.get("spec_n_max", 3)),
+        "--prefill", str(profile.get("prefill", "f16")),
+        "--preload",
+    ]
+    if "margins" in profile:
+        cmd += ["--margins", str(profile["margins"])]
+    if "suffix" in profile:
+        cmd += ["--suffix", str(profile["suffix"])]
+    if "prefix_cache_mb" in profile:
+        cmd += ["--prefix-cache-mb", str(profile["prefix_cache_mb"])]
+    if "draft_vocab" in profile:
+        dv = str(profile["draft_vocab"])
+        dv_path = engine / dv
+        cmd += ["--draft-vocab", str(dv_path) if dv_path.exists() else dv]
+    if uses_vision(model, profile):
+        cmd += ["--mmproj", str(model.mmproj)]
+        if "vision_reserve" in profile:
+            cmd += ["--vision-reserve", str(profile["vision_reserve"])]
+    alias = harness_entry(profile["context"])
+    if alias:
+        cmd += ["--alias", alias]
+    for key, flag in _AMD_ENGINE_SAMPLING.items():
+        if key in model.sampling:
+            cmd += [flag, str(model.sampling[key])]
+    cmd += list(profile.get("flags", []))
+    env_map = profile.get("env") or {}
+    if env_map:
+        env_args = [f"{k}={v}" for k, v in env_map.items()]
+        cmd = ["env"] + env_args + cmd
+    return cmd, engine
 
 
 def _nib_command(m: Manifest, model: Model, profile: dict) -> tuple[list[str], pathlib.Path]:
@@ -451,7 +515,7 @@ def running_servers() -> list[int] | None:
                 elif line.strip():
                     return None
             return pids if pids or saw_no_match else None
-        out = subprocess.run(["pgrep", "-x", "llama-server|maya-ik2|nib"],
+        out = subprocess.run(["pgrep", "-x", "llama-server|maya-ik2|nib|amd-engine-serv"],
                              capture_output=True, text=True,
                              errors="replace", timeout=20)
         if out.returncode == 1:

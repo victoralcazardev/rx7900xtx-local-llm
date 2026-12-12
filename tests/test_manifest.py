@@ -267,7 +267,7 @@ class TestRunningServers(unittest.TestCase):
         with mock.patch.object(manifest, "IS_WINDOWS", False), \
              mock.patch.object(manifest.subprocess, "run", return_value=result) as run:
             self.assertEqual(manifest.running_servers(), [123])
-        self.assertEqual(run.call_args.args[0], ["pgrep", "-x", "llama-server|maya-ik2|nib"])
+        self.assertEqual(run.call_args.args[0], ["pgrep", "-x", "llama-server|maya-ik2|nib|amd-engine-serv"])
 
     def test_windows_tasklist_no_match_and_parse_failure_are_distinct(self):
         no_match = mock.Mock(
@@ -755,6 +755,39 @@ class TestServerCommand(unittest.TestCase):
                                          self._nib_profile(), "nib", self.root / "out")
         self.assertEqual(cmd[0], str(engine / "build" / "nib"))
         self.assertNotIn("env", cmd)
+
+    def test_amd_engine_validation_and_command(self):
+        engine = self.root / "amd-engine"
+        engine.mkdir()
+        (engine / "amd-engine-server").write_bytes(b"")
+        (engine / "draft_vocab_es_q4x.u32").write_bytes(b"")
+        model = manifest.Model(
+            alias="qwen4", gguf=self.root / "q4.gguf", backend="amd-engine", mtp=True,
+            sampling={"temp": 1.0, "top_k": 20}, mmproj=self.root / "mm.gguf", profiles={},
+        )
+        model.gguf.write_bytes(b"")
+        model.mmproj.write_bytes(b"")
+        profile = {
+            "context": 360448, "kv": ["q8_0", "q8_0"], "spec_n_max": 3,
+            "margins": "0.5,1,2", "suffix": "hybrid:12", "prefix_cache_mb": 6144,
+            "draft_vocab": "draft_vocab_es_q4x.u32", "vision_reserve": 2560,
+            "env": {"PF_MAX_TOK": "2048", "AMD_ENGINE_ADAPT_MTP": "1"},
+        }
+        m = self._manifest({"amd-engine": engine})
+        manifest.validate(m, model, "360k", profile, "amd-engine")
+        cmd, cwd = manifest.server_command(m, model, profile, "amd-engine", self.root / "out")
+        self.assertEqual(cwd, engine)
+        self.assertEqual(cmd[:3], ["env", "PF_MAX_TOK=2048", "AMD_ENGINE_ADAPT_MTP=1"])
+        self.assertIn("--ctx", cmd)
+        self.assertEqual(cmd[cmd.index("--ctx") + 1], "360448")
+        self.assertEqual(cmd[cmd.index("--kv") + 1], "q8")
+        self.assertEqual(cmd[cmd.index("--draft-vocab") + 1], str(engine / "draft_vocab_es_q4x.u32"))
+        self.assertEqual(cmd[cmd.index("--vision-reserve") + 1], "2560")
+        self.assertEqual(cmd[cmd.index("--alias") + 1], "local-360k")
+        with self.assertRaises(manifest.ManifestError):
+            manifest.validate(m, model, "bad-kv", {**profile, "kv": ["q8_0", "q4_0"]}, "amd-engine")
+        with self.assertRaises(manifest.ManifestError):
+            manifest.validate(m, model, "bad-ctx", {**profile, "context": 300000}, "amd-engine")
 
     def test_nib_missing_hip_runtime_lib_fails_closed(self):
         engine = self._nib_engine()

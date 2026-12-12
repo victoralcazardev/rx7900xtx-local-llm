@@ -34,7 +34,7 @@ exec 9>"$lock"
 echo "gpu_queue: waiting for $lock" >&2
 flock 9
 
-if [[ $allow_running -eq 0 ]] && pgrep -x "llama-server|maya-ik2|maya-qwen4moe|nib|strata|strata-q4-lite" >/dev/null; then
+if [[ $allow_running -eq 0 ]] && pgrep -x "llama-server|maya-ik2|maya-qwen4moe|nib|strata|strata-q4-lite|amd-engine-serv" >/dev/null; then
   echo "gpu_queue: a server is already running (pgrep -x); stop it or pass --allow-running" >&2
   exit 3
 fi

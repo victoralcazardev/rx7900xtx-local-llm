@@ -61,6 +61,7 @@ class TestGpuQueue(unittest.TestCase):
             "nib",
             "strata",
             "strata-q4-lite",
+            "amd-engine-serv",
         }
         shim_dir = self.dir / "bin"
         shim_dir.mkdir()

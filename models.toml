@@ -62,6 +62,45 @@ vram_gib = 20.1
 flags = ["--cache-ram", "6144", "-b", "4096", "-ub", "4096", "--no-mmproj-offload"]
 
 # ---------------------------------------------------------------------------
+# Qwen4-35B-A3B SC117 abliterated GSQ-RCO IQ3_XXS + MTP 2026-12-07 on AMD-XTX-Qwen4-Engine (Rust + Vulkan RADV,
+# Maggus407 6982072 + jarojarojaro-jaro/7900-xtx 17 SC117 patches + draft_vocab_es_q4x.u32).
+# Sampling: Qwen4 card defaults (temp 1.0, top_p 0.95, top_k 20, min_p 0.0) are built into amd-engine-server.
+# vision_reserve = 2560 keeps >= 2.5 GiB free VRAM by streaming excess mmproj weights from host RAM.
+[models.qwen4-sc117-amd]
+gguf = "Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf"
+mmproj = "Qwen4-35B-A3B-GSQ-RCO/mmproj-Qwen4-35B-A3B-BF16.gguf"
+backend = "amd-engine"
+mtp = true
+
+[models.qwen4-sc117-amd.sampling]
+temp = 1.0
+top_k = 20
+
+[models.qwen4-sc117-amd.profiles."262k"]
+context = 262144
+kv = ["q8_0", "q8_0"]
+spec_n_max = 3
+margins = "0.5,1,2"
+suffix = "hybrid:12"
+prefix_cache_mb = 6144
+draft_vocab = "draft_vocab_es_q4x.u32"
+vision_reserve = 2560
+vram_gib = 19.5
+env = { PF_MAX_TOK = "2048", AMD_ENGINE_SSE_FIRST_FLUSH = "1", AMD_ENGINE_ADAPT_MTP = "1", AMD_ENGINE_PLE_POPULATE = "0", AMD_ENGINE_MVR_IQ_FAST = "1", AMD_ENGINE_MVR_IQ_FUSED_GU = "1", AMD_ENGINE_DENSE_VLPR = "1", AMD_ENGINE_MV_DECODE_ONCE = "1", MVR_IQ_RPG_2048 = "16", MVR_IQ_RPG_512 = "64", ATTN_SPARSE_AHEAD = "2" }
+
+[models.qwen4-sc117-amd.profiles."360k"]
+context = 360448
+kv = ["q8_0", "q8_0"]
+spec_n_max = 3
+margins = "0.5,1,2"
+suffix = "hybrid:12"
+prefix_cache_mb = 6144
+draft_vocab = "draft_vocab_es_q4x.u32"
+vision_reserve = 2560
+vram_gib = 20.1
+env = { PF_MAX_TOK = "2048", AMD_ENGINE_SSE_FIRST_FLUSH = "1", AMD_ENGINE_ADAPT_MTP = "1", AMD_ENGINE_PLE_POPULATE = "0", AMD_ENGINE_MVR_IQ_FAST = "1", AMD_ENGINE_MVR_IQ_FUSED_GU = "1", AMD_ENGINE_DENSE_VLPR = "1", AMD_ENGINE_MV_DECODE_ONCE = "1", MVR_IQ_RPG_2048 = "16", MVR_IQ_RPG_512 = "64", ATTN_SPARSE_AHEAD = "2" }
+
+# ---------------------------------------------------------------------------
 # Qwen3.8-27B GSQ-RCO IQ3_S-mtp, stock ISTA-DASLab quant (native NextN head): the measured reference,
 # not a listed setup in README/STATUS, which list the abliterated `huihui-iq3s-mtp` of the same base.
 # Sampling: official Qwen3.8-27B card (https://huggingface.co/Qwen/Qwen3.8-27B),

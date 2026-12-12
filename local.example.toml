@@ -9,7 +9,8 @@ models_root = "/path/to/Models"
 vulkan = ""
 hip = ""
 hip-kvmix = ""
-avalon = ""  # freriadoc/Avalon gfx1100 build (scripts/build_engine.py), the default Qwen4-35B-A3B engine (docs/ENGINES.md)
+avalon = ""  # freriadoc/Avalon gfx1100 build (scripts/build_engine.py), Qwen4-35B-A3B ROCm engine (docs/ENGINES.md)
+amd-engine = ""  # Maggus407/AMD-XTX-Qwen4-Engine + jaro SC117 patches (Rust + Vulkan RADV, gfx1100 Qwen4-35B-A3B)
 nib = ""  # optional: Chromadera/nib checkout with build/nib, Inkling-2-Mini only, Q8_0 + NVFP4 GGUFs (docs/ENGINES.md)
 maya = ""  # optional: GodGMN maya-inkling-mini hip-port checkout with build-ik2/ and .venv/, Inkling-2-Mini only (docs/ENGINES.md)
 

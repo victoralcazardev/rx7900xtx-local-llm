@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import json
 import pathlib
 import shutil
 import subprocess
@@ -51,9 +52,9 @@ def stop_servers(timeout_s: int = STOP_WAIT_S) -> int:
     if not alive:
         print("no model server running.")
         return 0
-    # maya: stop the Python server, which stops its engine; llama-server takes SIGINT directly
+    # maya: stop the Python server, which stops its engine; llama-server/nib/amd-engine take SIGINT directly
     subprocess.run(["pkill", "-INT", "-f", "serve/server.py --engine maya"])
-    subprocess.run(["pkill", "-INT", "-x", "llama-server|nib"])
+    subprocess.run(["pkill", "-INT", "-x", "llama-server|nib|amd-engine-serv"])
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
         now_alive = running_servers()
@@ -66,7 +67,7 @@ def stop_servers(timeout_s: int = STOP_WAIT_S) -> int:
             return 0
         time.sleep(2)
     subprocess.run(["pkill", "-KILL", "-f", "serve/server.py --engine maya"])
-    subprocess.run(["pkill", "-KILL", "-x", "llama-server|maya-ik2|nib"])
+    subprocess.run(["pkill", "-KILL", "-x", "llama-server|maya-ik2|nib|amd-engine-serv"])
     time.sleep(3)
     left = running_servers()
     if left is None:
@@ -86,7 +87,20 @@ def wait_ready(port: int, proc: subprocess.Popen, timeout_s: int = READY_WAIT_S)
         if proc.poll() is not None:
             return False
         try:
-            urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=3)
+            resp = urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=3)
+            try:
+                body = resp.read() if hasattr(resp, "read") else b""
+            finally:
+                if hasattr(resp, "close"):
+                    resp.close()
+            if isinstance(body, (bytes, bytearray, str)) and body:
+                try:
+                    data = json.loads(body)
+                    if isinstance(data, dict) and data.get("loaded") is False:
+                        time.sleep(1)
+                        continue
+                except (ValueError, UnicodeDecodeError):
+                    pass
             return True
         except OSError:
             time.sleep(2)
@@ -151,7 +165,7 @@ def main() -> int:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
 
-    if backend in ("maya", "nib"):
+    if backend in ("maya", "nib", "amd-engine"):
         try:
             cmd, cwd = server_command(m, model, profile, backend, REPO / "_tmp" / "maya",
                                       dry_run=args.dry_run)
@@ -194,7 +208,7 @@ def main() -> int:
               file=sys.stderr)
         return 1
     if alive:
-        print(f"ERROR: a model server (llama-server, maya-ik2 or nib) is already running (PID {alive}). "
+        print(f"ERROR: a model server (llama-server, maya-ik2, nib or amd-engine) is already running (PID {alive}). "
               "Stop it first.",
               file=sys.stderr)
         return 1
