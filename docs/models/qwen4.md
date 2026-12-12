@@ -1,28 +1,31 @@
 # Qwen4: Qwen4-35B-A3B as the launcher default, and the 27B/Flash compatibility notes
 
-Owns the Qwen4-35B-A3B setup that `scripts/launch.py` starts with no alias — `qwen4-sc117-avalon` /
-`262k`, model, engine, flags and every measured number — plus the release status of the rest of the
-Qwen4 line, the names that look like it, what may carry over from the Qwen3.8 predecessors as a
+Owns the Qwen4-35B-A3B setup that `scripts/launch.py` starts with no alias — `qwen4-sc117-amd` /
+`360k` (default since 2026-12-12) and its Avalon rollback `qwen4-sc117-avalon` / `262k`, model,
+engine, flags and every measured number — plus the release status of the rest of the Qwen4 line,
+the names that look like it, what may carry over from the Qwen3.8 predecessors as a
 *hypothesis to re-check*, what fits 24 GB, and which engines claim it. Headline row:
 [`../STATUS.md`](../STATUS.md); decision: [`../DECISIONS.md`](../DECISIONS.md). Steps that remain:
 [`../sop/new-model.md`](../sop/new-model.md#qwen4-day-one-checklist).
 
-## Status (2026-12-08): the Qwen4-35B-A3B default on Avalon `bd30fae5f` (ROCm 10.2), Stage 5 PASS and 0-VRAM vision adopted
+## Status (2026-12-12): `qwen4-sc117-amd` / `360k` on `AMD-XTX-Qwen4-Engine` (Vulkan RADV) is the new default; Avalon moves to rollback
 
-- **Default since 2026-12-06 (updated 2026-12-08 Round 2)**: `qwen4-sc117-avalon` / `262k` =
-  `SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF` `IQ3_XXS` patched with the 2026-12-07 MTP update
-  (`e45bb952`, `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf`, sha256
-  `8c10000e...`; file 2 of 2 is the ISTA n-gram table `Q8_0`, sha256 `537fac73...`) +
-  `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` `mmproj-Qwen4-35B-A3B-BF16.gguf` (sha256 `93d26db1...`)
-  with `--no-mmproj-offload` (0-VRAM CPU vision) on **Avalon `bd30fae5f`** (build 12446, ROCm 10.2.0;
-  rollback engines `2526ed9b4` ROCm 10.2.0 and `fb78456b1` ROCm 10.1), 262,144 context, KV
-  `q8_0`/`q8_0`, embedded MTP `--spec-draft-n-max 2`, `--cache-ram 6144`, `-b 4096 -ub 4096`,
-  `vram_gib = 20.1`, card sampling (`temp 1.0`, `top_k 20`, `min_p 0.0`; `top_p 0.95` is the binary
-  default). Supersedes `2526ed9b4` ([Round 2 measurements](#measured-on-gfx1100-2026-12-08-round-2-avalon-bd30fae5f-avalon-iq4k-and-screen))
-  and the initial 2026-12-06 `fb78456b1` / Dec 6 unpatched (`2904df73...`, `vram_gib = 20.6`)
-  baseline ([2026-12-07/08 measurements](#measured-on-gfx1100-2026-12-0708-rocm-102-stage-5-3-engine-shootout-and-cpu-vision)).
-  Rollback model: `inkling2-mini-huihui-nib` / `262k-nib`, still configured in `models.toml`.
-  Launch: `python3 scripts/launch.py` (alias `qwen4-sc117-avalon`, profile `262k`).
+- **Default since 2026-12-12**: `qwen4-sc117-amd` / `360k` = same
+  `SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF` `IQ3_XXS` MTP 2026-12-07 (`e45bb952`, sha256
+  `8c10000e…`, 15.54 GB) + ISTA `Q8_0` n-gram table (`537fac73…`, 21.76 GB) +
+  `mmproj-Qwen4-35B-A3B-BF16.gguf` (`93d26db1…`, RAM-protected vision via `--vision-reserve 2560`)
+  on **`amd-engine`** ([Maggus407/AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine)
+  `6982072` + [jarojarojaro-jaro/7900-xtx](https://github.com/jarojarojaro-jaro/7900-xtx) `5329fb2`
+  17 SC117 patches + [`amd-engine-6982072-sc117-untiered.patch`](../../engine-patches/amd-engine-6982072-sc117-untiered.patch),
+  Rust + Vulkan RADV, Mesa `26.3.2`) + custom Spanish+EN+Code shortlist `draft_vocab_es_q4x.u32`
+  (40,960 tokens). Context **360,448 (`360k`)** untiered `q8` KV in VRAM (**2,585 MiB free**),
+  `AMD_ENGINE_PLE_POPULATE=0`, `--prefix-cache-mb 6144`, `--spec 3 --margins 0.5,1,2 --suffix hybrid:12`.
+  Launch: `python3 scripts/launch.py` (profile `262k` also configured).
+- **Previous default (2026-12-06 to 2026-12-12, now rollback)**: `qwen4-sc117-avalon` / `262k` on
+  Avalon `26bffaeb4` (ROCm 10.2.0; rollbacks `bd30fae5f` / `2526ed9b4` / `fb78456b1`), 262,144
+  context, KV `q8_0`/`q8_0`, embedded MTP `n=2`, `--cache-ram 6144`, `-b 4096 -ub 4096`, 0-VRAM CPU
+  vision (`--no-mmproj-offload`). Kept in `models.toml` as rollback and for runtime `--lora` tests
+  (`amd-engine` has no `--lora`). Inkling rollback `inkling2-mini-huihui-nib` / `262k-nib` also stays.
 - `Qwen/Qwen4-35B-A3B` and `Qwen/Qwen4-35B-A3B-FP8` were created 2026-12-03 (HF `createdAt`). It is
   neither the 27B nor the Flash class this doc prepared for: a 35B MoE, 3B active. No Qwen4 27B or
   Flash open weights exist yet. Sources: [`SOURCES-upstream.md`](../SOURCES-upstream.md#qwen4-35b-a3b-release-2026-12-05).
@@ -260,31 +263,42 @@ future Qwen4 model (27B, Flash) the steps stay: card first,
 [2026-10-18 plan](../ENGINES-EXPERIMENTS.md#current-plan-2026-10-18) — suite pass rate at least the
 27B's with no task lost, 262K kept, 240K tg >= 19.3 tok/s.
 
-## Installed profile (`qwen4-sc117-avalon` / `262k`)
+## Measured on gfx1100 (2026-12-12): `AMD-XTX-Qwen4-Engine` (`6982072` + 17 SC117 patches, Vulkan RADV)
 
-Every value below comes from a measurement on this card or from the Qwen4 card, not from the 27B. The
-27B/Flash template that stood under this heading is dropped: it described a profile for a file that does
-not exist. A future Qwen4 27B or Flash gets built per [`../sop/new-model.md`](../sop/new-model.md#qwen4-day-one-checklist),
-with its own card sampling and a `--fit` check.
+Same SC117 `IQ3_XXS` MTP 2026-12-07 weights, 272 W power cap, 31.25 GiB host RAM, Mesa RADV `26.3.2`
+([full write-up](../../results/20261212-qwen4-amd-engine-vulkan/README.md)):
+
+| Phase / Check | Headline numbers | VRAM / Host RAM | Quality & stability | Verdict |
+|---|---|---|---|---|
+| Phase 1 (`fdb3d1f` + 17 patches, `262k`, `PLE_POPULATE=0` vs. `1`) | `pop0`: prose **172.0 / 180.3** (`4,341 / 4,354 pp`), code **244.3 / 226.7** (warm `285.4 / 265.3`), thinking ON `198.6 / 184.4`, load 7.4 s; `pop1`: prose `205.7 / 205.6`, code `273.3 / 235.1` (52.3 s populate); 160K→15K→160K restore **99.99%** in **0.46 s**; `400k` text-only fits (2,318 MiB free) | `pop0`: 20,658 MiB peak (**3,902 MiB free**), `RssAnon` 385 MiB, kernel clean; `pop1`: 2.9 GiB `zram` + Stremio order-0 alloc warning | 16/16 needles, 0 loops; GPU vision 0.16 s exact | **`PLE_POPULATE=0` adopted** |
+| Spanish draft shortlist (`draft_vocab_es_q4x.u32`, 40,960 tok) | Cold Spanish decode **257.5 vs. 150.9 tok/s** (`q4x-pl`, **+70.6%**, 2 vs. 49 shortlist misses); warm reps `272.0–272.6`; held-out coverage Code 99.68% / EN 99.63% / **ES 99.14%** (stock 65.17%) | 160 KiB shortlist file | Lossless draft-only shortlist | **adopted** |
+| Phase 2 (merged `6982072` + 17 patches + untiered KV guard + `q4x-es`, **`360k`** + RAM-protected vision) | Load **5.50 s**; depth 33K / 259K / 337K prose **178.9 / 188.4 / 190.3** (`4,119 / 4,349 / 4,221 pp`), code **259.5 / 211.1 / 257.8** (`4,274 / 4,342 / 4,247 pp`); RAM vision 0.75 s wall (**206 ms** encode); Anthropic `/v1/messages` & `reasoning_effort` OK | 300/850 MiB vision on GPU (`--vision-reserve 2560`), peak card VRAM **21,975 MiB** (**2,585 MiB free**) | `verify_sc117_kernels` 0 fail; `sc117_oracle_parity` `mean_kl=3.25e-10` (`16/16`); greedy `fib(n)` exact vs. Avalon; **20/20** needles to 335K; coding suite **6/6** in **191.3 s** (1.64× vs. Avalon 314.2 s); Spanish RULER **80/80** (32K/128K/240K/330K; 240K **334.2** = 2.00× Avalon, 330K **326.1** tok/s, 0 loops, 0 CJK) | **adopted as new default (`qwen4-sc117-amd` / `360k`)** |
+
+## Installed profile (`qwen4-sc117-amd` / `360k`, default; `qwen4-sc117-avalon` / `262k`, rollback)
+
+Every value below comes from a measurement on this card or from the Qwen4 card. See [`models.toml`](../../models.toml) for the full env block and the `qwen4-sc117-avalon` / `262k` rollback profile.
 
 ```toml
-[models.qwen4-sc117-avalon]
+[models.qwen4-sc117-amd]
 gguf = "Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf"
 mmproj = "Qwen4-35B-A3B-GSQ-RCO/mmproj-Qwen4-35B-A3B-BF16.gguf"
-backend = "avalon"
-mtp = true                                       # embedded MTP layer (Q4_K, 2026-12-07 patch)
+backend = "amd-engine"
+mtp = true
 
-[models.qwen4-sc117-avalon.sampling]
-temp = 1.0                                       # Qwen4 card
-top_k = 20                                       # Qwen4 card; top_p 0.95 is the engine default, so unset
-min_p = 0.0                                      # reasoned exception: llama.cpp defaults to 0.05 (AGENTS.md)
+[models.qwen4-sc117-amd.sampling]
+temp = 1.0                                       # Qwen4 card (top_p 0.95 & min_p 0.0 built in)
+top_k = 20
 
-[models.qwen4-sc117-avalon.profiles."262k"]
-context = 262144
+[models.qwen4-sc117-amd.profiles."360k"]
+context = 360448
 kv = ["q8_0", "q8_0"]
-spec_n_max = 2
+spec_n_max = 3
+margins = "0.5,1,2"
+suffix = "hybrid:12"
+prefix_cache_mb = 6144
+draft_vocab = "draft_vocab_es_q4x.u32"
+vision_reserve = 2560
 vram_gib = 20.1
-flags = ["--cache-ram", "6144", "-b", "4096", "-ub", "4096", "--no-mmproj-offload"]
 ```
 
 ## How to re-check

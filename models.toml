@@ -27,11 +27,11 @@
 [defaults]
 port = 8080
 flags = ["-fa", "on", "-np", "1", "--ctx-checkpoints", "10", "-ngl", "all", "--metrics"]
-default_alias = "qwen4-sc117-avalon"
-default_profile = "262k"
+default_alias = "qwen4-sc117-amd"
+default_profile = "360k"
 
 # ---------------------------------------------------------------------------
-# DEFAULT since 2026-12-06 (updated 2026-12-08). Qwen4-35B-A3B abliterated GSQ-RCO IQ3_XXS with 2026-12-07
+# ROLLBACK (default 2026-12-06 to 2026-12-12). Qwen4-35B-A3B abliterated GSQ-RCO IQ3_XXS with 2026-12-07
 # MTP patch (SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF, e45bb952, sha256 8c10000e..., 15.54 GB; file 2 of 2
 # is the ISTA n-gram table Q8_0, a symlink here) on Avalon 26bffaeb4 (ROCm 10.2.0, 2026-12-10, speed tie with bd30fae5f; rollbacks bd30fae5f / 2526ed9b4 / fb78456b1).
 # Measured (results/20261208-avalon-rdna3-update/ & results/20261207-qwen4-avalon-rocm102-mtp1207/, 272 W):
@@ -62,10 +62,12 @@ vram_gib = 20.1
 flags = ["--cache-ram", "6144", "-b", "4096", "-ub", "4096", "--no-mmproj-offload"]
 
 # ---------------------------------------------------------------------------
-# Qwen4-35B-A3B SC117 abliterated GSQ-RCO IQ3_XXS + MTP 2026-12-07 on AMD-XTX-Qwen4-Engine (Rust + Vulkan RADV,
-# Maggus407 6982072 + jarojarojaro-jaro/7900-xtx 17 SC117 patches + draft_vocab_es_q4x.u32).
+# DEFAULT since 2026-12-12 (`qwen4-sc117-amd` / `360k`). Qwen4-35B-A3B SC117 abliterated GSQ-RCO IQ3_XXS + MTP 2026-12-07
+# on AMD-XTX-Qwen4-Engine (Rust + Vulkan RADV, Maggus407 6982072 + jarojarojaro-jaro/7900-xtx 17 SC117 patches +
+# untiered pf_stage guard + Spanish/EN/Code draft_vocab_es_q4x.u32).
 # Sampling: Qwen4 card defaults (temp 1.0, top_p 0.95, top_k 20, min_p 0.0) are built into amd-engine-server.
-# vision_reserve = 2560 keeps >= 2.5 GiB free VRAM by streaming excess mmproj weights from host RAM.
+# AMD_ENGINE_PLE_POPULATE=0 avoids 21.8 GB n-gram pre-faulting on 31.25 GiB RAM; vision_reserve=2560 keeps >= 2.5 GiB
+# free VRAM by streaming excess mmproj weights from host RAM (0.20 s/image).
 [models.qwen4-sc117-amd]
 gguf = "Qwen4-35B-A3B-abliterated-GSQ-RCO-SC117/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-mtp20261207-00001-of-00002.gguf"
 mmproj = "Qwen4-35B-A3B-GSQ-RCO/mmproj-Qwen4-35B-A3B-BF16.gguf"

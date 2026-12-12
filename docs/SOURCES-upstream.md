@@ -352,3 +352,12 @@ and a silently partial flag (`--spec-draft-vocab` on the embedded head) are both
 our exact expert types already have open PRs. The list of contribution candidates and their preconditions is under
 the backlog in [`ENGINES-EXPERIMENTS.md`](ENGINES-EXPERIMENTS.md#contribution-routes-2026-12-10); nothing has been
 posted.
+
+## AMD-XTX-Qwen4-Engine and SC117 Vulkan patches (2026-12-12)
+
+Primary sources for the Rust + Vulkan RADV engine adopted as the new Qwen4 default (`qwen4-sc117-amd` / `360k`).
+
+| Claim | Source | Date | Status | Own test |
+|---|---|---|---|---|
+| `Maggus407/AMD-XTX-Qwen4-Engine` `master` `6982072` (MIT): Rust + hand-tuned GLSL/SPIR-V Vulkan RADV engine for Qwen4-35B-A3B on RX 7900 XTX (`gfx1100`, Mesa ≥ 26.2.8); upstream supports Unsloth `UD-IQ4_XS` only; commits after `fdb3d1f` add cold 128K–256K prefill staging, GPU fault guard, Anthropic `/v1/messages`, `chat_template_kwargs.reasoning_effort`, `--preload`, `--alias`, `--reasoning-budget`, and `--vision-reserve` | [Maggus407/AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine) (`6982072`) | 2026-12-12 | locally reproduced | Merged with the 17 SC117 patches below plus [`amd-engine-6982072-sc117-untiered.patch`](../engine-patches/amd-engine-6982072-sc117-untiered.patch) (untiered-KV `pf_stage` guard for `ctx > 131K`): `cargo test` 0 fail, `verify_sc117_kernels` 0 fail, `sc117_oracle_parity` `mean_kl=3.25e-10`; adopted as new default ([results](../results/20261212-qwen4-amd-engine-vulkan/README.md)) |
+| `jarojarojaro-jaro/7900-xtx` `main` `5329fb2`: 17 patches (`qwen4-35b-a3b-sc117/patches/0001..0017`, originally on `fdb3d1f`) adding SC117 GSQ-RCO `IQ3_XXS`/`IQ3_S`/`IQ2_*`/`IQ1_M` kernels, fused gate+up+SwiGLU IQ kernels, untiered VRAM KV to ~450K, 40K draft shortlist (`examples/draft_vocab`), two-level VRAM+RAM prefix cache, adaptive MTP3 + bounded hybrid suffix, and live `/metrics` gauges | [jarojarojaro-jaro/7900-xtx](https://github.com/jarojarojaro-jaro/7900-xtx) (`5329fb2`) | 2026-12-12 | locally reproduced | Merged onto `6982072` with a Spanish+EN+Code shortlist (`draft_vocab_es_q4x.u32`, +70.6% cold Spanish decode) and `AMD_ENGINE_PLE_POPULATE=0` (needed on 31.25 GiB RAM; `=1` triggers 2.9 GiB zram + alloc warning): prose 179–190 / code 211–260 tok/s out to 337K, 6/6 coding in 191.3 s (1.64× vs. Avalon), **80/80** Spanish RULER to 330K (326.1 tok/s), 20/20 needles to 335K, 99.99% 160K cache restore in 0.46 s, RAM vision 0.20 s, 2,585 MiB free VRAM ([results](../results/20261212-qwen4-amd-engine-vulkan/README.md)) |

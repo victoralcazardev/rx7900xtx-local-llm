@@ -1,0 +1,24 @@
+diff --git a/crates/engine/src/decode/prefill/attn.rs b/crates/engine/src/decode/prefill/attn.rs
+index ebdeefb..866ad15 100644
+--- a/crates/engine/src/decode/prefill/attn.rs
++++ b/crates/engine/src/decode/prefill/attn.rs
+@@ -119,8 +119,8 @@ impl<'g> Decoder<'g> {
+         // TODO DC3: on a tiered cache `sel` has every column's selection; a deep chunk scores and selects
+         // all rounds first, stages the layer's cold blocks once, then attends round by round
+         let all = staged(self.ctx);
+-        let stage =
+-            (pf.a.stage.as_ref()).filter(|_| pf.stage_on && deep && cache.q8 && pf.pair.is_some());
++        let stage = (pf.a.stage.as_ref())
++            .filter(|_| pf.stage_on && deep && cache.q8 && cache.tiered() && pf.pair.is_some());
+         let sel_of = |b: u32| {
+             s.sel
+                 + if all {
+@@ -174,7 +174,7 @@ impl<'g> Decoder<'g> {
+         let cols = ATT_ROUND.min(nr - b * ATT_ROUND);
+         let c0 = (b * ATT_ROUND) as u64;
+         let rstep = pf.pstep.addr + PS_ROUND + 16 * b as u64;
+-        let blocks = cache.ctx / 4;
++        let blocks = crate::attn::score_stride(cache.ctx);
+         // complete blocks at the round's last position
+         let nv = (pos0 + b * ATT_ROUND + cols) / 4;
+         if let Some(split) = pf.score_mm {

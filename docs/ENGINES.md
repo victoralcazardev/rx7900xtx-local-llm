@@ -15,8 +15,8 @@ hash — the difference lives in the shared library, not the file hashed here.
 
 | Engine folder | Status | Commit / build | SHA256 (`llama-server`) |
 |---|---|---|---|
-| `amd-engine-6982072-sc117-vulkan-gfx1100` | **Opt-in** (`amd-engine` in `local.toml`, `qwen4-sc117-amd` / `262k`, `360k`; Rust + Vulkan RADV, +52–87% decode vs. Avalon, 6/6 coding, 20/20 needles to 335K, [results](../results/20261212-qwen4-amd-engine-vulkan/README.md)) | [Maggus407/AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine) `6982072` + [jarojarojaro-jaro/7900-xtx](https://github.com/jarojarojaro-jaro/7900-xtx) `5329fb2` 17 SC117 patches + untiered `pf_stage` guard (`rustc 1.100.1`, `glslang 16.6.0`, Mesa `26.3.2`) | `b509fa12b70ff2a2750feb74cfeacdab3938e45e90815681e79711f8f7a34d0b` (`amd-engine-server`; `draft_vocab_es_q4x.u32` `77ef62c8a01758c4192cad7a0168754d80697a5ff5789b2303112b336cf77c39`) |
-| `avalon-26bffaeb4-rocm102-linux-rocm-gfx1100` | **Current** (`avalon` in `local.toml`, launcher default since 2026-12-10 for `qwen4-sc117-avalon` / `262k`; speed parity with `bd30fae5f`, 16/16 needles, coding 6/6, [A-B-A](../results/20261210-qwen4-avalon-main-b7/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `26bffaeb4` (`26bffaeb466520c8a93b0e78d8604aead5e8c0eb`, 0.8.0-dev build 12475) | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` |
+| `amd-engine-6982072-sc117-vulkan-gfx1100` | **Current (default)** (`amd-engine` in `local.toml`, launcher default since 2026-12-12 for `qwen4-sc117-amd` / `360k` & `262k`; Rust + Vulkan RADV, +52–87% decode vs. Avalon, 6/6 coding in 191 s, 20/20 needles to 335K, [results](../results/20261212-qwen4-amd-engine-vulkan/README.md)) | [Maggus407/AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine) `6982072` + [jarojarojaro-jaro/7900-xtx](https://github.com/jarojarojaro-jaro/7900-xtx) `5329fb2` 17 SC117 patches + [`amd-engine-6982072-sc117-untiered.patch`](../engine-patches/amd-engine-6982072-sc117-untiered.patch) (`rustc 1.100.1`, `glslang 16.6.0`, Mesa `26.3.2`) | `b509fa12b70ff2a2750feb74cfeacdab3938e45e90815681e79711f8f7a34d0b` (`amd-engine-server`; `draft_vocab_es_q4x.u32` `77ef62c8a01758c4192cad7a0168754d80697a5ff5789b2303112b336cf77c39`) |
+| `avalon-26bffaeb4-rocm102-linux-rocm-gfx1100` | **Rollback** (`avalon` in `local.toml`, launcher default 2026-12-10 to 2026-12-12 for `qwen4-sc117-avalon` / `262k`; speed parity with `bd30fae5f`, 16/16 needles, coding 6/6, [A-B-A](../results/20261210-qwen4-avalon-main-b7/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `26bffaeb4` (`26bffaeb466520c8a93b0e78d8604aead5e8c0eb`, 0.8.0-dev build 12475) | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` |
 | `avalon-bd30fae5f-rocm102-linux-rocm-gfx1100` | **Rollback (ROCm 10.2)** (launcher default 2026-12-08 to 2026-12-10 for `qwen4-sc117-avalon` / `262k`; beats `2526ed9b4` across all 8 A-B-A cells, 16/16 needles, [A-B-A](../results/20261208-avalon-rdna3-update/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `bd30fae5f` (`bd30fae5f2e1fe0d78cf3c3aba694ccdc6b8fbfe`, 0.8.0-dev build 12446), own HIP-only build with side-by-side rootless ROCm 10.2.0 (`therock-dist-linux-gfx110X-all-10.2.0.tar.gz`, HIP `7.17.26434-0000000`, AMD clang 24 `bdc35841c9`), `FLASH_ATTN_EXT` 22/22 PASS, `GATED_DELTA_NET` 98/98 PASS (default & `C64/F16/O16`), pure ROCm 10.2 runtime | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` (`libggml-hip.so` `043462d3c3b994c5651411e98a406f5aa3690a225a2c5c1c0bab9f9a48cc7727`) |
 | `avalon-2526ed9b4-rocm102-linux-rocm-gfx1100` | **Rollback (ROCm 10.2)** (launcher default 2026-12-07 to 2026-12-08 for `qwen4-sc117-avalon` / `262k`; beats `fb78456b1` in A-B-A and wins the 3-engine shootout, [A-B-A](../results/20261207-qwen4-avalon-rocm102-mtp1207/README.md), [quality](../results/20261207-qwen4-quality/README.md), [shootout](../results/20261208-qwen4-3engine-shootout/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `2526ed9b4` (`2526ed9b4faa39dc1f18f681b567606d93229050`, 0.8.0-dev build 12442), own HIP-only build with side-by-side rootless ROCm 10.2.0 (`therock-dist-linux-gfx110X-all-10.2.0.tar.gz`, HIP `7.17.26434-0000000`, AMD clang 24 `bdc35841c9`), `FLASH_ATTN_EXT` 22/22 PASS, pure ROCm 10.2 runtime (no `libamdhip64.so.7` symlink) | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` (`libggml-hip.so` `4a5edd02d72da89c767a8a781f9e9181572f2ea3ab87fe5f925cc0543902602a`) |
 | `avalon-fb78456b1-linux-rocm-gfx1100` | **Rollback (ROCm 10.1)** (launcher default 2026-12-06 to 2026-12-07; won the 2026-12-06 engine screen, [results](../results/20261206-qwen4-engine-screen/README.md)) | [freriadoc/Avalon](https://github.com/freriadoc/Avalon) `main` `fb78456b1` (0.8.0-dev build 12437, newer than tag `qwen4-fixes-2026-12-05` = `ebeae3fda`), own build with `scripts/build_engine.py`, `GGML_CUDA_FA_QUANTS` including K `q8_0` + V `q4_0`, FLASH_ATTN_EXT 22/22 | `c1a6d940e7e2bd31240ac55d89969d51bfea0ebd103a3e9e24cad140129e1ea6` |
@@ -39,8 +39,32 @@ source of the flags; the sections below record each build's history and the flag
 Recipes of superseded, deleted or retired builds and engines are in
 [`archive/engines-builds-2026.md`](archive/engines-builds-2026.md).
 
-### `avalon-26bffaeb4-rocm102-linux-rocm-gfx1100` (current `avalon` engine, 2026-12-10)
-**Prebuilt download** (published 2026-12-10, `Latest`): GitHub release
+### `amd-engine-6982072-sc117-vulkan-gfx1100` (current default `amd-engine`, 2026-12-12)
+
+Not llama.cpp: [Maggus407/AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine)
+`master` `6982072` (MIT, Rust + hand-tuned GLSL/SPIR-V Vulkan RADV kernels dedicated to
+Qwen4-35B-A3B on RDNA3 `gfx1100`), merged with all 17 SC117 GSQ-RCO patches from
+[jarojarojaro-jaro/7900-xtx](https://github.com/jarojarojaro-jaro/7900-xtx) `5329fb2`
+(`qwen4-35b-a3b-sc117/patches/0001..0017`, originally on `fdb3d1f`) plus our 4-line untiered-KV
+guard ([`engine-patches/amd-engine-6982072-sc117-untiered.patch`](../engine-patches/amd-engine-6982072-sc117-untiered.patch)).
+Built with `rustc 1.100.1`, `glslangValidator 16.6.0`, Mesa RADV `26.3.2-arch3.1` (Vulkan 1.4.363;
+requires Mesa RADV ≥ 26.2.8 for FP16 cooperative matrix). No ROCm runtime needed.
+
+- **Build command:** apply patches `0001..0017` onto `fdb3d1f`, merge `6982072`, apply
+  `amd-engine-6982072-sc117-untiered.patch`, then
+  `cargo build --release --locked --bin amd-engine-server --example draft_vocab --example verify_sc117_kernels --example sc117_oracle_parity`.
+- **Checks:** `cargo test --workspace --locked --release` (0 failed); `verify_sc117_kernels`
+  (`failures=0`); `sc117_oracle_parity` (`mean_kl=3.251e-10`, `max_kl=1.500e-9`, `same_top=16/16`);
+  greedy `fib(n)` exact byte match vs. Avalon `bd30fae5f`.
+- **SHA-256:** `amd-engine-server` `b509fa12b70ff2a2750feb74cfeacdab3938e45e90815681e79711f8f7a34d0b`;
+  Spanish+EN+Code 40,960-token draft shortlist `draft_vocab_es_q4x.u32` (built with
+  `draft_vocab --q4x --size 40960 --prior 24000`, 99.14% held-out ES coverage vs. 65.17% stock)
+  `77ef62c8a01758c4192cad7a0168754d80697a5ff5789b2303112b336cf77c39`.
+- **Prebuilt release:** pending publish-sync (`amd-engine-6982072-sc117-vulkan-gfx1100`); rollback
+  is `avalon-26bffaeb4-rocm102-linux-rocm-gfx1100` (`qwen4-sc117-avalon` / `262k`).
+
+### `avalon-26bffaeb4-rocm102-linux-rocm-gfx1100` (rollback `avalon` engine, 2026-12-10 to 2026-12-12)
+**Prebuilt download** (published 2026-12-10): GitHub release
 [`avalon-26bffaeb4-rocm10.2-gfx1100`](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases/tag/avalon-26bffaeb4-rocm10.2-gfx1100),
 `avalon-26bffaeb4-rocm10.2-gfx1100-linux-x64.tar.gz`, sha256
 `1e857cfd9727c7654cb55546eaec0cdc412a255b23a4cb5e33781abd634d2089` (`RUNPATH` `$ORIGIN`, staged

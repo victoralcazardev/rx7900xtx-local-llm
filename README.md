@@ -1,7 +1,7 @@
 # rx7900xtx-local-llm
 
-**262K-context local LLMs on one AMD Radeon RX 7900 XTX (24 GB, gfx1100).** Validated configs, a
-launcher, prebuilt ROCm engines and reproducible benchmarks for one card and one server. Not a
+**360K-context local LLMs on one AMD Radeon RX 7900 XTX (24 GB, gfx1100).** Validated configs, a
+launcher, prebuilt Linux engines and reproducible benchmarks for one card and one server. Not a
 multi-GPU, CUDA, or vLLM/Ollama guide.
 
 [![CI](https://github.com/victoralcazardev/rx7900xtx-local-llm/actions/workflows/ci.yml/badge.svg)](https://github.com/victoralcazardev/rx7900xtx-local-llm/actions/workflows/ci.yml)
@@ -9,38 +9,40 @@ multi-GPU, CUDA, or vLLM/Ollama guide.
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
-## Default setup (2026-12-08)
+## Default setup (2026-12-12)
 
 **Qwen4-35B-A3B abliterated** (SC117 GSQ-RCO `IQ3_XXS` + MTP, 15.54 GB) on
-**[Avalon](https://github.com/freriadoc/Avalon) `26bffaeb4`** (ROCm 10.2.0), 262,144 context, KV
-`q8_0`/`q8_0`, 0-VRAM CPU vision. Alias `qwen4-sc117-avalon`, profile `262k`.
+**`amd-engine`** ([Maggus407/AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine)
+`6982072` + [jarojarojaro-jaro/7900-xtx](https://github.com/jarojarojaro-jaro/7900-xtx) 17 SC117
+patches + Spanish/EN/Code draft shortlist, Rust + Vulkan RADV), **360,448 context**, `q8` KV,
+RAM-protected vision. Alias `qwen4-sc117-amd`, profile `360k`.
 
-| Metric (272 W) | 33K | 259K |
-|---|---:|---:|
-| Decode, prose / code (tok/s) | **130.6** / 168.3 | **121.7** / 127.6 |
-| Prefill, prose / code (tok/s) | **4,778** / 4,522 | **4,268** / 4,170 |
+| Metric (272 W) | 33K | 259K | 337K |
+|---|---:|---:|---:|
+| Decode, prose / code (tok/s) | **178.9** / 259.5 | **188.4** / 211.1 | **190.3** / 257.8 |
+| Prefill, prose / code (tok/s) | **4,119** / 4,274 | **4,349** / 4,342 | **4,221** / 4,247 |
 
 | Quality and headroom | Result |
 |---|---|
-| Coding suite · 240K Spanish RULER | **6/6** · **60/60** |
-| GSM8K · needles · refusals | **186/192** · **16/16** · **0/8** |
-| CPU vision · free VRAM | **1.09 s** (0 VRAM) · **3.35 GiB** |
+| Coding suite · Spanish RULER (32K–330K) | **6/6** (191 s, 1.64× vs. Avalon) · **80/80** (326 tok/s @ 330K) |
+| Needles (2K–335K) · 160K cache restore | **20/20** · **99.99%** in **0.46 s** |
+| RAM-protected vision · warm load · free VRAM | **0.75 s** (206 ms encode) · **5.5 s** · **2.52 GiB** |
 
-Evidence: [A-B-A](results/20261208-avalon-rdna3-update/README.md) ·
-[ROCm 10.2 + MTP](results/20261207-qwen4-avalon-rocm102-mtp1207/README.md) ·
-[quality](results/20261207-qwen4-quality/README.md) ·
-[engine shootout](results/20261208-qwen4-3engine-shootout/README.md) ·
-[vision](results/20261208-qwen4-vision/README.md) · [all runs](results/INDEX.md).
+Evidence: [amd-engine Vulkan run](results/20261212-qwen4-amd-engine-vulkan/README.md) ·
+[Avalon A-B-A](results/20261208-avalon-rdna3-update/README.md) ·
+[Avalon quality](results/20261207-qwen4-quality/README.md) · [all runs](results/INDEX.md).
 Flags and open questions: [`docs/STATUS.md`](docs/STATUS.md).
 
 ## Quick start
 
-Requires **Python 3.11+** (stdlib only) and a ROCm 10.2.0 runtime.
+Requires **Python 3.11+** (stdlib only) and **Mesa RADV ≥ 26.2.8** (no ROCm runtime needed for the
+default `amd-engine`; ROCm 10.2.0 is only needed for the Avalon rollback).
 
-1. **Engine**: download the prebuilt
-   [`avalon-26bffaeb4-rocm10.2-gfx1100`](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases/tag/avalon-26bffaeb4-rocm10.2-gfx1100)
-   release, or build it with
-   `python3 scripts/build_engine.py --repo https://github.com/freriadoc/Avalon --ref 26bffaeb4`.
+1. **Engine**: download the `amd-engine` prebuilt tarball from
+   [Releases](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases), or build
+   `Maggus407/AMD-XTX-Qwen4-Engine` `6982072` + the 17 SC117 patches +
+   [`engine-patches/amd-engine-6982072-sc117-untiered.patch`](engine-patches/amd-engine-6982072-sc117-untiered.patch)
+   ([`docs/ENGINES.md`](docs/ENGINES.md)).
 2. **Model**: the SC117 GGUF, the ISTA `Q8_0` n-gram table and the BF16 `mmproj`, on NVMe (files and
    sha256 in [`docs/models/qwen4.md`](docs/models/qwen4.md)).
 3. **Configure and launch**:
@@ -49,11 +51,11 @@ Requires **Python 3.11+** (stdlib only) and a ROCm 10.2.0 runtime.
 cp local.example.toml local.toml && $EDITOR local.toml   # models_root + engine paths
 python3 scripts/check-sync.py          # validate models.toml + local.toml
 python3 scripts/launch.py --dry-run    # print the command
-python3 scripts/launch.py              # OpenAI-compatible server on http://127.0.0.1:8080
+python3 scripts/launch.py              # OpenAI + Anthropic server on http://127.0.0.1:8080
 ```
 
-Test it, then point any OpenAI-compatible client or coding agent at `http://127.0.0.1:8080/v1` with a
-262,144-token context window:
+Test it, then point any OpenAI- or Anthropic-compatible client or coding agent at
+`http://127.0.0.1:8080/v1` with a 360,448-token context window:
 
 ```bash
 curl -s http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' \
@@ -67,7 +69,8 @@ Keep the 272 W cap ([power-cap.md](docs/sop/power-cap.md)); more in
 
 | Alias / profile | Role |
 |---|---|
-| `qwen4-sc117-avalon` / `262k` | **Default** ([owner](docs/models/qwen4.md)) |
+| `qwen4-sc117-amd` / `360k` (`262k`) | **Default**: Qwen4 on `amd-engine` Vulkan RADV ([owner](docs/models/qwen4.md)) |
+| `qwen4-sc117-avalon` / `262k` | Rollback: Qwen4 on Avalon ROCm 10.2 (`--lora` path; [owner](docs/models/qwen4.md)) |
 | `inkling2-mini-huihui-nib` / `262k-nib` | Rollback: Inkling-2-Mini on Nib ([owner](docs/models/inkling-2-mini.md)) |
 
 Run another with `python3 scripts/launch.py <alias> --profile <profile>`. Older aliases are listed
@@ -75,12 +78,16 @@ in [`docs/STATUS.md`](docs/STATUS.md).
 
 ## Key findings
 
-- **ROCm/HIP, not Vulkan**: 2–3.5x faster generation ([engines.md](docs/measurements/engines.md)).
-- **262K fits in 24 GB** with `q8_0` KV, and `--cache-ram` restores a 180K prompt in under a second
-  ([memory.md](docs/measurements/memory.md)).
-- **A vendor-port engine wins**: Avalon beats llama.cpp mainline, Project Maya and Strata on Qwen4
-  ([shootout](results/20261208-qwen4-3engine-shootout/README.md),
-  [round 2](results/20261208-qwen4-round2-screen/README.md)).
+- **A bespoke RDNA3 Vulkan engine wins on Qwen4**: hand-tuned Rust + GLSL/SPIR-V kernels deliver
+  +52–87% decode speed over Avalon ROCm (179–260 tok/s flat to 337K) and ~8× faster load (5.5 s),
+  while ROCm/HIP still beats Vulkan 2–3.5× on `llama.cpp`
+  ([results](results/20261212-qwen4-amd-engine-vulkan/README.md),
+  [engines.md](docs/measurements/engines.md)).
+- **360K untiered `q8` KV fits in 24 GB with vision**: `--vision-reserve 2560` streams excess
+  `mmproj` weights from RAM (0.20 s/image) while leaving 2.52 GiB free VRAM; a two-level prefix
+  cache restores 160K tokens in 0.46 s.
+- **Language-matched draft shortlist matters**: calibrating the 40K draft vocab on Spanish+EN+Code
+  lifts cold Spanish decode +70.6% (150.9 → 257.5 tok/s).
 - **272 W cap**: ~6% prefill cost, hotspot 7–8 °C cooler
   ([thermals-power.md](docs/measurements/thermals-power.md)).
 
@@ -98,10 +105,10 @@ in [`docs/STATUS.md`](docs/STATUS.md).
 
 - **Hang on resume or frozen desktop**: never suspend with a server loaded (`launch.py` uses
   `systemd-inhibit`); keep VRAM headroom ([coexistence.md](docs/measurements/coexistence.md)).
-- **Generation far slower**: Vulkan or dual-backend binary, or CPU fallback
-  ([engines.md](docs/measurements/engines.md), [llama.cpp #23199](https://github.com/ggml-org/llama.cpp/issues/23199)).
+- **Generation far slower**: `llama.cpp` Vulkan or dual-backend binary, or wrong `draft_vocab`
+  language ([engines.md](docs/measurements/engines.md), [llama.cpp #23199](https://github.com/ggml-org/llama.cpp/issues/23199)).
 - **`400 exceed_context`**: provider and launched context disagree; run `python3 scripts/check-sync.py`.
-- **Qwen4 HTTP 500 with thinking off**: send `chat_template_kwargs: {"enable_thinking": false}` with
+- **Avalon HTTP 500 with thinking off**: send `chat_template_kwargs: {"enable_thinking": false}` with
   `reasoning_effort: off`.
 
 ## Tested setup
@@ -110,11 +117,13 @@ in [`docs/STATUS.md`](docs/STATUS.md).
 |---|---|
 | GPU | AMD Radeon RX 7900 XTX, 24 GB (RDNA3, gfx1100), 272 W cap |
 | CPU / RAM | Ryzen 7 5700X (8C/16T), 32 GiB |
-| OS / runtime | CachyOS; ROCm 10.2.0 (`7.17.26434`) for Avalon, Arch `hip-runtime-amd` 10.1 for older engines |
+| OS / runtime | CachyOS; Mesa RADV `26.3.2` (Vulkan 1.4.363) for `amd-engine`; ROCm 10.2.0 (`7.17.26434`) for Avalon |
 
 ## Credits
 
-Built on [Avalon](https://github.com/freriadoc/Avalon) (freriadoc), the
+Built on [AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine) (Maggus407),
+[7900-xtx](https://github.com/jarojarojaro-jaro/7900-xtx) SC117 patches (jarojarojaro-jaro),
+[Avalon](https://github.com/freriadoc/Avalon) (freriadoc), the
 [SC117](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF) and
 [ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) GGUFs of
 [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B),

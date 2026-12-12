@@ -21,6 +21,7 @@ after its base instead (`…-b<N>.patch`).
 | `pr30792-q5_1-b12633.patch` | b12633 (PR #30792 rebased) | native `q8_0` KV plus the local `q5_1` V loader in the `flash_attn_tile` kernel, `ne[1] <= 8` guard |
 | `nib-reasoning-budget-2e16cf0.patch` | [Chromadera/nib](https://github.com/Chromadera/nib) `2e16cf0` (not a llama.cpp base: apply by hand, `build_engine.py` does not build Nib) | `nib serve --reasoning-budget N`: closes the thinking block after N tokens, MTP-safe ([checks](../results/20261125-nib-reasoning-budget/README.md)) |
 | `nib-reasoning-budget-80d96d0.patch` | Chromadera/nib `main` `9c32475` / `80d96d0` / `1b74907`+PR #20 (apply by hand) | the same `--reasoning-budget N` rebased onto `main` (keeps upstream `--fp8-prefill`; active since 2026-11-29) |
+| `amd-engine-6982072-sc117-untiered.patch` | [Maggus407/AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine) `6982072` merged with [jarojarojaro-jaro/7900-xtx](https://github.com/jarojarojaro-jaro/7900-xtx) `5329fb2` 17 SC117 patches (apply by hand; Rust/Vulkan) | guards `pf_stage` with `cache.tiered()` and uses `score_stride(cache.ctx)` so untiered VRAM contexts above 131K (`262k`, `360k`) do not panic on host block staging ([results](../results/20261212-qwen4-amd-engine-vulkan/README.md)) |
 
 The two llama.cpp patches are byte-identical copies of the patches under
 [`results/20261122-engine-b12633/`](../results/20261122-engine-b12633/README.md), which stay the

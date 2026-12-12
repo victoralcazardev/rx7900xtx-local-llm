@@ -9,15 +9,17 @@
 
 ## Verdict
 
-- **Integrated as the `amd-engine` backend** in `models.toml` (`qwen4-sc117-amd`, profiles `262k` and
-  `360k`), `scripts/manifest.py`, `scripts/launch.py`, and `bench/gpu_queue.sh`. Avalon
-  (`qwen4-sc117-avalon` / `262k`) stays as `[defaults]` until operator OK to promote after the final
-  240K/330K Spanish RULER rows complete.
+- **Adopted as the new default setup (`qwen4-sc117-amd` / `360k`)** in `models.toml` (with `262k`
+  as the smaller profile and `qwen4-sc117-avalon` / `262k` kept as rollback), wired across
+  `scripts/manifest.py`, `scripts/launch.py`, `bench/gpu_queue.sh`, and the harnesses (`local-360k`).
 - **Headline gains vs. Avalon `26bffaeb4` (same SC117 weights, 272 W, `q8_0` KV):**
   - Decode at 33K / 259K / 337K: **179–206 tok/s** prose and **211–273 tok/s** code (**+52% to
     +87%** over Avalon's 124–155 tok/s; flat out to 337K).
   - Real coding suite (`bench/coding_suite.py`): **6/6 PASS** (`6/6` `--rescore` verified) in
     **191.3 s** total vs. **314.2 s** on Avalon `26bffaeb4` (**1.64× faster end-to-end**).
+  - Spanish RULER (`32K / 128K / 240K / 330K`, 80 queries): **80/80 (100% exact)**, 0 loops,
+    0 truncated, 0 CJK leaks; **334.2 tok/s** at 240K (**2.00×** Avalon's 167.4) and **326.1 tok/s**
+    at 330K (`4,297.6` cold pp).
   - Warm load: **5.5–7.4 s** vs. 56–64 s on Avalon (~8× faster).
   - Fits **360,448 context (`360k`)** untiered in VRAM with RAM-protected vision
     (`--vision-reserve 2560`, 0.20 s/image) and **2,585 MiB free VRAM**.
@@ -84,10 +86,11 @@ Config: `--ctx 360448 --kv q8 --spec 3 --margins 0.5,1,2 --suffix hybrid:12 --pr
 - **Coding suite (`bench/coding_suite.py`, seed 1, `6/6` `--rescore` verified):**
   **6/6 PASS** in **191.3 s** total (`CS1` 7 turns 12.0 s, `CS2` 9 / 66.4 s, `CS3` 21 / 28.3 s,
   `CS4` 10 / 57.2 s, `CS5` 9 / 10.2 s, `CS6` 16 / 17.2 s) vs. Avalon `26bffaeb4` 314.2 s (**1.64× faster**).
-- **Spanish RULER (`bench/longctx_quality.py`, 5 docs × 4 Q/depth, `T=0`, thinking off):**
-  - 32K: **20/20 (100%)**, 0 loops, 0 CJK, `4,486.6 pp`, **353.4 tok/s** (vs. Avalon 188.2).
-  - 128K: **20/20 (100%)**, 0 loops, 0 CJK, `4,516.9 pp`, **343.1 tok/s** (vs. Avalon 176.8).
-  - 240K / 330K: running in `_tmp/amd-engine-phase2/run_ruler.sh` at session close (record final rows once finished).
+- **Spanish RULER (`bench/longctx_quality.py`, 5 docs × 4 Q/depth, `T=0`, thinking off): 80/80 (100%):**
+  - 32K: **20/20 (100%)**, 0 loops, 0 truncated, 0 CJK, `4,486.6 pp`, **353.4 tok/s** (47.7 s; vs. Avalon 188.2).
+  - 128K: **20/20 (100%)**, 0 loops, 0 truncated, 0 CJK, `4,516.9 pp`, **343.1 tok/s** (174.7 s; vs. Avalon 176.8).
+  - 240K: **20/20 (100%)**, 0 loops, 0 truncated, 0 CJK, `4,391.9 pp`, **334.2 tok/s** (325.8 s; **2.00×** Avalon 167.4).
+  - 330K: **20/20 (100%)**, 0 loops, 0 truncated, 0 CJK, `4,297.6 pp`, **326.1 tok/s** (453.4 s).
 - **Kernel note:** one non-fatal `amdgpu: Fence fallback timer expired on ring comp_1.3.0` logged
   during the 337K cold prefill (`PF_MAX_TOK=2048`); 0 resets, 0 hangs, all subsequent needles and
   6/6 coding tasks completed cleanly.
