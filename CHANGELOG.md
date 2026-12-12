@@ -6,6 +6,10 @@ frozen in [`docs/archive/changelog-2026.md`](docs/archive/changelog-2026.md).
 
 ## [Unreleased]
 
+### Added
+
+- **Pi coding-agent harness `harness/pi/`** (2026-12-12): installable Pi `1.10` setup for the local server with per-model `presence_penalty 0` + `min_p 0.05` (Qwen4 card), a reasoning budget (`low` 2,048 / `high` 8,192), a thinking-loop breaker (4 repeats / 3,000 chars, replayed over 383 real blocks), tool-loop guard, output cap, on-demand server start through `launch.py`, light todo tool and compact UI; CI job `pi-harness` ([`harness/pi/README.md`](harness/pi/README.md)).
+
 ### Changed
 
 - **Engine release `amd-engine-6982072-sc117-vulkan-gfx1100`** (2026-12-12, `Latest`; sha256 `505fe620…`): prebuilt Vulkan RADV `AMD-XTX-Qwen4-Engine` `6982072` + 17 SC117 patches + our untiered-KV guard, bundling the `draft_vocab_es_q4x.u32` shortlist (required by the default profile), `BUILD.txt`, `LICENSE` and `engine-patches/`; needs Mesa RADV >= 26.2.8, no ROCm runtime ([release](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases/tag/amd-engine-6982072-sc117-vulkan-gfx1100), [notes](results/20261212-qwen4-amd-engine-vulkan/engine-release-notes.md)).

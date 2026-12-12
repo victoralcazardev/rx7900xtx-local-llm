@@ -64,7 +64,7 @@ curl -s http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/
   -d '{"messages":[{"role":"user","content":"Say hi"}]}'
 ```
 
-Keep the 272 W cap ([power-cap.md](docs/sop/power-cap.md)); more in
+For a ready coding agent with loop breakers, see [`harness/pi/`](harness/pi/README.md). Keep the 272 W cap ([power-cap.md](docs/sop/power-cap.md)); more in
 [launch-model.md](docs/sop/launch-model.md).
 
 ## Setups
@@ -99,6 +99,7 @@ in [`docs/STATUS.md`](docs/STATUS.md).
 |---|---|
 | `models.toml`, `local.example.toml` | Single source of truth for models, profiles and machine paths |
 | `scripts/`, `bench/`, `tests/`, `engine-patches/` | Launcher, benchmarks, stdlib tests, local patches |
+| [`harness/pi/`](harness/pi/README.md) | Ready Pi coding-agent setup for the local server: thinking budget, loop breakers, output cap |
 | [`docs/STATUS.md`](docs/STATUS.md) · [`docs/TRIED.md`](docs/TRIED.md) · [`docs/DECISIONS.md`](docs/DECISIONS.md) | What runs now · what lost · why |
 | [`docs/ENGINES.md`](docs/ENGINES.md) · [`docs/models/`](docs/models/) · [`docs/sop/`](docs/sop/) | Engine builds and releases · model owners · runbooks |
 | [`docs/measurements/`](docs/measurements/) · [`results/`](results/INDEX.md) | Curated findings · every run with raw data |
