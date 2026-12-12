@@ -39,9 +39,11 @@ Requires **Python 3.11+** (stdlib only) and **Mesa RADV ≥ 26.2.8** (no ROCm ru
 default `amd-engine`; ROCm 10.2.0 is only needed for the Avalon rollback).
 
 1. **Engine**: download the `amd-engine` prebuilt tarball from
-   [Releases](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases), or build
+   [Releases](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases) (it also ships
+   `draft_vocab_es_q4x.u32`, which the default profile needs beside the binary), or build
    `Maggus407/AMD-XTX-Qwen4-Engine` `6982072` + the 17 SC117 patches +
    [`engine-patches/amd-engine-6982072-sc117-untiered.patch`](engine-patches/amd-engine-6982072-sc117-untiered.patch)
+   and generate the shortlist with `draft_vocab --q4x --size 40960 --prior 24000`
    ([`docs/ENGINES.md`](docs/ENGINES.md)).
 2. **Model**: the SC117 GGUF, the ISTA `Q8_0` n-gram table and the BF16 `mmproj`, on NVMe (files and
    sha256 in [`docs/models/qwen4.md`](docs/models/qwen4.md)).
