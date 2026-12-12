@@ -1,0 +1,32 @@
+{
+  "defaultProvider": "local-360k",
+  "defaultModel": "local-360k",
+  "defaultThinkingLevel": "high",
+  "enabledModels": [
+    "local-360k/local-360k",
+    "local-262k/local-262k"
+  ],
+  "theme": "omp-titanium",
+  "hideThinkingBlock": true,
+  "quietStartup": "header",
+  "compaction": {
+    "enabled": true,
+    "reserveTokens": 16384,
+    "keepRecentTokens": 20000,
+    "modelOverrides": {
+      "local-360k/local-360k": {
+        "reserveTokens": 216269
+      },
+      "local-262k/local-262k": {
+        "reserveTokens": 157286
+      }
+    }
+  },
+  "steeringMode": "all",
+  "followUpMode": "one-at-a-time",
+  "thinkingBudgets": {
+    "low": 2048,
+    "high": 8192
+  },
+  "skills": []
+}

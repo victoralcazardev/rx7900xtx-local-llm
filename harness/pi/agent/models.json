@@ -1,0 +1,102 @@
+{
+  "providers": {
+    "local-262k": {
+      "baseUrl": "http://127.0.0.1:8080/v1",
+      "api": "openai-completions",
+      "apiKey": "local",
+      "models": [
+        {
+          "id": "local-262k",
+          "name": "Local :8080, 262K window (Avalon rollback or amd-engine 262k)",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 262144,
+          "maxTokens": 16384,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "compat": {
+            "supportsDeveloperRole": false,
+            "maxTokensField": "max_tokens",
+            "thinkingFormat": "chat-template",
+            "chatTemplateKwargs": {
+              "enable_thinking": {
+                "$var": "thinking.enabled"
+              },
+              "preserve_thinking": true,
+              "reasoning_effort": {
+                "$var": "thinking.effort",
+                "omitWhenOff": true
+              }
+            },
+            "thinkingTokenBudgetField": "thinking_budget_tokens"
+          },
+          "thinkingLevelMap": {
+            "minimal": null,
+            "medium": null,
+            "max": null
+          },
+          "samplingParams": {
+            "presence_penalty": 0,
+            "min_p": 0.05
+          }
+        }
+      ]
+    },
+    "local-360k": {
+      "baseUrl": "http://127.0.0.1:8080/v1",
+      "api": "openai-completions",
+      "apiKey": "local",
+      "models": [
+        {
+          "id": "local-360k",
+          "name": "Local :8080, 360K window (default Qwen4 amd-engine 360k)",
+          "reasoning": true,
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 360448,
+          "maxTokens": 16384,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "compat": {
+            "supportsDeveloperRole": false,
+            "maxTokensField": "max_tokens",
+            "thinkingFormat": "chat-template",
+            "chatTemplateKwargs": {
+              "enable_thinking": {
+                "$var": "thinking.enabled"
+              },
+              "preserve_thinking": true,
+              "reasoning_effort": {
+                "$var": "thinking.effort",
+                "omitWhenOff": true
+              }
+            },
+            "thinkingTokenBudgetField": "thinking_budget_tokens"
+          },
+          "thinkingLevelMap": {
+            "minimal": null,
+            "medium": null,
+            "max": null
+          },
+          "samplingParams": {
+            "presence_penalty": 0,
+            "min_p": 0.05
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "tui.editor.deleteWordBackward": [
+    "ctrl+w",
+    "alt+backspace",
+    "ctrl+backspace"
+  ],
+  "tui.editor.deleteWordForward": [
+    "alt+d",
+    "alt+delete",
+    "ctrl+delete"
+  ],
+  "app.message.followUp": [
+    "ctrl+enter",
+    "alt+enter"
+  ]
+}
