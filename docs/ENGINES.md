@@ -60,8 +60,15 @@ requires Mesa RADV ≥ 26.2.8 for FP16 cooperative matrix). No ROCm runtime need
   Spanish+EN+Code 40,960-token draft shortlist `draft_vocab_es_q4x.u32` (built with
   `draft_vocab --q4x --size 40960 --prior 24000`, 99.14% held-out ES coverage vs. 65.17% stock)
   `77ef62c8a01758c4192cad7a0168754d80697a5ff5789b2303112b336cf77c39`.
-- **Prebuilt release:** pending publish-sync (`amd-engine-6982072-sc117-vulkan-gfx1100`); rollback
-  is `avalon-26bffaeb4-rocm102-linux-rocm-gfx1100` (`qwen4-sc117-avalon` / `262k`).
+- **Prebuilt download** (published 2026-12-12, `Latest`): GitHub release
+  [`amd-engine-6982072-sc117-vulkan-gfx1100`](https://github.com/victoralcazardev/rx7900xtx-local-llm/releases/tag/amd-engine-6982072-sc117-vulkan-gfx1100),
+  `amd-engine-6982072-sc117-vulkan-gfx1100-linux-x64.tar.gz`, sha256
+  `505fe6208e76d01d440102601b804010b9eecf3a77842b984d10c978dedfd62f` (server +
+  `draft_vocab_es_q4x.u32` + `BUILD.txt` + `LICENSE` + `engine-patches/`; no `RPATH`, no ROCm runtime,
+  only `libc`/`libm`/`libgcc_s` plus the system Vulkan loader; [notes](../results/20261212-qwen4-amd-engine-vulkan/engine-release-notes.md)).
+  The 14 Rust merge resolutions of the SC117 series are not published, so a byte-identical rebuild
+  means redoing that merge. Rollback is `avalon-26bffaeb4-rocm102-linux-rocm-gfx1100`
+  (`qwen4-sc117-avalon` / `262k`).
 
 ### `avalon-26bffaeb4-rocm102-linux-rocm-gfx1100` (rollback `avalon` engine, 2026-12-10 to 2026-12-12)
 **Prebuilt download** (published 2026-12-10): GitHub release
