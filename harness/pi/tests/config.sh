@@ -14,7 +14,10 @@ check env HOME="$t/h" PI_CODING_AGENT_DIR="$t/decoy" bash "$repo/harness/pi/inst
 check test -f "$t/h/.pi-local/agent/extensions/thinking-loop.ts" -a -f "$t/h/.pi-local/agent/settings.json" -a -x "$t/h/.local/bin/pi-local"
 check test "$(ls -A "$t/decoy")" = sentinel
 echo '{"mine":1}' >"$t/h/.pi-local/agent/settings.json"
+echo mine >"$t/h/.pi-local/agent/extensions/mine.ts"; echo mine >"$t/h/.pi-local/agent/APPEND_SYSTEM.md"
 check env HOME="$t/h" bash "$repo/harness/pi/install.sh" >/dev/null
 check grep -q mine "$t/h/.pi-local/agent/settings.json"
+check test -f "$t/h/.pi-local/agent/extensions/mine.ts"  # the user's own extension survives a refresh
+check grep -qx mine "$t/h/.pi-local/agent/APPEND_SYSTEM.md"
 [ $fail -eq 0 ] && echo "OK pi harness config"
 exit $fail

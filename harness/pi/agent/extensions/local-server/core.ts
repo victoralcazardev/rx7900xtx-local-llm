@@ -16,6 +16,22 @@ export interface Deps {
 	log(msg: string): void;
 	progress(msg: string): void;
 }
+// Runs `<cmd> <args>` and collects its output. Resolves on "exit", not "close": a launcher that leaves a
+// background child holding the inherited pipes (launch.py's GPU watcher) would otherwise never resolve.
+type Spawn = (cmd: string, args: string[], opts: object) => any;
+export function makeRun(spawn: Spawn, cmd: string[]) {
+	return (args: string[], detached: boolean): Promise<RunResult> =>
+		new Promise((resolve) => {
+			const child = spawn(cmd[0], [...cmd.slice(1), ...args], { detached, stdio: ["ignore", "pipe", "pipe"] });
+			let out = "";
+			child.stdout.on("data", (d: unknown) => (out += d));
+			child.stderr.on("data", (d: unknown) => (out += d));
+			child.on("error", (e: unknown) => resolve({ code: -1, out: String(e) }));
+			child.on("exit", (code: number | null) => setImmediate(() => resolve({ code: code ?? -1, out }))); // let pending output land
+			if (detached) child.unref();
+		});
+}
+
 export type Outcome = { state: "up" | "started" } | { state: "error"; message: string };
 
 // Only the one local llama-server (:8080) is ours to start; any other baseUrl is left alone.

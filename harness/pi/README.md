@@ -14,8 +14,9 @@ harness/pi/install.sh          # into ~/.pi-local/agent (or $PI_LOCAL_DIR); writ
 pi-local                       # starts the server through scripts/launch.py if it is down
 ```
 
-Extensions, theme and the system-prompt addendum are refreshed on every run; `models.json`,
-`settings.json` and `keybindings.json` are only written when absent (`--force` overwrites them). The
+Extension and theme files are refreshed on every run (files you added there are kept);
+`APPEND_SYSTEM.md`, `models.json`, `settings.json` and `keybindings.json` are only written when absent
+(`--force` overwrites them). The
 installer ignores `$PI_CODING_AGENT_DIR`, which inside another Pi session names the running harness.
 
 ## What is in it

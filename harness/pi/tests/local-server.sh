@@ -10,7 +10,7 @@ cat >"$t/stub-ia" <<'STUB'
 echo "$@" >>"$STUB_LOG"
 case "$1" in
   --dry-run) echo "${STUB_DRY:-VRAM: 20000 MiB free}"; exit "${STUB_DRY_RC:-0}";;
-  --background) echo "started pid 1"; exit 0;;
+  --background) echo "started pid 1"; sleep 30 & exit 0;;  # the grandchild keeps stderr open, like launch.py's gpu_watch
 esac
 STUB
 chmod +x "$t/stub-ia"
@@ -75,17 +75,16 @@ assert.equal(r.state, "error"); assert.match(r.message, /not healthy after 3s/);
 assert.ok(!m.events.includes("reaper"));
 
 // stub launcher script end to end (real child processes, fake server health)
-const run = (args, detached) => new Promise((res) => {
-  const c = spawn(process.env.STUB, args, { detached, stdio: ["ignore", "pipe", "pipe"] });
-  let out = ""; c.stdout.on("data", (x) => (out += x)); c.stderr.on("data", (x) => (out += x));
-  c.on("close", (code) => res({ code, out }));
-});
+const { makeRun } = await import("file://" + process.env.CORE);
+const run = makeRun(spawn, [process.env.STUB]);
+const t0 = Date.now();
 m = mk({ healths: ["down", "ok"] }); m.d.run = run;
 assert.deepEqual(await ensureServer(m.d, 5000), { state: "started" });
+assert.ok(Date.now() - t0 < 10000, "--background returns when the launcher exits, not when its grandchild closes the pipe");
 process.env.STUB_DRY = "WARNING: less than 20 GiB free";
 m = mk({ healths: ["down"] }); m.d.run = run;
 assert.equal((await ensureServer(m.d, 5000)).state, "error");
-console.log("OK");
+console.log("OK"); process.exit(0); // the stub's grandchild still holds a pipe
 JS
 log=$t/ia.log; : >"$log"
 out=$(CORE="$repo/harness/pi/agent/extensions/local-server/core.ts" STUB="$t/stub-ia" STUB_LOG="$log" node "$t/t.mjs" 2>&1) || { echo "FAIL"; echo "$out" | tail -25; exit 1; }

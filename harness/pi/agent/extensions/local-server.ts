@@ -11,7 +11,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { classifyHealth, ensureServer, isLocalServerUrl, type Deps, type Health, type RunResult } from "./local-server/core.ts";
+import { classifyHealth, ensureServer, isLocalServerUrl, makeRun, type Deps, type Health } from "./local-server/core.ts";
 
 const BASE_URL = "http://127.0.0.1:8080";
 const REPO = process.env.RX7900_REPO;
@@ -39,17 +39,7 @@ async function health(): Promise<Health> {
 	}
 }
 
-function run(args: string[], detached: boolean): Promise<RunResult> {
-	return new Promise((resolve) => {
-		const child = spawn(LAUNCH[0], [...LAUNCH.slice(1), ...args], { detached, stdio: ["ignore", "pipe", "pipe"] });
-		let out = "";
-		child.stdout.on("data", (d) => (out += d));
-		child.stderr.on("data", (d) => (out += d));
-		child.on("error", (e) => resolve({ code: -1, out: String(e) }));
-		child.on("close", (code) => resolve({ code: code ?? -1, out }));
-		if (detached) child.unref();
-	});
-}
+const run = makeRun(spawn, LAUNCH);
 
 function startReaper() {
 	if (REAPER.length) spawn(REAPER[0], REAPER.slice(1), { detached: true, stdio: "ignore" }).unref();
