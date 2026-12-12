@@ -5,6 +5,16 @@ on:
   pull_request:
 
 jobs:
+  pi-harness:
+    # harness/pi extension cores and installer: bash + node (type stripping runs the .ts cores directly)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Run Pi harness tests
+        run: for t in harness/pi/tests/*.sh; do bash "$t" || exit 1; done
   test:
     runs-on: ubuntu-latest
     strategy:
