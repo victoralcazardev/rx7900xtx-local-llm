@@ -1,7 +1,7 @@
 # Repository snapshot 2026-12-12
 
-`main` at `e2c14dd43e8b9e837e9a21e9433d10ef32eb28f3` (the notes commit that follows it only adds this
-file). Default promotion itself: `31790a30e68d71ecd3cffdafe0e5c2f46b03e11f`.
+`main` at this tag. Default promotion commit: `31790a30e68d71ecd3cffdafe0e5c2f46b03e11f`; the
+release record, the engine-release notes and a quick-start fix follow it in the same tag.
 
 **New default setup:** Qwen4-35B-A3B SC117 abliterated (GSQ-RCO `IQ3_XXS` + MTP, 15.54 GB) on
 **`AMD-XTX-Qwen4-Engine` `6982072`** + the 17 SC117 patches (`7900-xtx` `5329fb2`) + our untiered-KV
