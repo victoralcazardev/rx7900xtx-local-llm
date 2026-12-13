@@ -8,6 +8,17 @@ hypothesis review, fork vs. upstream, dated version checks, and the closed queue
 [`archive/engines-experiments-2026.md`](archive/engines-experiments-2026.md); headings below that point there
 keep older links working.
 
+## `amd-engine` optimization ideas (2026-12-13)
+
+Actionable follow-ups for our adopted `qwen4-sc117-amd` / `360k` default (`Maggus407` `6982072` + `jaro` `5329fb2`), combining transferable ideas from the [`kazuho/citron` desk review](SOURCES-upstream.md#citron-vulkan-engine-desk-review-2026-12-13) and the 12 upstream commits in `Maggus407` `6982072..33151a4`. Nothing below is built or measured yet.
+
+| # | Item | Expected gain / value | Effort | Trigger to start | Gate to adopt |
+|---|---|---|---|---|---|
+| A1 | Per-block `madvise(MADV_WILLNEED)` in `crates/model/src/ple/gather.rs` (`window_into` / `prompt_into`, learned from `citron` `src/weights.c:30-38`) | Recovers most of our measured `PLE_POPULATE=0` vs. `=1` cold-token gap (172–180 vs. 205 tok/s prose; Citron cut cold PLE gather 691 → 74 ms, +55% cold TG) with **0 extra RAM/zram** on 31.25 GiB | tiny (~15 LOC patch + rebuild) | ready anytime | A-B-A on cold/warm 33K & 259K with `AMD_ENGINE_PLE_POPULATE=0`, 0 zram/alloc warnings, exact greedy parity |
+| A2 | Rebase SC117 patch series + untiered-KV guard onto `Maggus407` `33151a4` (or newer) | `#13` speculative router F32 parity, `POST /unload` + auto-reload (desktop/gaming coexistence), `--park`/`--park-budget`, token-ID reasoning/tool delimiters, prompt-tile n-gram dedup, trimmed padded experts | small–medium (merge 17 patches, or pull if `jarojarojaro-jaro/7900-xtx` rebases first) | `jaro` rebases, or when wanting `/unload` + `#13` fix | `cargo test`, `verify_sc117_kernels` 0 fail, `sc117_oracle_parity`, 33K/259K A-B-A + coding suite 6/6 |
+| A3 | Native Vulkan DFlash2 in `amd-engine` (Maggus already landed CPU reference `crates/reference/src/dflash.rs` + offline `dflash_taps`/`dflash_replay`, `TODO DF1/DF3`; Citron proves 310.6 tok/s `T=1.0` 65K Python with Q8_0 drafter + BF16 selectors, ~299 MiB VRAM, DeltaNet commit-recompute `-420 MiB`, and `AdaptiveWindow`) | +15–30% code decode if deep-context (259K–337K) stays flat; prose/Spanish likely needs MTP3 + `q4x-es` fallback or hybrid | waiting on upstream GPU path | `Maggus407` lands GPU DFlash2 (or Citron fixes 256K dropoff + vision + harness API) | Beats `amd-engine` MTP3 at 33K **and** 259K on code without regressing prose/Spanish or breaking `360k` + vision VRAM margin |
+| A4 | Sampling & leak-guard knobs from Citron: phase-split `--reasoning-temperature` (`<think>` vs. answer) and answer-only `--langfix` v4 | Quality/token-efficiency lever (`--reasoning-temperature` folds into `B10`); `--langfix` is a zero-LoRA CJK-leak guard for future quants (currently 0 leaks on SC117) | small (~30 LOC for split temp) | during `B10` effort sweep, or if a future quant leaks CJK | Coding suite solve rate / token budget improvement (`B10`), no speed regression |
+
 ## Qwen4 speed backlog (2026-12-09, waiting on upstream)
 
 Not urgent: the default `qwen4-sc117-avalon` / `262k` stays as is while engines and quants mature. Re-check the

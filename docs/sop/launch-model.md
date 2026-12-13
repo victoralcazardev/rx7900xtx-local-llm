@@ -122,8 +122,10 @@ shorthand for the `launch.py` invocation below.
 - **`WARNING: less than 0.5 GiB of margin`**: something else is using VRAM (another llama-server, a
   game, a browser with many tabs/video). See `docs/measurements/coexistence.md`.
 - **Another GPU job starts while the server is up** (`ring comp_… timeout`, `Starting comp_… ring reset`,
-  `Failed to pin framebuffer: -ENOMEM` in `journalctl -k`; the desktop reports a GPU reset). The default Qwen4
-  profile peaks at ~19.6 GiB card-wide (~4.4 GiB free; the Huihui IQ3_S rollback ~16.6 GiB, ~6.9 GiB free), so a
+  `Failed to pin framebuffer: -ENOMEM` in `journalctl -k`; the desktop reports a GPU reset). The default `amd-engine`
+  Qwen4 `360k` profile peaks at `21,975 MiB` clean (`2,585 MiB` free) and dips toward `~1.1 GiB` free under
+  heavy desktop load (the Avalon `262k` rollback `~21,272 MiB`, `3,288 MiB` free; Huihui `IQ3_S` `~16.6 GiB`,
+  `~6.9 GiB` free), so a
   large second model can still exhaust VRAM: on 2026-11-25 `whisper-cli`
   large-v3 (Vulkan) next to Nib got its compute queue reset three times and the display could not pin
   framebuffers. Fix: `python3 scripts/launch.py --stop` before a transcription or another GPU model, relaunch

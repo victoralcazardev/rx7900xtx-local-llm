@@ -56,7 +56,7 @@ python3 scripts/launch.py            # default above (360k); add --dry-run to pr
 
 - **Power**: 272 W permanent cap (driver minimum; stock 303 W) — [`sop/power-cap.md`](sop/power-cap.md).
 - **Harness**: `local-360k` (360,448 window) on `:8080` across `omp` (40% / ~144K compaction), clean
-  standalone `pi-local` (vanilla Pi `1.6.1`, zero GentlePi, ~40% compaction), Gentle Shell, and
+  standalone `pi-local` (vanilla Pi `1.10.0`, zero GentlePi, ~40% compaction), Gentle Shell, and
   Hermes, with `local-262k` kept for rollback (`check-sync.py` verifies all four).
 
 ## Headline numbers
@@ -97,7 +97,7 @@ Default `360k` profile ([`models.toml`](../models.toml); other setups: [`models/
 ## Open questions
 
 - **Inkling quality**: coding suite (6 tasks) and 68-case 240K retrieval open — [`models/inkling-2-mini.md`](models/inkling-2-mini.md#comparison-plan-open).
-- **Compaction threshold / effort level (B10) / harness A/B**: compare `omp` vs. clean `pi-local` and `low`/`high` effort in real sessions — [agent-traffic.md](measurements/agent-traffic.md#open-ab-tests).
+- **Compaction / effort level (B10) / harness A/B**: 40% kept ([audit](measurements/pi-local-compaction.md)); replay `<think>` compaction fix & compare `omp`/`pi-local`/`high`/`low` — [agent-traffic.md](measurements/agent-traffic.md#open-ab-tests).
 - **KVMem**: deferred pending real agent run — [kvmem.md](measurements/kvmem.md#kvmem-trial-round-2-and-final-round-2026-09-30-not-adopted).
 
 ## Next steps
@@ -105,7 +105,7 @@ Default `360k` profile ([`models.toml`](../models.toml); other setups: [`models/
 Execution order: [ENGINES-EXPERIMENTS.md](ENGINES-EXPERIMENTS.md).
 
 1. Publish official GitHub release for `amd-engine-6982072-sc117-vulkan-gfx1100` (`Latest`) and repo snapshot ([publish-sync](sop/publish-sync.md)).
-2. Confirm 40% (~144K) compaction and compare `omp` vs. `pi-local` in real coding sessions — [agent-traffic.md](measurements/agent-traffic.md#root-cause-speculative-compaction-on-the-local-slot-2026-10-03).
+2. Confirm landed `strip-stub-last` compaction hygiene (`0/15` replay fires, `-94%` repeats) and compare `omp` vs. `pi-local` in live coding sessions — [pi-local-compaction.md](measurements/pi-local-compaction.md#5-offline-replay-results-and-landed-fix-2026-12-13).
 3. Watch `Maggus407/AMD-XTX-Qwen4-Engine` and `jarojarojaro-jaro/7900-xtx` for upstream SC117 rebase and kernel wins ([upstream-watch](sop/upstream-watch.md)).
 4. Confirm `think-cap` on `262k-nib`; bisect report to nib#1 waits on user OK — [cap](../results/20261125-nib-reasoning-budget/README.md).
 5. 27B tuning stays paused; engine queue ([queue](ENGINES-EXPERIMENTS.md#experiment-queue-2026-11-29)).

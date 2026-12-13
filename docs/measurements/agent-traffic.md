@@ -1,8 +1,9 @@
 # Real coding-agent traffic
 
-What the adopted profile (`qwen38-iq3s-mtp` / `262k-q8q51-mtp`) actually spends its time on when a
-coding-agent harness drives it, as opposed to the synthetic depth and speculative benchmarks in the
-other measurement docs. Log and session analysis only: no new GPU run.
+What the October 2026 profile (`qwen38-iq3s-mtp` / `262k-q8q51-mtp`) spent its time on when a
+coding-agent harness drove it, as opposed to synthetic benchmarks. For the current `qwen4-sc117-amd`
+/ `360k` `pi-local` compaction and loop audit (1,736 turns, 2026-12-13), see
+[`pi-local-compaction.md`](pi-local-compaction.md). Log and session analysis only: no new GPU run.
 
 ## Current conclusion (2026-10-01)
 
@@ -397,7 +398,7 @@ and ~0.4 tok/s at 8K, so the drafter is the fast path on this build, not an add-
 
 ## Open A/B tests
 
-Four arms, all gated on the fixed coding-task suite: compaction threshold (70% vs. 60%), compaction
+Four arms, all gated on the fixed coding-task suite: compaction threshold (superseded for `qwen4-sc117-amd` / `360k` by [`pi-local-compaction.md`](pi-local-compaction.md), which keeps 40% over 35%), compaction
 method order (`handoff`-first vs. `shake`-first; the operator moved to `soft`-first on a cloud
 compaction model on 2026-10-03, see "Root cause"), context checkpoints (4 vs. 16, only after a logged
 mid-context divergence) and presence penalty (0 vs. 1.0, only if loops are observed). Suite,
