@@ -30,7 +30,7 @@ while `360k` untiered parks 223K at half the pinned host memory.
 | Check | 512K tiered | 360K untiered |
 |---|---|---|
 | Load / card VRAM free (all 850 MiB vision on GPU) | 11.98 s / 3,633 MiB | 5.5 s / 2,585 MiB clean ([`20261212`](../20261212-qwen4-amd-engine-vulkan/README.md)) |
-| Idle pinned host GTT (engine `Heap::Host` holds) | 7.3 GiB (6,950 MiB) | 0.4 GiB |
+| Idle pinned host GTT (engine `Heap::Host` holds) | 7.3 GiB used (engine holds 6,950 MiB) | 0.4 GiB |
 | Chat, reasoning split, tools, 4-quadrant vision | all pass (vision 0.66 s) | all pass |
 | Park 157K (`prefix-cache-mb 4096`) | **not parked**, re-prefill 36.0 s | — |
 | Park 190K (`6144`) | parked, 189,841 / 189,842 back in 0.86 s | parked, 189,841 / 189,842 in 0.46 s |
