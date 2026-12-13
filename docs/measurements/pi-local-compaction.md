@@ -12,9 +12,11 @@ October 2026 `27B` / `262k` traffic study, see [`agent-traffic.md`](agent-traffi
   `23,416 MiB` (`1,143 MiB` free) and one 4-hour session terminated in `VK_ERROR_DEVICE_LOST`. Each
   +48Ki tokens costs `+594 MiB` of `q8` KV, pushing `400k+` or `450k` with vision below safe desktop
   margin.
-- **Keep `pi-local` compaction at 40% (`144,179` tokens, `reserveTokens: 216269`) and
-  `keepRecentTokens: 20000`:** do not drop the threshold to 35% (`126,157` tokens) or cut
-  `keepRecentTokens` to 8,000–10,000.
+- **`pi-local` compacts `local-360k` at 58% (`209,060` tokens, `reserveTokens: 151388`) since
+  2026-12-13** (was 40%, `144,179`): `360k` untiered copy-parks up to 223K, so sub-agent returns
+  stay under 0.5 s below the trigger ([`20261213-qwen4-amd-engine-512k-tiered`](../../results/20261213-qwen4-amd-engine-512k-tiered/README.md)).
+  Keep `keepRecentTokens: 20000`; do not drop the threshold to 35% (`126,157` tokens). Loop rate
+  between 145K and 209K is not yet measured in real sessions.
 - **Residual thinking loops are flat across prompt depth, not depth-driven:** across `1,248` Era-C
   turns (`4,096` thinking cap + log-only detector + prior-human-turn `<think>` strip), thinking-loop
   rate dropped from 9.5%/12.4% to **1.8% (`22/1,248`)**, with **0/1,912 tool-call loops**
@@ -156,8 +158,8 @@ while `output-cap.ts` kept the model-bound wire prompt at `32,518` tokens.
 ## 4. Harness comparison: Pi `1.10.0` vs. OMP `19.5.1`
 
 - **Pi (`pi-local`, binary `1.10.0`):** compacts when `contextTokens > contextWindow - reserveTokens`.
-  `settings.json` sets `reserveTokens: 216269` for `local-360k` (`360,448 - 216,269 = 144,179` =
-  `40.0%`) and `157286` for `local-262k` (`40.0%`), with `keepRecentTokens: 20000`.
+  `settings.json` sets `reserveTokens: 151388` for `local-360k` (`360,448 - 151,388 = 209,060` =
+  `58.0%`; `216269` / 40% until 2026-12-13) and `157286` for `local-262k` (`40.0%`), with `keepRecentTokens: 20000`.
   [`session-bar.ts`](../../harness/pi/agent/extensions/session-bar.ts) reads `settings.json`
   dynamically so the footer gauge stays accurate.
 - **Pi `newSession()` API:** `ExtensionCommandContext` (commands only) exposes `newSession()`,

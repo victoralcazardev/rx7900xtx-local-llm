@@ -19,6 +19,7 @@ Rationale and dates: [`DECISIONS.md`](DECISIONS.md); current setup: [`STATUS.md`
 | `--ctx-checkpoints` 32/4 | 32 rejected (RAM); 4 superseded by **10** (48K->20K tok, 70->33 s, 11.5 GiB). | [replay](../results/20261106-ctx-checkpoints-replay/README.md), [memory.md](measurements/memory.md#prompt-cache-reuse-and-context-checkpoints-2026-09-29) |
 | 27B vision (`mmproj`) at 200K+ | VRAM/context cost; off at 262K. | [DECISIONS.md](DECISIONS.md) |
 | 303 W stock power | 272 W: pp -6% (487->459), hotspot 99°C vs. 100–106°C (>104°C); 272 W adopted. | [thermals-power.md](measurements/thermals-power.md) |
+| Qwen4 `amd-engine` 512K tiered (`KV_HOT=262144`) | Parks ≤190K (360K: 223K); +6.9 GiB GTT. | [results](../results/20261213-qwen4-amd-engine-512k-tiered/README.md) |
 
 ## Backend, toolchain and engines
 

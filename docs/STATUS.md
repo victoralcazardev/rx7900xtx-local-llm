@@ -56,7 +56,7 @@ python3 scripts/launch.py            # default above (360k); add --dry-run to pr
 
 - **Power**: 272 W permanent cap (driver minimum; stock 303 W) — [`sop/power-cap.md`](sop/power-cap.md).
 - **Harness**: `local-360k` (360,448 window) on `:8080` across `omp` (40% / ~144K compaction), clean
-  standalone `pi-local` (vanilla Pi `1.10.0`, zero GentlePi, ~40% compaction), Gentle Shell, and
+  standalone `pi-local` (vanilla Pi `1.10.0`, zero GentlePi, ~58% / 209K compaction), Gentle Shell, and
   Hermes, with `local-262k` kept for rollback (`check-sync.py` verifies all four).
 
 ## Headline numbers

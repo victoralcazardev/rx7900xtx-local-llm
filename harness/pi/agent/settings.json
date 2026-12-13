@@ -15,7 +15,7 @@
     "keepRecentTokens": 20000,
     "modelOverrides": {
       "local-360k/local-360k": {
-        "reserveTokens": 216269
+        "reserveTokens": 151388
       },
       "local-262k/local-262k": {
         "reserveTokens": 157286

@@ -276,6 +276,12 @@ Same SC117 `IQ3_XXS` MTP 2026-12-07 weights, 272 W power cap, 31.25 GiB host RAM
 
 - **Why `360k` stays the VRAM ceiling over `400k+`/`450k` (2026-12-13):** `q8` KV across the 10 trunk + 1 MTP full-attention caches scales at **12.375 KiB/token** (`+594 MiB` per +48Ki tokens; 30 GDN layers fixed at `62.8 MiB`). Real desktop `360k` sessions already dipped to **1,143 MiB free** (`23,416 MiB` peak) and logged one `VK_ERROR_DEVICE_LOST` reset (`153601`); `400k+` removes safe desktop headroom ([real-session VRAM ceiling](../measurements/pi-local-compaction.md#1-real-session-vram-ceiling-360k-vs-400k)).
 
+## Measured on gfx1100 (2026-12-13): 512K tiered KV on `amd-engine`
+
+- `--ctx 524288` with `KV_HOT=262144` runs on the current build with no code changes. It loads in 12 s, leaves 3.6 GiB of VRAM free with vision on the card, pins 6.9 GiB of host GTT, and the tier is exact: the greedy output matches untiered byte for byte at 222K and 295K.
+- **Not adopted.** Copy-parking (a sub-agent side request, then a return) works only up to ~190K, and only with `--prefix-cache-mb 6144`. At 223K the park is refused (50 s re-prefill), because checkpoint slots and `HOST_KEEP` 4 GiB share the host budget with the K/V history. `360k` untiered parks 223K in 0.40 s. Evidence: [`20261213-qwen4-amd-engine-512k-tiered`](../../results/20261213-qwen4-amd-engine-512k-tiered/README.md).
+- Follow-up adopted: `pi-local` compacts `local-360k` at 58% (209,060 tokens) instead of 40%.
+
 ## Installed profile (`qwen4-sc117-amd` / `360k`, default; `qwen4-sc117-avalon` / `262k`, rollback)
 
 Every value below comes from a measurement on this card or from the Qwen4 card. See [`models.toml`](../../models.toml) for the full env block and the `qwen4-sc117-avalon` / `262k` rollback profile.

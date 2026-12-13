@@ -24,7 +24,7 @@ installer ignores `$PI_CODING_AGENT_DIR`, which inside another Pi session names 
 | Piece | What it does |
 |---|---|
 | `agent/models.json` | `local-360k` (default) and `local-262k` providers. Thinking level reaches the server as `chat_template_kwargs.reasoning_effort` (`low`/`high`, the only levels the template accepts); per model: `presence_penalty 0`, `min_p 0`, `thinking_budget_tokens` |
-| `agent/settings.json` | Reasoning budget `low` 1,536 / `high` 4,096 tokens; compaction at ~40% of the window (`reserveTokens` per model); thinking hidden |
+| `agent/settings.json` | Reasoning budget `low` 1,536 / `high` 4,096 tokens; compaction at ~58% of `local-360k` and ~40% of `local-262k` (`reserveTokens` per model); thinking hidden |
 | `agent/APPEND_SYSTEM.md` | Six-step workflow for a small local model: authorize, explore, plan in the todo tool, test first, stay small, close with evidence |
 | `thinking-loop.ts` | Log-only loop telemetry (notifies on 4x repeated sentence past 3,000 chars without calling `ctx.abort()`, letting `thinking_budget_tokens` close `</think>` cleanly) plus client-side prior-turn thinking strip (`pi.on("context")` drops `<think>` before the last human `role === "user"` turn, freezes a post-compaction / burst watermark replacing the last thinking-capable assistant message's `<think>` with a 1-sentence neutral stub when no human turn follows so Qwen4 stays in thinking-ON mode) with a forward-only `#3325` empty-argument tripwire (`PI_LOCAL_STRIP_PRIOR_THINK=0` disables) |
 | `loop-guard.ts` | Same tool call with the same result 4x: one hidden warning, then the next repeat is blocked (OpenHands thresholds) |
@@ -66,7 +66,7 @@ Remove an extension by deleting its `.ts` file and its folder.
   required-arg tool call ever arrives with `{}` (`pi-mono #3325`), the forward-only tripwire stops
   stripping future turns without restoring already-stripped prefix (keeps KV cache hot). Set
   `PI_LOCAL_STRIP_PRIOR_THINK=0` to disable stripping.
-- **40% compaction (`reserveTokens: 216269`) and `keepRecentTokens: 20,000` with `strip-stub-last`.**
+- **58% compaction for `local-360k` (`reserveTokens: 151388`, 40% / `216269` until 2026-12-13) and `keepRecentTokens: 20,000` with `strip-stub-last`.**
   Across 1,736 real `pi-local` turns (1,248 Era-C turns), residual loops are flat across prompt
   depth (1.7–2.6%, `0/87` at `135K+`) and 21/22 Era-C fires came from one session where
   zero-human-turn compactions kept `58–71K` chars of ruminating `<think>` unstripped (while
