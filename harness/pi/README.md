@@ -26,7 +26,7 @@ installer ignores `$PI_CODING_AGENT_DIR`, which inside another Pi session names 
 | `agent/models.json` | `local-360k` (default) and `local-262k` providers. Thinking level reaches the server as `chat_template_kwargs.reasoning_effort` (`low`/`high`, the only levels the template accepts); per model: `presence_penalty 0`, `min_p 0`, `thinking_budget_tokens` |
 | `agent/settings.json` | Reasoning budget `low` 1,536 / `high` 4,096 tokens; compaction at ~40% of the window (`reserveTokens` per model); thinking hidden |
 | `agent/APPEND_SYSTEM.md` | Six-step workflow for a small local model: authorize, explore, plan in the todo tool, test first, stay small, close with evidence |
-| `thinking-loop.ts` | Log-only loop telemetry (notifies on 4x repeated sentence past 3,000 chars without calling `ctx.abort()`, letting `thinking_budget_tokens` close `</think>` cleanly) plus client-side prior-turn thinking strip (`pi.on("context")` drops `<think>` before the last human `role === "user"` turn while preserving active tool-chain thinking) with a forward-only `#3325` empty-argument tripwire (`PI_LOCAL_STRIP_PRIOR_THINK=0` disables) |
+| `thinking-loop.ts` | Log-only loop telemetry (notifies on 4x repeated sentence past 3,000 chars without calling `ctx.abort()`, letting `thinking_budget_tokens` close `</think>` cleanly) plus client-side prior-turn thinking strip (`pi.on("context")` drops `<think>` before the last human `role === "user"` turn, freezes a post-compaction / burst watermark replacing the last thinking-capable assistant message's `<think>` with a 1-sentence neutral stub when no human turn follows so Qwen4 stays in thinking-ON mode) with a forward-only `#3325` empty-argument tripwire (`PI_LOCAL_STRIP_PRIOR_THINK=0` disables) |
 | `loop-guard.ts` | Same tool call with the same result 4x: one hidden warning, then the next repeat is blocked (OpenHands thresholds) |
 | `output-cap.ts` | Tool output over 250 lines / 12 KB keeps 100 head + 150 tail lines; the full text goes to `$TMPDIR/pi-local-output/` for the read tool |
 | `local-server.ts` | Server down: `launch.py --dry-run` (refuses on a VRAM warning), `--background`, wait for `/health`. Override with `$LOCAL_LLM_LAUNCH`; optional `$LOCAL_LLM_REAPER` |
@@ -66,6 +66,19 @@ Remove an extension by deleting its `.ts` file and its folder.
   required-arg tool call ever arrives with `{}` (`pi-mono #3325`), the forward-only tripwire stops
   stripping future turns without restoring already-stripped prefix (keeps KV cache hot). Set
   `PI_LOCAL_STRIP_PRIOR_THINK=0` to disable stripping.
+- **40% compaction (`reserveTokens: 216269`) and `keepRecentTokens: 20,000` with `strip-stub-last`.**
+  Across 1,736 real `pi-local` turns (1,248 Era-C turns), residual loops are flat across prompt
+  depth (1.7–2.6%, `0/87` at `135K+`) and 21/22 Era-C fires came from one session where
+  zero-human-turn compactions kept `58–71K` chars of ruminating `<think>` unstripped (while
+  summaries stayed clean). Because Pi sizes `keepRecentTokens` *before* stripping, lowering it to
+  8–10K starves tool context once `<think>` is removed. An 81-request offline replay proved bare
+  `strip-all` locks Turn 2 at `think=0`, whereas `strip-stub-last` (frozen watermark on
+  `session_compact` + one-shot detector-triggered mid-chain advance, keeping `CLEAN_THINKING_STUB`
+  normalized to `reasoning_content` on the last stripped thinking-capable assistant message when
+  no human turn follows) cut `"let me reconsider"` by 94.2% (`121 → 7`, `0/15` fires, `0/15`
+  `#3325` empty args) while preserving healthy thinking
+  ([audit](../../docs/measurements/pi-local-compaction.md),
+  [replay](../../results/20261213-pi-local-compaction-replay/README.md)).
 
 ## Tests
 
