@@ -1,0 +1,47 @@
+{
+ "branch_a_240k": {
+  "status": "FAIL x2",
+  "depth_tokens": 222765,
+  "pcm4096": "A not parked when B arrived; A2 re-prefill 50.4 s (cache_n 13)",
+  "pcm6144": "A not parked; A2 re-prefill 50.4 s (cache_n 0)"
+ },
+ "threshold_probe": {
+  "pcm4096": {
+   "157080": "not parked, re-prefill 36.0 s",
+   "189842": "not parked, re-prefill 43.2 s"
+  },
+  "pcm6144": {
+   "189842": "parked, restored 189841/189842 (100%) in 0.86 s, decode gap p99 11.0 ms"
+  }
+ },
+ "branch_b_300k": {
+  "status": "PASS",
+  "depth_tokens": 295941,
+  "park": "refused (parked=false), 0 client errors",
+  "re_prefill_s": 69.23,
+  "cold_needles": "4/4 incl. fractions 0.03 and 0.10 (<38K)",
+  "peak_gtt_mib": 9678,
+  "min_memavailable_mib": 14266
+ },
+ "decode_gap_p99_ms": {
+  "240k_after_reprefill": 11.2,
+  "300k": 11.9
+ },
+ "telemetry": {
+  "pcm6144_peak_gtt_mib": 11877,
+  "pcm6144_min_memavailable_mib": 12217,
+  "kernel_lines": 0
+ },
+ "root_cause": "session.rs make_room/victims_with_budget counts park_size = 2*cells+pooled per cache PLUS checkpoint slot buffers (~1.4 GiB) against the --prefix-cache-mb shelf budget; park_fits also needs HOST_KEEP 4 GiB free next to 6.95 GiB of K/V history. The plan's 4,697 MiB parkable estimate omitted the checkpoint slots.",
+ "control_360k_untiered_pcm6144": {
+  "189842": "parked, restored 189841 in 0.46 s",
+  "210993": "parked, restored 211005 in 0.38 s",
+  "222778": "parked, restored 222777 in 0.40 s",
+  "needles": "12/12",
+  "peak_vram_mib": 21431,
+  "peak_gtt_mib": 7468,
+  "min_memavailable_mib": 17927,
+  "kernel_lines": 0
+ },
+ "seniors_2026_12_13": "4/4 members (OpenAI, Anthropic x2, Google): B dominates A if 360K parks at 190-210K; do not patch C without refusal instrumentation."
+}

@@ -1,0 +1,20 @@
+{
+ "load_s": 11.98,
+ "vision_on_card_mib": "850/850",
+ "engine_device_free_mib": 3504,
+ "engine_host_holds_mib": 6949.5,
+ "card_vram_used_peak_mib": 20927,
+ "card_vram_free_mib": 3633,
+ "gtt_used_peak_mib": 7486,
+ "memavailable_min_mib": 16535,
+ "ngram_resident_mib_pre": 1162,
+ "ngram_resident_mib_after_smoke": 442,
+ "majflt_after_smoke": 12169,
+ "kernel_lines": 0,
+ "chat_ok": true,
+ "reasoning_separated": true,
+ "tools_ok": true,
+ "vision_ok": true,
+ "vision_s": 0.66,
+ "note": "n-gram mlock fails (os error 12) same as 360k logs; hot plane = K/V caches 3040 MiB device + 5984 MiB host history"
+}

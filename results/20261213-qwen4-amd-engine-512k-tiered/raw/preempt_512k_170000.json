@@ -1,0 +1,300 @@
+{
+ "label": "512k_170000",
+ "depth": 170000,
+ "fracs": [
+  0.03,
+  0.1,
+  0.5,
+  0.9
+ ],
+ "steps": [
+  {
+   "step": "A1",
+   "ts0": 1797193660.0699484,
+   "ts1": 1797193695.1478965,
+   "wall_s": 35.08,
+   "prompt_n": 157080,
+   "cache_n": 0,
+   "prompt_ms": 34897.676925,
+   "parked": false,
+   "tg": 328.2464178370729,
+   "needles": [
+    [
+     "delta",
+     0.9,
+     true
+    ],
+    [
+     "cobalt",
+     0.5,
+     true
+    ],
+    [
+     "basalt",
+     0.1,
+     true
+    ],
+    [
+     "amber",
+     0.03,
+     true
+    ]
+   ],
+   "gap_p50_ms": null,
+   "gap_p99_ms": null,
+   "n_gaps": 0,
+   "timings": {
+    "cache_n": 0,
+    "prefix_n": 16,
+    "prompt_n": 157080,
+    "prompt_ms": 34897.676925,
+    "prompt_per_token_ms": 0.2221649918831169,
+    "prompt_per_second": 4501.159212906548,
+    "predicted_n": 42,
+    "predicted_ms": 127.952653,
+    "predicted_per_token_ms": 3.046491738095238,
+    "predicted_per_second": 328.2464178370729,
+    "draft_n": 33,
+    "draft_n_accepted": 31,
+    "draft_n_short_miss": 0,
+    "image_n": 0,
+    "image_encoded_n": 0,
+    "image_ms": 0.0,
+    "parked": false,
+    "unparked": false,
+    "swap_ms": 0.0,
+    "resume": "reset",
+    "ckpt_n": 79,
+    "ckpt_ms": 390.52385900000013,
+    "flip_n": 2,
+    "flip_ms": 0.48977498954627663,
+    "tier_ms": 148.69368825748097,
+    "pre_ms": {
+     "resume": 6.227778,
+     "shortlist": 0.5009549999999999,
+     "suffix_join": 0.00191
+    },
+    "slot_promotions": {
+     "trunk": 0,
+     "mtp": 0
+    },
+    "load_ms": 0.0,
+    "ttft_ms": 34910.37973,
+    "total_ms": 35025.871735,
+    "rounds": 11,
+    "round_ms": {
+     "min": 10.633465766906738,
+     "p10": 10.828320503234863,
+     "median": 11.484049797058105,
+     "p90": 12.690943717956543,
+     "max": 12.82792854309082
+    },
+    "host_us": {
+     "ple": 604.9,
+     "params": 0.8,
+     "write": 9.1,
+     "sync": 125.1,
+     "draft_submit": 13.6,
+     "draft_wait": 1172.5,
+     "draft_host": 6.5,
+     "trunk_submit": 15.0,
+     "trunk_wait": 9636.5,
+     "trunk_host": 18.3,
+     "readback": 14.1,
+     "compare": 0.6,
+     "commit": 0.3,
+     "stream": 4.2,
+     "ckpt": 0.0,
+     "stamps": 0.0,
+     "other": 10.4,
+     "round": 11632.1
+    }
+   }
+  },
+  {
+   "step": "B",
+   "ts0": 1797193695.147956,
+   "ts1": 1797193695.2234895,
+   "wall_s": 0.08,
+   "prompt_n": 1,
+   "cache_n": 13965,
+   "prompt_ms": 28.419216000000002,
+   "parked": false,
+   "tg": 234.02056671028888,
+   "needles": null,
+   "gap_p50_ms": null,
+   "gap_p99_ms": null,
+   "n_gaps": 0,
+   "timings": {
+    "cache_n": 13965,
+    "prefix_n": 13965,
+    "prompt_n": 1,
+    "prompt_ms": 28.419216000000002,
+    "prompt_per_token_ms": 28.419216000000002,
+    "prompt_per_second": 35.18745907698509,
+    "predicted_n": 10,
+    "predicted_ms": 42.731287,
+    "predicted_per_token_ms": 4.2731287,
+    "predicted_per_second": 234.02056671028888,
+    "draft_n": 9,
+    "draft_n_accepted": 7,
+    "draft_n_short_miss": 0,
+    "image_n": 0,
+    "image_encoded_n": 0,
+    "image_ms": 0.0,
+    "parked": false,
+    "unparked": true,
+    "swap_ms": 22.936408,
+    "resume": "parked",
+    "ckpt_n": 1,
+    "ckpt_ms": 5.4119850000000005,
+    "flip_n": 1,
+    "flip_ms": 0.16304499877151102,
+    "tier_ms": 12.47947798401583,
+    "pre_ms": {
+     "resume": 27.974242999999998,
+     "shortlist": 0.078832,
+     "suffix_join": 0.00182
+    },
+    "slot_promotions": {
+     "trunk": 0,
+     "mtp": 0
+    },
+    "load_ms": 0.0,
+    "ttft_ms": 50.735757,
+    "total_ms": 71.246606,
+    "rounds": 3,
+    "round_ms": {
+     "min": 10.080599784851074,
+     "p10": 10.128355026245117,
+     "median": 10.319375991821289,
+     "p90": 19.92712287902832,
+     "max": 22.329059600830078
+    },
+    "host_us": {
+     "ple": 207.8,
+     "params": 1.1,
+     "write": 5.0,
+     "sync": 0.0,
+     "draft_submit": 26.4,
+     "draft_wait": 1449.6,
+     "draft_host": 93.4,
+     "trunk_submit": 25.2,
+     "trunk_wait": 12333.4,
+     "trunk_host": 73.9,
+     "readback": 12.4,
+     "compare": 0.6,
+     "commit": 2.0,
+     "stream": 6.3,
+     "ckpt": 0.0,
+     "stamps": 0.0,
+     "other": 6.6,
+     "round": 14243.8
+    }
+   }
+  },
+  {
+   "step": "A2",
+   "ts0": 1797193695.2235303,
+   "ts1": 1797193731.2691038,
+   "wall_s": 36.04,
+   "prompt_n": 157067,
+   "cache_n": 13,
+   "prompt_ms": 35884.133843,
+   "parked": true,
+   "tg": 328.3022575704742,
+   "needles": [
+    [
+     "delta",
+     0.9,
+     true
+    ],
+    [
+     "cobalt",
+     0.5,
+     true
+    ],
+    [
+     "basalt",
+     0.1,
+     true
+    ],
+    [
+     "amber",
+     0.03,
+     true
+    ]
+   ],
+   "gap_p50_ms": 11.5,
+   "gap_p99_ms": 12.4,
+   "n_gaps": 10,
+   "timings": {
+    "cache_n": 13,
+    "prefix_n": 16,
+    "prompt_n": 157067,
+    "prompt_ms": 35884.133843,
+    "prompt_per_token_ms": 0.22846386473925143,
+    "prompt_per_second": 4377.059808304093,
+    "predicted_n": 42,
+    "predicted_ms": 127.93088999999999,
+    "predicted_per_token_ms": 3.045973571428571,
+    "predicted_per_second": 328.3022575704742,
+    "draft_n": 33,
+    "draft_n_accepted": 31,
+    "draft_n_short_miss": 0,
+    "image_n": 0,
+    "image_encoded_n": 0,
+    "image_ms": 0.0,
+    "parked": true,
+    "unparked": false,
+    "swap_ms": 32.054739999999995,
+    "resume": "checkpoint",
+    "ckpt_n": 78,
+    "ckpt_ms": 459.77691200000004,
+    "flip_n": 1,
+    "flip_ms": 0.39083100273273885,
+    "tier_ms": 182.01803091506008,
+    "pre_ms": {
+     "resume": 36.783456,
+     "shortlist": 0.398161,
+     "suffix_join": 0.00255
+    },
+    "slot_promotions": {
+     "trunk": 0,
+     "mtp": 0
+    },
+    "load_ms": 0.0,
+    "ttft_ms": 35896.332735,
+    "total_ms": 36012.603237999996,
+    "rounds": 11,
+    "round_ms": {
+     "min": 11.038509368896484,
+     "p10": 11.102690696716309,
+     "median": 11.537463188171387,
+     "p90": 12.216903686523438,
+     "max": 12.245372772216797
+    },
+    "host_us": {
+     "ple": 44.2,
+     "params": 2.8,
+     "write": 5.0,
+     "sync": 0.1,
+     "draft_submit": 68.8,
+     "draft_wait": 1238.6,
+     "draft_host": 19.4,
+     "trunk_submit": 34.1,
+     "trunk_wait": 10111.1,
+     "trunk_host": 25.9,
+     "readback": 15.0,
+     "compare": 2.3,
+     "commit": 2.5,
+     "stream": 18.7,
+     "ckpt": 0.0,
+     "stamps": 0.0,
+     "other": 41.6,
+     "round": 11630.1
+    }
+   }
+  }
+ ]
+}

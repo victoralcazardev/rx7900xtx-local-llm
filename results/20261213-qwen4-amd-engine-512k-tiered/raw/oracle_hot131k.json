@@ -1,0 +1,58 @@
+[
+ {
+  "depth": 240000,
+  "prompt_n": 221945,
+  "wall_s": 59.8,
+  "content": "amber: 579606\nbasalt: 686211\ncobalt: 115349\ndelta: 982622",
+  "needles": [
+   [
+    "delta",
+    0.4,
+    true
+   ],
+   [
+    "cobalt",
+    0.25,
+    true
+   ],
+   [
+    "basalt",
+    0.1,
+    true
+   ],
+   [
+    "amber",
+    0.03,
+    true
+   ]
+  ]
+ },
+ {
+  "depth": 320000,
+  "prompt_n": 295281,
+  "wall_s": 81.3,
+  "content": "amber: 264839\nbasalt: 899563\ncobalt: 567575\ndelta: 193311",
+  "needles": [
+   [
+    "delta",
+    0.5,
+    true
+   ],
+   [
+    "cobalt",
+    0.3,
+    true
+   ],
+   [
+    "basalt",
+    0.1,
+    true
+   ],
+   [
+    "amber",
+    0.03,
+    true
+   ]
+  ]
+ }
+]

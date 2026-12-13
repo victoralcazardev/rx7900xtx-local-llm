@@ -1,0 +1,291 @@
+{
+ "label": "ctl360_240000",
+ "depth": 240000,
+ "fracs": [
+  0.03,
+  0.1,
+  0.5,
+  0.9
+ ],
+ "steps": [
+  {
+   "step": "A1",
+   "ts0": 1797194568.2933128,
+   "ts1": 1797194620.0765917,
+   "wall_s": 51.78,
+   "prompt_n": 222778,
+   "cache_n": 0,
+   "prompt_ms": 51595.140132,
+   "parked": true,
+   "tg": 307.00351101641536,
+   "needles": [
+    [
+     "delta",
+     0.9,
+     true
+    ],
+    [
+     "cobalt",
+     0.5,
+     true
+    ],
+    [
+     "basalt",
+     0.1,
+     true
+    ],
+    [
+     "amber",
+     0.03,
+     true
+    ]
+   ],
+   "gap_p50_ms": null,
+   "gap_p99_ms": null,
+   "n_gaps": 0,
+   "timings": {
+    "cache_n": 0,
+    "prefix_n": 16,
+    "prompt_n": 222778,
+    "prompt_ms": 51595.140132,
+    "prompt_per_token_ms": 0.2315989017407464,
+    "prompt_per_second": 4317.809767161192,
+    "predicted_n": 42,
+    "predicted_ms": 136.806253,
+    "predicted_per_token_ms": 3.257291738095238,
+    "predicted_per_second": 307.00351101641536,
+    "draft_n": 32,
+    "draft_n_accepted": 31,
+    "draft_n_short_miss": 0,
+    "image_n": 0,
+    "image_encoded_n": 0,
+    "image_ms": 0.0,
+    "parked": true,
+    "unparked": false,
+    "swap_ms": 314.343149,
+    "resume": "reset",
+    "ckpt_n": 111,
+    "ckpt_ms": 1257.8173580000002,
+    "flip_n": 0,
+    "flip_ms": 0.0,
+    "tier_ms": 0.0,
+    "pre_ms": {
+     "resume": 314.485124,
+     "shortlist": 0.519275,
+     "suffix_join": 0.00138
+    },
+    "slot_promotions": null,
+    "load_ms": 0.0,
+    "ttft_ms": 51617.986014,
+    "total_ms": 51732.065388999996,
+    "rounds": 11,
+    "round_ms": {
+     "min": 10.803696632385254,
+     "p10": 10.863789558410645,
+     "median": 11.544479370117188,
+     "p90": 12.122146606445312,
+     "max": 22.870962142944336
+    },
+    "host_us": {
+     "ple": 310.4,
+     "params": 0.7,
+     "write": 7.4,
+     "sync": 5.0,
+     "draft_submit": 14.2,
+     "draft_wait": 1176.8,
+     "draft_host": 55.9,
+     "trunk_submit": 15.4,
+     "trunk_wait": 9699.3,
+     "trunk_host": 1116.7,
+     "readback": 14.2,
+     "compare": 0.5,
+     "commit": 5.9,
+     "stream": 3.6,
+     "ckpt": 0.0,
+     "stamps": 0.0,
+     "other": 10.8,
+     "round": 12436.9
+    }
+   }
+  },
+  {
+   "step": "B",
+   "ts0": 1797194620.0766551,
+   "ts1": 1797194620.465111,
+   "wall_s": 0.39,
+   "prompt_n": 1,
+   "cache_n": 13965,
+   "prompt_ms": 354.121384,
+   "parked": true,
+   "tg": 335.58642704587663,
+   "needles": null,
+   "gap_p50_ms": null,
+   "gap_p99_ms": null,
+   "n_gaps": 0,
+   "timings": {
+    "cache_n": 13965,
+    "prefix_n": 13965,
+    "prompt_n": 1,
+    "prompt_ms": 354.121384,
+    "prompt_per_token_ms": 354.121384,
+    "prompt_per_second": 2.8238904657618757,
+    "predicted_n": 10,
+    "predicted_ms": 29.798583,
+    "predicted_per_token_ms": 2.9798583,
+    "predicted_per_second": 335.58642704587663,
+    "draft_n": 9,
+    "draft_n_accepted": 7,
+    "draft_n_short_miss": 0,
+    "image_n": 0,
+    "image_encoded_n": 0,
+    "image_ms": 0.0,
+    "parked": true,
+    "unparked": true,
+    "swap_ms": 348.822345,
+    "resume": "parked",
+    "ckpt_n": 1,
+    "ckpt_ms": 5.559639,
+    "flip_n": 0,
+    "flip_ms": 0.0,
+    "tier_ms": 0.0,
+    "pre_ms": {
+     "resume": 353.563308,
+     "shortlist": 0.076503,
+     "suffix_join": 0.00167
+    },
+    "slot_promotions": null,
+    "load_ms": 0.0,
+    "ttft_ms": 363.990433,
+    "total_ms": 383.928588,
+    "rounds": 3,
+    "round_ms": {
+     "min": 9.773966789245605,
+     "p10": 9.795373344421387,
+     "median": 9.880999565124512,
+     "p90": 10.089989280700683,
+     "max": 10.142236709594727
+    },
+    "host_us": {
+     "ple": 22.2,
+     "params": 1.0,
+     "write": 2.2,
+     "sync": 0.0,
+     "draft_submit": 15.3,
+     "draft_wait": 1096.1,
+     "draft_host": 1.5,
+     "trunk_submit": 14.9,
+     "trunk_wait": 8754.9,
+     "trunk_host": 1.2,
+     "readback": 12.3,
+     "compare": 0.5,
+     "commit": 1.2,
+     "stream": 5.3,
+     "ckpt": 0.0,
+     "stamps": 0.0,
+     "other": 4.3,
+     "round": 9932.9
+    }
+   }
+  },
+  {
+   "step": "A2",
+   "ts0": 1797194620.4651468,
+   "ts1": 1797194620.8650126,
+   "wall_s": 0.4,
+   "prompt_n": 1,
+   "cache_n": 222777,
+   "prompt_ms": 235.722199,
+   "parked": true,
+   "tg": 359.84072935260673,
+   "needles": [
+    [
+     "delta",
+     0.9,
+     true
+    ],
+    [
+     "cobalt",
+     0.5,
+     true
+    ],
+    [
+     "basalt",
+     0.1,
+     true
+    ],
+    [
+     "amber",
+     0.03,
+     true
+    ]
+   ],
+   "gap_p50_ms": 10.7,
+   "gap_p99_ms": 10.8,
+   "n_gaps": 10,
+   "timings": {
+    "cache_n": 222777,
+    "prefix_n": 222777,
+    "prompt_n": 1,
+    "prompt_ms": 235.722199,
+    "prompt_per_token_ms": 235.722199,
+    "prompt_per_second": 4.242281822595758,
+    "predicted_n": 42,
+    "predicted_ms": 116.718305,
+    "predicted_per_token_ms": 2.779007261904762,
+    "predicted_per_second": 359.84072935260673,
+    "draft_n": 32,
+    "draft_n_accepted": 31,
+    "draft_n_short_miss": 0,
+    "image_n": 0,
+    "image_encoded_n": 0,
+    "image_ms": 0.0,
+    "parked": true,
+    "unparked": true,
+    "swap_ms": 229.008486,
+    "resume": "parked",
+    "ckpt_n": 1,
+    "ckpt_ms": 5.541798,
+    "flip_n": 0,
+    "flip_ms": 0.0,
+    "tier_ms": 0.0,
+    "pre_ms": {
+     "resume": 234.563414,
+     "shortlist": 0.521026,
+     "suffix_join": 0.0029100000000000003
+    },
+    "slot_promotions": null,
+    "load_ms": 0.0,
+    "ttft_ms": 244.727272,
+    "total_ms": 352.574918,
+    "rounds": 11,
+    "round_ms": {
+     "min": 8.983881950378418,
+     "p10": 10.659903526306152,
+     "median": 10.74715518951416,
+     "p90": 10.828368186950684,
+     "max": 10.982972145080566
+    },
+    "host_us": {
+     "ple": 18.5,
+     "params": 0.7,
+     "write": 2.7,
+     "sync": 0.0,
+     "draft_submit": 14.7,
+     "draft_wait": 1170.4,
+     "draft_host": 1.2,
+     "trunk_submit": 13.7,
+     "trunk_wait": 9350.0,
+     "trunk_host": 1.1,
+     "readback": 13.7,
+     "compare": 0.4,
+     "commit": 2.3,
+     "stream": 3.4,
+     "ckpt": 0.0,
+     "stamps": 0.0,
+     "other": 18.1,
+     "round": 10610.8
+    }
+   }
+  }
+ ]
+}

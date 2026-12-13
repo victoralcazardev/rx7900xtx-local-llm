@@ -1,0 +1,26 @@
+{
+ "ctx": 360448,
+ "arms": [
+  "untiered (K/V caches 3960 MiB device)",
+  "KV_HOT=131072 (1580 MiB device + 4114 MiB host)"
+ ],
+ "cases": [
+  {
+   "prompt_n": 221945,
+   "identical_output": true,
+   "needles_untiered": 4,
+   "needles_tiered": 4,
+   "wall_s_untiered": 57.9,
+   "wall_s_tiered": 59.8
+  },
+  {
+   "prompt_n": 295281,
+   "identical_output": true,
+   "needles_untiered": 4,
+   "needles_tiered": 4,
+   "wall_s_untiered": 70.7,
+   "wall_s_tiered": 81.3
+  }
+ ],
+ "kernel_lines": 0
+}
